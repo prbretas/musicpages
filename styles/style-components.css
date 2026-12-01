@@ -1,0 +1,498 @@
+/*
+ * style-components.css — MusicPages v3
+ * Layout reprojetado + visual Yousician-inspired.
+ * Carregado DEPOIS de style.css para sobrescrever.
+ */
+
+/* ══════════════════════════════════════════════
+   1. BODY / CONTAINER
+══════════════════════════════════════════════ */
+body { background:var(--bg); padding:0; }
+
+.container {
+  max-width:1120px; margin:0 auto;
+  padding:24px 20px 72px;
+  background:transparent; box-shadow:none; border-radius:0;
+}
+
+/* ══════════════════════════════════════════════
+   2. TOPBAR
+══════════════════════════════════════════════ */
+.topbar {
+  position:sticky; top:0; z-index:200;
+  display:flex; align-items:center; gap:12px;
+  padding:0 20px; height:58px;
+  background:var(--surface);
+  border-bottom:1px solid var(--bd);
+  box-shadow:var(--sh0);
+}
+body.dark .topbar { background:var(--surface); }
+
+.topbar-brand {
+  font-family:var(--ff); font-weight:900; font-size:1.1rem;
+  color:var(--tx-1); text-decoration:none;
+  letter-spacing:-.5px; white-space:nowrap; flex-shrink:0;
+  display:flex; align-items:center; gap:5px;
+}
+.topbar-brand:hover { opacity:.8; }
+
+.topbar-brand-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:var(--c-action); flex-shrink:0;
+  box-shadow:0 0 10px var(--c-action-glow);
+}
+
+.sidebar-toggle {
+  flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  width:38px; height:38px;
+  background:none; border:1.5px solid var(--bd);
+  border-radius:var(--r8); color:var(--tx-3);
+  font-size:1rem; cursor:pointer;
+  transition:background var(--fast), border-color var(--fast), color var(--fast);
+}
+.sidebar-toggle:hover {
+  background:var(--c-action-bg); border-color:var(--c-action); color:var(--tx-1);
+}
+.sidebar-toggle:focus-visible { outline:2px solid var(--c-action); outline-offset:3px; }
+
+.topbar-selectors {
+  flex:1; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;
+}
+.topbar-selectors select {
+  font-family:var(--ff); font-size:.875rem; font-weight:500;
+  height:36px; padding:0 30px 0 12px;
+  background:var(--raised); color:var(--tx-1);
+  border:1.5px solid var(--bd); border-radius:var(--r8);
+  cursor:pointer; outline:none; appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center;
+  transition:border-color var(--fast), box-shadow var(--fast);
+}
+.topbar-selectors select:focus {
+  border-color:var(--c-action);
+  box-shadow:0 0 0 3px var(--c-action-glow);
+}
+
+/* ══════════════════════════════════════════════
+   3. SIDEBAR
+══════════════════════════════════════════════ */
+.app-sidebar { background:var(--surface); border-right:1px solid var(--bd); box-shadow:var(--sh3); }
+body.dark .app-sidebar { background:var(--surface); }
+
+.sidebar-close { color:var(--tx-3); border-radius:var(--r8); transition:background var(--fast), color var(--fast); }
+.sidebar-close:hover { background:var(--c-action-bg); color:var(--tx-1); }
+
+.sidebar-group__title {
+  font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--tx-4); padding:14px 16px 6px;
+}
+.sidebar-group__links li a {
+  font-size:.875rem; color:var(--tx-2);
+  padding:8px 16px 8px 24px; border-radius:var(--r8);
+  margin:2px 8px; text-decoration:none;
+  display:flex; align-items:center;
+  transition:background var(--fast), color var(--fast);
+}
+.sidebar-group__links li a:hover { background:var(--c-action-bg); color:var(--tx-1); }
+.sidebar-group__links li a.active {
+  background:var(--c-action-bg); color:var(--c-action); font-weight:600;
+}
+
+/* ══════════════════════════════════════════════
+   4. HERO SECTION — sempre escuro nos dois temas
+══════════════════════════════════════════════ */
+.scale-hero {
+  position:relative; display:grid;
+  grid-template-columns:1fr auto;
+  gap:32px; align-items:center;
+  padding:44px 48px 40px;
+  margin-bottom:28px;
+  border-radius:var(--r24);
+  min-height:270px; overflow:hidden;
+  /* sempre escuro */
+  background:linear-gradient(135deg,var(--hero-bg-1) 0%,var(--hero-bg-2) 50%,var(--hero-bg-3) 100%);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:0 20px 60px rgba(0,0,0,.35), 0 4px 12px rgba(0,0,0,.2);
+}
+/* orbs decorativos */
+.scale-hero::before {
+  content:''; position:absolute; border-radius:50%; pointer-events:none;
+  width:400px; height:400px; top:-130px; right:-100px;
+  background:radial-gradient(circle,rgba(184,240,0,.18) 0%,transparent 65%);
+}
+.scale-hero::after {
+  content:''; position:absolute; border-radius:50%; pointer-events:none;
+  width:220px; height:220px; bottom:-70px; left:-50px;
+  background:radial-gradient(circle,rgba(255,107,53,.14) 0%,transparent 65%);
+}
+.scale-hero__text { position:relative; z-index:2; min-width:0; }
+.scale-hero__headline {
+  display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:20px;
+}
+.scale-hero__tonica {
+  font-family:var(--ff); font-weight:900;
+  font-size:clamp(72px,10vw,120px); line-height:.9;
+  color:var(--c-lime); letter-spacing:-4px;
+  text-shadow:0 0 60px rgba(184,240,0,.45);
+  transition:text-shadow var(--slow) var(--ease);
+}
+.scale-hero__scale-name {
+  font-family:var(--ff); font-size:clamp(18px,2.5vw,26px);
+  font-weight:400; color:rgba(255,255,255,.65);
+}
+.scale-hero__props {
+  list-style:none; padding:0; margin:0 0 16px;
+  display:flex; flex-direction:column; gap:5px;
+}
+.scale-hero__props li { font-size:.85rem; color:rgba(255,255,255,.60); line-height:1.55; }
+.scale-hero__props strong { color:rgba(255,255,255,.92); font-weight:600; }
+.scale-hero__examples {
+  list-style:none; padding:0; margin:0;
+  display:flex; flex-wrap:wrap; gap:6px;
+}
+.scale-hero__examples li {
+  font-size:.78rem; font-weight:500; color:rgba(255,255,255,.75);
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+  border-radius:var(--rpill); padding:3px 10px;
+  transition:background var(--fast);
+}
+.scale-hero__examples li:hover { background:rgba(255,255,255,.13); }
+.scale-hero__examples li::before,.scale-hero__examples li::after { content:''; }
+.scale-hero__circle {
+  position:relative; z-index:2; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  width:260px; min-height:220px;
+}
+@media(max-width:680px) {
+  .scale-hero { grid-template-columns:1fr; padding:28px 24px; gap:20px; }
+  .scale-hero::before,.scale-hero::after { display:none; }
+  .scale-hero__circle { width:100%; min-height:150px; }
+}
+
+/* ══════════════════════════════════════════════
+   5. GRID DE LAYOUT
+══════════════════════════════════════════════ */
+/* Notas + Campo harmônico lado a lado */
+.flex-output {
+  display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;
+}
+@media(max-width:600px) { .flex-output { grid-template-columns:1fr; } }
+
+/* Tabela de Intervalos + Fretboard em row */
+.section-row-2 {
+  display:grid; grid-template-columns:320px 1fr;
+  gap:20px; align-items:start; margin-bottom:20px;
+}
+@media(max-width:860px) { .section-row-2 { grid-template-columns:1fr; } }
+
+/* Círculo de escalas + Ciclo de Quintas */
+.section-row-circles {
+  display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px;
+}
+@media(max-width:760px) { .section-row-circles { grid-template-columns:1fr; } }
+
+/* ══════════════════════════════════════════════
+   6. CARDS / CONTAINERS DE SEÇÃO
+══════════════════════════════════════════════ */
+#chordVisualizerContainer, #scaleCircleContainer,
+#circleOfFifthsContainer, #songsterrContainer,
+#cifraClubContainer, #fretboardContainer,
+#intervalosCard, .metronome-group, .output-box {
+  background:var(--surface);
+  border:1px solid var(--bd);
+  border-radius:var(--r16);
+  box-shadow:var(--sh0);
+  padding:24px; margin:0;
+  transition:box-shadow var(--mid) var(--ease), border-color var(--mid) var(--ease);
+}
+#chordVisualizerContainer:hover, #scaleCircleContainer:hover,
+#circleOfFifthsContainer:hover, #fretboardContainer:hover {
+  box-shadow:var(--sh2); border-color:var(--bd-mid);
+}
+
+/* h2 dentro dos containers */
+#chordVisualizerContainer h2, #scaleCircleContainer h2,
+#circleOfFifthsContainer h2, #songsterrContainer h2,
+#cifraClubContainer h2, #fretboardContainer h2,
+#intervalosCard h2, .metronome-group h2, .output-box h2,
+h2.section-title {
+  font-size:1rem; font-weight:700; color:var(--tx-1);
+  display:flex; align-items:center; gap:8px;
+  border-bottom:1px solid var(--bd);
+  padding-bottom:12px; margin-bottom:16px;
+}
+h2#cH2TabInterv { font-size:1rem; font-weight:700; color:var(--tx-1); margin-bottom:12px; }
+
+/* ══════════════════════════════════════════════
+   7. OUTPUT NOTAS / CAMPO HARMÔNICO
+══════════════════════════════════════════════ */
+.output-box { padding:20px; }
+.output-box h2 { font-size:.95rem; }
+
+#escalaResultado, #campoHarmonicoResultado {
+  font-family:var(--mono); font-size:.875rem; line-height:1.8;
+  color:var(--tx-1); background:var(--raised);
+  border-left:3px solid var(--c-action);
+  border-radius:0 var(--r8) var(--r8) 0; padding:14px 16px;
+}
+
+/* ══════════════════════════════════════════════
+   8. METRÔNOMO
+══════════════════════════════════════════════ */
+.metronome-controls {
+  display:flex; align-items:center; justify-content:center;
+  gap:20px; flex-wrap:wrap; margin-bottom:20px;
+}
+.metronome-display {
+  font-family:var(--mono); font-size:2.4rem; font-weight:600;
+  letter-spacing:-1px; color:var(--c-action); min-width:120px; text-align:center;
+}
+#bpmInput {
+  font-family:var(--mono); font-weight:600; font-size:1.1rem;
+  width:88px; height:44px; text-align:center;
+  background:var(--raised); color:var(--tx-1);
+  border:1.5px solid var(--bd); border-radius:var(--r8); outline:none;
+  transition:border-color var(--fast), box-shadow var(--fast);
+}
+#bpmInput:focus { border-color:var(--c-action); box-shadow:0 0 0 3px var(--c-action-glow); }
+
+#startStopButton {
+  font-family:var(--ff); font-weight:700; font-size:.9rem; letter-spacing:.01em;
+  height:44px; padding:0 32px;
+  background:var(--c-action); color:var(--tx-on-action);
+  border:none; border-radius:var(--rpill); cursor:pointer;
+  transition:opacity var(--fast), box-shadow var(--fast), transform var(--fast);
+}
+#startStopButton:hover { opacity:.88; box-shadow:0 0 20px var(--c-action-glow); }
+#startStopButton:active { transform:scale(.96); }
+
+.click-indicator {
+  width:12px; height:12px; background:var(--bd-mid); border-radius:50%;
+  margin:16px auto 0;
+  transition:background var(--fast), box-shadow var(--fast);
+}
+.click-indicator.flash {
+  background:var(--c-action);
+  box-shadow:0 0 16px var(--c-action-glow);
+  animation:beatPop 280ms var(--ease) forwards;
+}
+
+.preset-btn {
+  font-family:var(--ff); font-weight:600; font-size:.8rem;
+  padding:6px 14px; border-radius:var(--rpill);
+  border:1.5px solid var(--bd); background:var(--raised); color:var(--tx-3);
+  cursor:pointer; white-space:nowrap;
+  transition:background var(--fast), border-color var(--fast), color var(--fast), transform var(--fast);
+}
+.preset-btn:hover { transform:translateY(-1px); background:var(--inset); }
+.preset-btn.slow     { border-color:#22c55e; color:#22c55e; }
+.preset-btn.slow:hover { background:rgba(34,197,94,.08); }
+.preset-btn.moderate { border-color:#f59e0b; color:#f59e0b; }
+.preset-btn.moderate:hover { background:rgba(245,158,11,.08); }
+.preset-btn.fast     { border-color:#ef4444; color:#ef4444; }
+.preset-btn.fast:hover { background:rgba(239,68,68,.08); }
+
+/* ══════════════════════════════════════════════
+   9. CHORD CARDS
+══════════════════════════════════════════════ */
+.chord-diagrams-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px;
+}
+.chord-card {
+  display:flex; flex-direction:column; align-items:center;
+  padding:10px 6px 8px;
+  background:var(--raised); border:1.5px solid var(--bd);
+  border-radius:var(--r12); cursor:pointer;
+  transition:box-shadow var(--mid) var(--ease),
+            transform var(--mid) var(--spring),
+            border-color var(--mid) var(--ease),
+            background var(--mid) var(--ease);
+}
+.chord-card:hover {
+  box-shadow:var(--sh2); transform:translateY(-3px);
+  border-color:var(--c-action); background:var(--surface);
+}
+.chord-card.chord-card-active {
+  border-color:var(--c-action); box-shadow:0 0 0 2px var(--c-action-glow), var(--sh1);
+  background:var(--c-action-bg); transform:translateY(-2px);
+}
+.chord-degree { font-size:.68rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--tx-4); }
+.chord-name   { font-size:.875rem; font-weight:700; color:var(--tx-1); margin-top:2px; }
+.chord-nav-btn {
+  background:none; border:1px solid var(--bd); border-radius:var(--r4);
+  padding:2px 6px; font-size:.68rem; cursor:pointer; color:var(--tx-3);
+  transition:border-color var(--fast), color var(--fast);
+}
+.chord-nav-btn:hover { border-color:var(--c-action); color:var(--tx-1); }
+.chord-confirm-btn {
+  border:1.5px solid var(--c-ok); border-radius:var(--r4);
+  color:var(--c-ok); font-size:.68rem; font-weight:700;
+  padding:1px 5px; background:none; cursor:pointer;
+  transition:background var(--fast), color var(--fast);
+}
+.chord-confirm-btn:hover { background:var(--c-ok); color:#fff; }
+
+/* ══════════════════════════════════════════════
+   10. CIRCLE OF FIFTHS
+══════════════════════════════════════════════ */
+.cof-major-segment { fill:rgba(184,240,0,.06); stroke:rgba(184,240,0,.20); stroke-width:1; transition:fill .2s; }
+.cof-major-segment:hover { fill:rgba(184,240,0,.14); }
+.cof-minor-segment { fill:rgba(255,107,53,.06); stroke:rgba(255,107,53,.18); stroke-width:1; transition:fill .2s; }
+.cof-minor-segment:hover { fill:rgba(255,107,53,.14); }
+.cof-segment-active.cof-major-segment { fill:rgba(184,240,0,.75); stroke:#b8f000; filter:drop-shadow(0 0 8px rgba(184,240,0,.4)); }
+.cof-segment-active.cof-minor-segment { fill:rgba(255,107,53,.75); stroke:#ff6b35; filter:drop-shadow(0 0 8px rgba(255,107,53,.4)); }
+.cof-enharmonic { fill:rgba(184,240,0,.03); stroke:rgba(184,240,0,.10); }
+.cof-major-label { fill:var(--tx-1); font-weight:700; }
+.cof-minor-label { fill:var(--tx-3); font-size:10px; }
+.cof-center-circle { fill:var(--raised); stroke:var(--bd); stroke-width:1.5; }
+.cof-key-info { background:var(--raised); border:1px solid var(--bd); border-radius:var(--r8); color:var(--tx-1); }
+body.dark .cof-major-label { fill:var(--tx-1); }
+body.dark .cof-minor-label { fill:var(--tx-3); }
+body.dark .cof-center-circle { fill:var(--raised); stroke:var(--bd); }
+body.dark .cof-key-info { background:var(--raised); border-color:var(--bd); color:var(--tx-1); }
+
+/* ══════════════════════════════════════════════
+   11. SCALE CIRCLE BUTTON
+══════════════════════════════════════════════ */
+.scale-circle-compare-btn {
+  font-family:var(--ff); font-weight:700; font-size:.875rem;
+  padding:8px 20px; background:var(--c-action); color:var(--tx-on-action);
+  border:none; border-radius:var(--rpill); cursor:pointer;
+  transition:opacity var(--fast), box-shadow var(--fast);
+}
+.scale-circle-compare-btn:hover { opacity:.88; box-shadow:0 0 20px var(--c-action-glow); }
+body.dark #scaleCircleContainer { background:var(--surface); border-color:var(--bd); }
+
+/* ══════════════════════════════════════════════
+   12. FRETBOARD
+══════════════════════════════════════════════ */
+#fretboard { border-radius:var(--r8); }
+.note-cell-fret.in-scale       { box-shadow:0 0 6px rgba(0,0,0,.35); }
+.note-cell-fret.in-scale.tonic { box-shadow:0 0 14px rgba(255,193,7,.6); }
+.note-cell-fret.in-chord.chord-root { box-shadow:0 0 14px rgba(255,215,0,.5); }
+
+/* ══════════════════════════════════════════════
+   13. TECLADO
+══════════════════════════════════════════════ */
+.tecla.destaque-branca {
+  background:linear-gradient(180deg,rgba(184,240,0,.25) 0%,rgba(184,240,0,.12) 100%)!important;
+  border:1px solid rgba(184,240,0,.45)!important; color:var(--tx-1)!important;
+}
+.tecla.destaque-preta {
+  background:linear-gradient(180deg,rgba(184,240,0,.65) 0%,rgba(184,240,0,.48) 100%)!important;
+  border:1px solid rgba(184,240,0,.75)!important; color:#0d0d0d!important;
+}
+
+/* ══════════════════════════════════════════════
+   14. TABELA DE INTERVALOS
+══════════════════════════════════════════════ */
+.interval-table th {
+  background:var(--c-action); color:var(--tx-on-action);
+  font-family:var(--ff); font-weight:700; font-size:.75rem;
+  letter-spacing:.05em; text-transform:uppercase;
+}
+.interval-table th,.interval-table td { border-color:var(--bd); }
+.interval-table .table-title { background:var(--inset); color:var(--tx-1); }
+
+.note-in-scale {
+  background:rgba(184,240,0,.10)!important;
+  color:var(--tx-1)!important; border:1.5px solid rgba(184,240,0,.35)!important;
+}
+.note-in-scale.note-cell:first-child {
+  background:rgba(255,107,53,.12)!important; border:1.5px solid rgba(255,107,53,.4)!important;
+}
+.degree-cell.note-in-scale { color:var(--c-orange)!important; font-weight:700; }
+body.dark .degree-cell.note-in-scale { color:var(--c-orange)!important; }
+.semitones-number-cell.note-in-scale {
+  background:rgba(255,107,53,.10)!important; color:var(--c-orange)!important;
+  border:1.5px solid rgba(255,107,53,.30)!important;
+}
+
+/* ══════════════════════════════════════════════
+   15. GENERAL SCALE TABLE
+══════════════════════════════════════════════ */
+.general-scale-table th {
+  background:var(--inset); color:var(--tx-3);
+  font-size:.75rem; letter-spacing:.05em;
+}
+.general-scale-table th,.general-scale-table td { border-color:var(--bd); }
+.scale-name-cell { color:var(--c-action); font-weight:600; background:var(--raised); }
+
+/* ══════════════════════════════════════════════
+   16. FLOATING POPUP
+══════════════════════════════════════════════ */
+.floating-popup {
+  background:var(--surface); border:1px solid var(--bd);
+  border-radius:var(--r16); box-shadow:var(--sh3);
+}
+.popup-header {
+  background:var(--inset); border-bottom:1px solid var(--bd);
+  border-radius:var(--r16) var(--r16) 0 0; padding:10px 14px;
+}
+body.dark .popup-header { background:#111; border-bottom-color:var(--bd); }
+.popup-title { font-family:var(--ff); font-weight:700; font-size:.9rem; color:var(--tx-1); }
+.popup-close-btn { color:var(--tx-3); border-radius:var(--r4); }
+.popup-close-btn:hover { color:var(--tx-1); background:var(--inset); }
+
+/* ══════════════════════════════════════════════
+   17. CHORD POPUP
+══════════════════════════════════════════════ */
+.chord-popup { background:var(--surface); border:1px solid var(--bd); border-radius:var(--r16); box-shadow:var(--sh3); }
+.chord-popup__header { border-bottom:1px solid var(--bd); padding:10px 12px; }
+.chord-popup__title { font-family:var(--ff); font-weight:700; color:var(--c-orange); }
+.chord-popup__actions { border-top:1px solid var(--bd); padding:8px 10px; gap:6px; }
+.chord-popup__play,.chord-popup__variar {
+  font-family:var(--ff); font-size:.78rem; font-weight:600;
+  border:1.5px solid var(--bd); background:var(--raised); color:var(--tx-2);
+  border-radius:var(--r4);
+  transition:background var(--fast), border-color var(--fast), color var(--fast);
+}
+.chord-popup__play:hover { background:var(--c-ok); border-color:var(--c-ok); color:#fff; }
+.chord-popup__variar:hover { background:var(--c-action-bg); border-color:var(--c-action); color:var(--tx-1); }
+
+/* ══════════════════════════════════════════════
+   18. SONGSTERR
+══════════════════════════════════════════════ */
+.songsterr-open-btn {
+  font-family:var(--ff); font-weight:700;
+  padding:11px 32px; background:var(--c-orange); color:#fff;
+  border:none; border-radius:var(--rpill); display:inline-block;
+  text-decoration:none; transition:opacity var(--fast), box-shadow var(--fast), transform var(--fast);
+}
+.songsterr-open-btn:hover { opacity:.88; box-shadow:0 0 20px var(--c-orange-glow); transform:translateY(-2px); }
+
+/* ══════════════════════════════════════════════
+   19. HIGHLIGHT ROW
+══════════════════════════════════════════════ */
+.highlight-row { background:rgba(245,158,11,.08)!important; border-left:3px solid var(--c-warn); }
+.highlight-row td { background:rgba(245,158,11,.08)!important; }
+body.dark .highlight-row td { color:var(--tx-1)!important; }
+
+/* ══════════════════════════════════════════════
+   20. OVERRIDES DO STYLE.CSS LEGADO
+      (remove regras conflitantes do hero em light mode)
+══════════════════════════════════════════════ */
+body:not(.dark) .scale-hero {
+  /* mantém o fundo escuro no light mode — hero sempre dark */
+  background:linear-gradient(135deg,#0d0d14 0%,#1a1428 50%,#0a0a0f 100%)!important;
+  color:#fff!important;
+}
+body:not(.dark) .scale-hero__tonica { color:var(--c-lime)!important; }
+body:not(.dark) .scale-hero__scale-name { color:rgba(255,255,255,.65)!important; }
+body:not(.dark) .scale-hero__props li { color:rgba(255,255,255,.60)!important; }
+body:not(.dark) .scale-hero__props strong { color:rgba(255,255,255,.92)!important; }
+body:not(.dark) .scale-hero__examples li { color:rgba(255,255,255,.75)!important; }
+
+/* ══════════════════════════════════════════════
+   21. MOBILE AJUSTES
+══════════════════════════════════════════════ */
+@media(max-width:768px) {
+  .container { padding:12px 12px 56px; }
+  #chordVisualizerContainer, #scaleCircleContainer,
+  #circleOfFifthsContainer, #fretboardContainer,
+  #intervalosCard, .metronome-group, .output-box,
+  #songsterrContainer, #cifraClubContainer {
+    border-radius:var(--r12); padding:16px;
+  }
+}
