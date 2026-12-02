@@ -12,7 +12,9 @@ function gerarTecladoVirtual(tonicaInput, escalaNotas) {
 
   // --- 1. DETECÇÃO DE TELA E CONFIGURAÇÃO DO TECLADO ---
   // Verifica se a largura da tela é igual ou menor que o breakpoint móvel (768px)
-  let isSmallScreen = window.innerWidth;
+  // Modo tocar girado (celular em pé, tela forçada em paisagem): a largura
+  // útil é a altura da janela
+  let isSmallScreen = (typeof PlayMode !== 'undefined' && PlayMode.effectiveWidth) ? PlayMode.effectiveWidth() : window.innerWidth;
 
   let tecladoCompleto = [
       "C","C#",
@@ -249,6 +251,7 @@ function gerarTecladoVirtual(tonicaInput, escalaNotas) {
     const k = pointers[id];
     if (k && !k.isConnected) { releaseKey(k); delete pointers[id]; }
   });
+  if (window.AudioEngine && window.AudioEngine.stopAllNotes) window.AudioEngine.stopAllNotes();
 
   // Avisa quem decora o teclado (acordes, oitava) que ele foi redesenhado
   document.dispatchEvent(new CustomEvent('keyboard-rendered', { detail: { baseOctave: baseOctave, keys: notasParaRenderizar } }));

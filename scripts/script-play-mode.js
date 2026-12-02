@@ -22,6 +22,8 @@ var PlayMode = (function () {
   var _bar = null;         // barra superior do modo
   var _resizeTimer = null;
   var _enteredAt = 0;
+  var _settleTimer = null;
+  var _rotated = false;   // paisagem forçada por CSS (navegador não trava orientação)
 
   // ------------------------------------------------------------------
   // Helpers
@@ -48,16 +50,75 @@ var PlayMode = (function () {
     try { var p = fn && fn.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) { /* ignore */ }
   }
 
+  /** Tenta travar em paisagem; resolve true se o navegador aceitou. */
   function _lockLandscape() {
     try {
       if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(function () {});
+        var p = screen.orientation.lock('landscape');
+        return (p && p.then) ? p.then(function () { return true; }, function () { return false; }) : Promise.resolve(true);
       }
     } catch (e) { /* ignore */ }
+    return Promise.resolve(false);
+  }
+
+  function _isPortrait() {
+    return window.innerHeight > window.innerWidth;
+  }
+
+  /**
+   * Fallback para navegadores que não travam a orientação (iPhone): gira a
+   * seção 90° via CSS para que o instrumento fique deitado mesmo com o
+   * aparelho em pé.
+   */
+  function _applyRotation(section) {
+    var want = _isPortrait();
+    if (want === _rotated) return;
+    _rotated = want;
+    section.classList.toggle('is-play--rotated', want);
+    // O teclado escolhe quantas oitavas desenhar pela largura disponível;
+    // girado, a largura útil é a altura da janela → redesenha
+    if (typeof window.calcularEscala === 'function') {
+      try { window.calcularEscala(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  /** Largura útil para quem desenha instrumentos (teclado) — troca quando girado. */
+  function effectiveWidth() {
+    return (_active && _rotated) ? window.innerHeight : window.innerWidth;
+  }
+
+  function isRotated() { return !!(_active && _rotated); }
+
+  /**
+   * Pausa os toques e silencia tudo enquanto a tela gira/redimensiona e o
+   * instrumento é reconstruído. Sem isso, um dedo que estava na tela no
+   * momento da troca nunca recebe o "soltar" e a nota fica presa.
+   */
+  function _settle(ms) {
+    if (window.AudioEngine && window.AudioEngine.stopAllNotes) window.AudioEngine.stopAllNotes();
+    // Solta também o estado visual/pointers do teclado
+    var pressed = document.querySelectorAll('.tecla.pressed');
+    for (var i = 0; i < pressed.length; i++) pressed[i].classList.remove('pressed');
+    if (window.__musicpagesKeyPointers) {
+      for (var id in window.__musicpagesKeyPointers) delete window.__musicpagesKeyPointers[id];
+    }
+    document.body.classList.add('play-mode--settling');
+    window.clearTimeout(_settleTimer);
+    _settleTimer = window.setTimeout(function () {
+      document.body.classList.remove('play-mode--settling');
+      if (window.AudioEngine && window.AudioEngine.stopAllNotes) window.AudioEngine.stopAllNotes();
+    }, ms || 700);
   }
 
   function _unlockOrientation() {
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* ignore */ }
+  }
+
+  /** Largura/altura úteis do modo tocar (trocadas quando a seção está girada). */
+  function _viewport() {
+    return _rotated
+      ? { w: window.innerHeight, h: window.innerWidth }
+      : { w: window.innerWidth, h: window.innerHeight };
   }
 
   /** Amplia o instrumento para ocupar a tela (sem distorcer; hit-test continua correto). */
@@ -66,9 +127,10 @@ var PlayMode = (function () {
     var cfg = TARGETS[_active];
     var inner = document.querySelector(cfg.inner);
     if (!inner) return;
+    var vp = _viewport();
     var barH = _bar ? _bar.offsetHeight : 0;
-    var availH = window.innerHeight - barH - 20;
-    var availW = window.innerWidth - 16;
+    var availH = vp.h - barH - 20;
+    var availW = vp.w - 16;
     var zoom = 1;
 
     if (_active === 'tecladoVirtualSection') {
@@ -106,8 +168,13 @@ var PlayMode = (function () {
 
   function _onResize() {
     if (!_active) return;
+    _settle(700);
     window.clearTimeout(_resizeTimer);
-    _resizeTimer = window.setTimeout(_fit, 120);
+    _resizeTimer = window.setTimeout(function () {
+      var section = document.getElementById(_active);
+      if (section && !document.body.classList.contains('play-mode--locked')) _applyRotation(section);
+      _fit();
+    }, 150);
   }
 
   function _onFsChange() {
@@ -182,20 +249,29 @@ var PlayMode = (function () {
 
     _active = sectionId;
     _enteredAt = Date.now();
+    _rotated = false;
     section.classList.add('is-play');
     document.body.classList.add('play-mode');
     _buildBar(section, cfg);
+    _settle(900);
 
     _requestFullscreen().then(function (ok) {
-      if (ok) {
-        document.body.classList.add('play-mode--fs');
-        _lockLandscape();
+      if (ok) document.body.classList.add('play-mode--fs');
+      return _lockLandscape();
+    }).then(function (locked) {
+      if (locked) {
+        document.body.classList.add('play-mode--locked');
+      } else {
+        // Sem trava de orientação: gira via CSS se o aparelho estiver em pé
+        _applyRotation(section);
       }
       _fit();
-      window.setTimeout(_fit, 350);
+      window.setTimeout(_fit, 400);
+      window.setTimeout(_fit, 900);
     });
 
     window.addEventListener('resize', _onResize);
+    window.addEventListener('orientationchange', _onResize);
     document.addEventListener('fullscreenchange', _onFsChange);
     document.addEventListener('webkitfullscreenchange', _onFsChange);
     document.addEventListener('keydown', _onKey);
@@ -211,6 +287,7 @@ var PlayMode = (function () {
     _active = null;
 
     window.removeEventListener('resize', _onResize);
+    window.removeEventListener('orientationchange', _onResize);
     document.removeEventListener('fullscreenchange', _onFsChange);
     document.removeEventListener('webkitfullscreenchange', _onFsChange);
     document.removeEventListener('keydown', _onKey);
@@ -223,6 +300,12 @@ var PlayMode = (function () {
     }
     document.body.classList.remove('play-mode');
     document.body.classList.remove('play-mode--fs');
+    document.body.classList.remove('play-mode--locked');
+    document.body.classList.remove('play-mode--settling');
+    window.clearTimeout(_settleTimer);
+    if (section) section.classList.remove('is-play--rotated');
+    _rotated = false;
+    if (window.AudioEngine && window.AudioEngine.stopAllNotes) window.AudioEngine.stopAllNotes();
     _unfit();
     _unlockOrientation();
     _exitFullscreen();
@@ -296,7 +379,7 @@ var PlayMode = (function () {
     else init();
   }
 
-  return { enter: enter, exit: exit, isActive: isActive, isMobileLike: isMobileLike, init: init };
+  return { enter: enter, exit: exit, isActive: isActive, isRotated: isRotated, effectiveWidth: effectiveWidth, isMobileLike: isMobileLike, init: init };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {

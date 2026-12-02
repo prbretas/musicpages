@@ -506,6 +506,7 @@ function buildStringRow(openNote, octave, numFrets, dataStringIndex, visualIndex
             noteCell.addEventListener('pointerup', stopHandler);
             noteCell.addEventListener('pointercancel', stopHandler);
             noteCell.addEventListener('pointerleave', stopHandler);
+            noteCell.addEventListener('lostpointercapture', stopHandler);
 
             noteCell.addEventListener('click', function(ev) {
                 ev.preventDefault();
@@ -620,6 +621,8 @@ function applyInstrumentProfile(profileId, tuningOverride) {
  */
 function _notifyFretboardRebuilt() {
     if (typeof document === 'undefined' || typeof CustomEvent === 'undefined') return;
+    // Cordas reconstruídas: nenhuma nota segurada pode continuar soando
+    if (typeof window !== 'undefined' && window.AudioEngine && window.AudioEngine.stopAllNotes) window.AudioEngine.stopAllNotes();
     document.dispatchEvent(new CustomEvent('fretboard-rebuilt', { detail: getActiveFretboardState() }));
 }
 
