@@ -449,3 +449,24 @@ body:not(.dark) #fretboard {
   touch-action: pan-x;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Todos os shapes CAGED desligados: notas da escala continuam no braço, apagadas
+   (mesmo peso visual das notas fora da escala), em vez de sumir. */
+.note-cell-fret.in-scale.shape-dim,
+.note-cell-fret.in-scale.tonic.shape-dim {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+  box-shadow: none !important;
+  text-shadow: none;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.note-cell-fret.in-scale.tonic.shape-dim {
+  border-color: rgba(234, 179, 8, 0.55) !important;
+  color: rgba(234, 179, 8, 0.85) !important;
+}
+
+.note-cell-fret.in-scale.shape-dim:hover {
+  color: rgba(255, 255, 255, 0.9) !important;
+}

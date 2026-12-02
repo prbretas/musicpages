@@ -611,6 +611,16 @@ function applyInstrumentProfile(profileId, tuningOverride) {
             highlightFretboardNotes(_lastScaleState.scaleNotes, _lastScaleState.tonic);
         }
     }
+    _notifyFretboardRebuilt();
+}
+
+/**
+ * Avisa os módulos que decoram o braço (shapes CAGED, filtros) que as cordas
+ * foram reconstruídas (troca de instrumento ou de afinação).
+ */
+function _notifyFretboardRebuilt() {
+    if (typeof document === 'undefined' || typeof CustomEvent === 'undefined') return;
+    document.dispatchEvent(new CustomEvent('fretboard-rebuilt', { detail: getActiveFretboardState() }));
 }
 
 /**
@@ -672,6 +682,7 @@ function rebuildString(stringIndex, newNote) {
             highlightFretboardNotes(_lastScaleState.scaleNotes, _lastScaleState.tonic);
         }
     }
+    _notifyFretboardRebuilt();
 }
 
 // ------------------------------------------------------------------
