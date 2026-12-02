@@ -720,9 +720,9 @@
     }
 
     /**
-     * Mostra só as notas que pertencem a pelo menos um shape ativo.
-     * Com todos os shapes desligados, as notas da escala continuam no braço,
-     * mas apagadas (classe shape-dim, mesmo peso visual das notas fora da escala).
+     * Destaca só as notas dos shapes ativos. As demais notas da escala
+     * (fora dos shapes ativos, ou todos desligados) continuam no braço,
+     * apagadas (classe shape-dim), para não perder o contexto da escala.
      */
     function applyShapeVisibility() {
         var anyActive = false;
@@ -755,15 +755,11 @@
                 // Todos desligados: nada some, as notas da escala ficam apagadas
                 cell.style.visibility = '';
                 if (classes.contains('in-scale')) classes.add('shape-dim');
-            } else if (inSomeShape && !inActiveShape) {
-                // Fora dos shapes ativos: some; a corda solta (referência da
-                // afinação) fica, apagada
-                if (classes.contains('open-note')) {
-                    cell.style.visibility = '';
-                    classes.add('shape-dim');
-                } else {
-                    cell.style.visibility = 'hidden';
-                }
+            } else if (!inActiveShape) {
+                // Fora dos shapes ativos: a nota da escala continua no braço,
+                // apagada (circulada), para manter o contexto da escala inteira
+                cell.style.visibility = '';
+                if (classes.contains('in-scale')) classes.add('shape-dim');
             } else {
                 cell.style.visibility = '';
             }

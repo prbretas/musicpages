@@ -237,15 +237,21 @@ var PlayMode = (function () {
   function isActive() { return !!_active; }
 
   /**
-   * O modo tocar faz sentido no celular/tablet (toque, tela pequena).
-   * No PC o braço e o teclado já cabem na tela e o mouse não tem multitoque.
+   * O modo tocar faz sentido só no celular/tablet. Detecção pelo dispositivo
+   * (Client Hints / user agent), não pelo tamanho da janela nem pela tela de
+   * toque: um PC com janela pequena ou monitor touch continua sendo PC.
    */
   function isMobileLike() {
     try {
-      var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-      var small = Math.min(window.innerWidth, window.innerHeight) <= 820;
-      return coarse || (touch && small);
+      var nav = window.navigator || {};
+      // 1) Client Hints (Chrome/Edge): o navegador diz se é celular
+      if (nav.userAgentData && nav.userAgentData.mobile === true) return true;
+      var ua = nav.userAgent || '';
+      // 2) User agent de celular/tablet
+      if (/Android|iPhone|iPad|iPod|Mobile|Windows Phone|Opera Mini/i.test(ua)) return true;
+      // 3) iPadOS se identifica como Macintosh, mas tem toque
+      if (/Macintosh/i.test(ua) && nav.maxTouchPoints > 1) return true;
+      return false;
     } catch (e) {
       return false;
     }
