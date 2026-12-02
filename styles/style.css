@@ -2908,3 +2908,87 @@ body.dark .floating-popup {
     min-width: 100%;
   }
 }
+
+/* ------------------------------ Teclado: oitava + acordes ------------------------------ */
+.kb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-bottom: 12px;
+}
+
+.kb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kb-chips__label,
+.kb-octave__label {
+  font-size: 0.84rem;
+  color: var(--text-3);
+  margin-right: 4px;
+}
+
+.kb-chips__empty {
+  font-size: 0.84rem;
+  color: var(--text-3);
+}
+
+.kb-chips .chip {
+  padding: 6px 11px;
+  font-size: 0.82rem;
+  font-family: var(--font-mono);
+}
+
+.kb-octave {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kb-octave__value {
+  min-width: 64px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.btn-round--sm {
+  width: 34px;
+  height: 34px;
+  font-size: 1rem;
+}
+
+/* Notas do acorde nas teclas */
+.tecla.chord-key.branca,
+.tecla.chord-key.destaque-branca {
+  background: #a78bfa !important;
+  color: #2e1065 !important;
+  border-color: #7c3aed !important;
+}
+
+.tecla.chord-key.preta,
+.tecla.chord-key.destaque-preta {
+  background: #7c3aed !important;
+  color: #ffffff !important;
+  border-color: #5b21b6 !important;
+}
+
+.tecla.chord-root-key.branca,
+.tecla.chord-root-key.destaque-branca,
+.tecla.chord-root-key.preta,
+.tecla.chord-root-key.destaque-preta {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+  border-color: #b91c1c !important;
+}
+
+.tecla:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
