@@ -3579,3 +3579,45 @@ body:not(.dark) .welcome {
 @media (max-width: 760px) {
   .scroll-x-caption { display: flex; }
 }
+
+/* ---- Modo tocar: pausa de segurança e paisagem forçada ---- */
+
+/* Enquanto a tela gira/redimensiona, nada recebe toque (evita nota presa) */
+body.play-mode--settling .section.is-play #fretboard,
+body.play-mode--settling .section.is-play #tecladoVirtualContainer {
+  pointer-events: none;
+}
+
+body.play-mode--settling .section.is-play::after {
+  content: "Preparando…";
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Aparelho em pé e navegador sem trava de orientação (iPhone):
+   a seção inteira gira 90° e ocupa a tela deitada. */
+.section.is-play--rotated {
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  width: 100vh;
+  height: 100vw;
+  width: 100dvh;
+  height: 100dvw;
+  transform: rotate(90deg) translateY(-100%);
+  transform-origin: top left;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-bottom);
+}

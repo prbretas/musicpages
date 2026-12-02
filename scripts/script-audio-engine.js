@@ -71,6 +71,18 @@ var AudioEngine = (function () {
   /** Notas atualmente sustentadas via stopNote */
   var _activeNotes = {};
 
+  /** Tempo máximo que uma nota "segurada" pode soar sem receber o soltar (ms) */
+  var HOLD_MAX_MS = 5000;
+
+  /**
+   * Solta todas as notas sustentadas (pânico). Usado quando a página perde o
+   * foco, a tela gira, um instrumento é reconstruído ou o modo tocar muda.
+   */
+  function stopAllNotes() {
+    var keys = Object.keys(_activeNotes);
+    for (var i = 0; i < keys.length; i++) stopNote(Number(keys[i]));
+  }
+
   // ------------------------------------------------------------------
   // API pública
   // ------------------------------------------------------------------
@@ -236,7 +248,11 @@ var AudioEngine = (function () {
           osc: osc,
           oscs: oscs,
           gain: gain,
-          release: release
+          release: release,
+          // Válvula de segurança: se o "soltar" nunca chegar (tela girou,
+          // elemento foi reconstruído, dedo saiu do navegador), a nota não
+          // fica presa para sempre.
+          safety: setTimeout(function () { stopNote(midiNote); }, HOLD_MAX_MS)
         };
         return;
       }
@@ -275,6 +291,16 @@ var AudioEngine = (function () {
   }
   _installUnlock();
 
+  /** Solta tudo quando o navegador deixa de mandar eventos de toque. */
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stopAllNotes(); });
+    window.addEventListener('blur', stopAllNotes);
+    window.addEventListener('pagehide', stopAllNotes);
+    window.addEventListener('orientationchange', stopAllNotes);
+    document.addEventListener('pointercancel', stopAllNotes, true);
+    document.addEventListener('fullscreenchange', stopAllNotes);
+  }
+
   function stopNote(midiNote) {
     var ctx = getAudioContext();
     if (!ctx || !_activeNotes[midiNote]) {
@@ -282,6 +308,7 @@ var AudioEngine = (function () {
     }
 
     var active = _activeNotes[midiNote];
+    if (active.safety) clearTimeout(active.safety);
     var now = ctx.currentTime;
     active.gain.gain.cancelScheduledValues(now);
     active.gain.gain.setValueAtTime(Math.max(0.0001, active.gain.gain.value || 0.0001), now);
@@ -302,7 +329,8 @@ var AudioEngine = (function () {
     getTimbre:          getTimbre,
     setTimbre:          setTimbre,
     playNote:           playNote,
-    stopNote:           stopNote
+    stopNote:           stopNote,
+    stopAllNotes:       stopAllNotes
   };
 
 }());
