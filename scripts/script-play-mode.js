@@ -236,8 +236,30 @@ var PlayMode = (function () {
 
   function isActive() { return !!_active; }
 
-  /** Botão "Tela cheia" no título de cada instrumento. */
+  /**
+   * O modo tocar faz sentido só no celular/tablet. Detecção pelo dispositivo
+   * (Client Hints / user agent), não pelo tamanho da janela nem pela tela de
+   * toque: um PC com janela pequena ou monitor touch continua sendo PC.
+   */
+  function isMobileLike() {
+    try {
+      var nav = window.navigator || {};
+      // 1) Client Hints (Chrome/Edge): o navegador diz se é celular
+      if (nav.userAgentData && nav.userAgentData.mobile === true) return true;
+      var ua = nav.userAgent || '';
+      // 2) User agent de celular/tablet
+      if (/Android|iPhone|iPad|iPod|Mobile|Windows Phone|Opera Mini/i.test(ua)) return true;
+      // 3) iPadOS se identifica como Macintosh, mas tem toque
+      if (/Macintosh/i.test(ua) && nav.maxTouchPoints > 1) return true;
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /** Botão "Tela cheia" no título de cada instrumento (só em toque/celular). */
   function _addButtons() {
+    if (!isMobileLike()) return;
     for (var id in TARGETS) {
       if (!Object.prototype.hasOwnProperty.call(TARGETS, id)) continue;
       var section = document.getElementById(id);
@@ -274,7 +296,7 @@ var PlayMode = (function () {
     else init();
   }
 
-  return { enter: enter, exit: exit, isActive: isActive, init: init };
+  return { enter: enter, exit: exit, isActive: isActive, isMobileLike: isMobileLike, init: init };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {
