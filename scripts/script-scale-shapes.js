@@ -400,6 +400,8 @@
 
     /** @type {boolean[]} Estado interno dos toggles */
     var _toggleStates = [];
+    var _keepToggleStates = false;
+    var _lastScaleDetail = null;
 
     /** @type {HTMLElement|null} Referência ao container do painel */
     var _togglePanelContainer = null;
@@ -417,10 +419,12 @@
             _togglePanelContainer.parentNode.removeChild(_togglePanelContainer);
         }
 
-        // Inicializa estados — todos ativos
+        // Inicializa estados — todos ativos (ou mantém os anteriores, se pedido)
+        var keep = _keepToggleStates && _toggleStates.length === shapeCount ? _toggleStates.slice() : null;
+        _keepToggleStates = false;
         _toggleStates = [];
         for (var i = 0; i < shapeCount; i++) {
-            _toggleStates.push(true);
+            _toggleStates.push(keep ? keep[i] : true);
         }
 
         // Cria container
@@ -433,7 +437,7 @@
             btn.type = 'button';
             btn.textContent = (labels && labels[j]) ? String(labels[j]) : String(j + 1); // forma CAGED ou 1-based
             btn.setAttribute('data-shape-index', String(j));
-            btn.style.backgroundColor = SHAPE_BUTTON_COLORS[j % SHAPE_BUTTON_COLORS.length];
+            btn.style.backgroundColor = _toggleStates[j] ? SHAPE_BUTTON_COLORS[j % SHAPE_BUTTON_COLORS.length] : '#666';
             btn.className = 'shape-toggle-btn';
 
             // Closure para capturar índice
@@ -717,8 +721,8 @@
 
     /**
      * Mostra só as notas que pertencem a pelo menos um shape ativo.
-     * Notas fora de qualquer shape seguem os shapes: somem quando todos estão
-     * desligados (o braço "limpa") e voltam quando algum está ligado.
+     * Com todos os shapes desligados, as notas da escala continuam no braço,
+     * mas apagadas (classe shape-dim, mesmo peso visual das notas fora da escala).
      */
     function applyShapeVisibility() {
         var anyActive = false;
@@ -732,6 +736,7 @@
             var inActiveShape = false;
             var dominant = -1; // shape ativo que dá a cor (o primeiro na ordem C A G E D)
             var oldDom = [];
+            classes.remove('shape-dim');
             for (var j = 0; j < classes.length; j++) {
                 if (classes[j].indexOf('shape-dom-') === 0) { oldDom.push(classes[j]); continue; }
                 if (classes[j].indexOf('shape-') !== 0) continue;
@@ -746,10 +751,21 @@
             if (dominant !== -1) classes.add('shape-dom-' + dominant);
             if (!_currentShapes.length) {
                 cell.style.visibility = '';
-            } else if (inSomeShape) {
-                cell.style.visibility = inActiveShape ? '' : 'hidden';
+            } else if (!anyActive) {
+                // Todos desligados: nada some, as notas da escala ficam apagadas
+                cell.style.visibility = '';
+                if (classes.contains('in-scale')) classes.add('shape-dim');
+            } else if (inSomeShape && !inActiveShape) {
+                // Fora dos shapes ativos: some; a corda solta (referência da
+                // afinação) fica, apagada
+                if (classes.contains('open-note')) {
+                    cell.style.visibility = '';
+                    classes.add('shape-dim');
+                } else {
+                    cell.style.visibility = 'hidden';
+                }
             } else {
-                cell.style.visibility = anyActive ? '' : 'hidden';
+                cell.style.visibility = '';
             }
         }
     }
@@ -762,6 +778,7 @@
      */
     function handleScaleChanged(event) {
         var detail = event.detail || {};
+        _lastScaleDetail = detail;
         var notes = detail.notes || [];
         var tonica = detail.tonica || '';
 
@@ -827,8 +844,20 @@
         }
     }
 
+    /**
+     * Instrumento ou afinação trocados: as cordas foram reconstruídas e as
+     * classes dos shapes se perderam. Recalcula com a afinação nova, mantendo
+     * quais shapes estavam ligados.
+     */
+    function handleFretboardRebuilt() {
+        if (!_lastScaleDetail) return;
+        _keepToggleStates = true;
+        handleScaleChanged({ detail: _lastScaleDetail });
+    }
+
     // Register the scale-changed event listener
     document.addEventListener('scale-changed', handleScaleChanged);
+    document.addEventListener('fretboard-rebuilt', handleFretboardRebuilt);
 
     // ------------------------------------------------------------------
     // Expose internals via window for browser usage
