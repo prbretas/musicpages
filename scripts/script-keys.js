@@ -170,57 +170,85 @@ function gerarTecladoVirtual(tonicaInput, escalaNotas) {
   container.innerHTML = "";
   container.appendChild(innerWrapper);
   
-  // --- 4. Eventos de áudio para as teclas (pointer) ---
+  // --- 4. Eventos de áudio para as teclas (pointer, multitoque e glissando) ---
   const keys = innerWrapper.querySelectorAll('.tecla');
-  keys.forEach(key => {
-    const midiNumber = parseInt(key.getAttribute('data-midi'), 10);
-    if (isNaN(midiNumber)) return;
+  const ENV = { hold: true, release: 0.9, sustain: 0.6 };
 
-    // pointerdown -> sustain (hold); pointerup/leave -> release
+  function pressKey(key) {
+    const midi = parseInt(key.getAttribute('data-midi'), 10);
+    if (isNaN(midi)) return null;
+    if (window.AudioEngine && window.AudioEngine.playNote) {
+      window.AudioEngine.playNote(midi, undefined, ENV);
+    }
+    key.classList.add('pressed');
+    return midi;
+  }
+  function releaseKey(key) {
+    if (!key) return;
+    const midi = parseInt(key.getAttribute('data-midi'), 10);
+    if (!isNaN(midi) && window.AudioEngine && window.AudioEngine.stopNote) {
+      window.AudioEngine.stopNote(midi);
+    }
+    key.classList.remove('pressed');
+  }
+
+  // Um dedo (pointerId) por vez pode segurar uma tecla; vários dedos = acorde.
+  // Deslizar o dedo troca de tecla (glissando), como nos apps de piano.
+  if (!window.__musicpagesKeyPointers) window.__musicpagesKeyPointers = {};
+  const pointers = window.__musicpagesKeyPointers;
+
+  keys.forEach(key => {
     key.addEventListener('pointerdown', function (ev) {
       ev.preventDefault();
-      if (window && window.AudioEngine && window.AudioEngine.playNote) {
-        window.AudioEngine.playNote(midiNumber, undefined, { hold: true });
-      }
-      key.classList.add('pressed');
+      if (pointers[ev.pointerId]) releaseKey(pointers[ev.pointerId]);
+      pressKey(key);
+      pointers[ev.pointerId] = key;
     });
 
-    const stopKey = function (ev) {
-      ev && ev.preventDefault();
-      if (window && window.AudioEngine && window.AudioEngine.stopNote) {
-        window.AudioEngine.stopNote(midiNumber);
-      }
-      key.classList.remove('pressed');
-    };
-
-    key.addEventListener('pointerup', stopKey);
-    key.addEventListener('pointercancel', stopKey);
-    key.addEventListener('pointerleave', stopKey);
-
     // Teclado físico (acessibilidade): Enter/Espaço toca uma nota breve
+    const midiNumber = parseInt(key.getAttribute('data-midi'), 10);
     key.tabIndex = 0;
     key.setAttribute('role', 'button');
     key.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
-        if (window && window.AudioEngine && window.AudioEngine.playNote) {
+        if (!isNaN(midiNumber) && window.AudioEngine && window.AudioEngine.playNote) {
           window.AudioEngine.playNote(midiNumber);
         }
       }
     });
   });
 
-  // Global pointerup (registrado uma vez) para garantir o release em qualquer interação
+  // Listeners globais (registrados uma vez): move = glissando, up/cancel = release
   if (!window.__musicpagesKeysPointerUp) {
     window.__musicpagesKeysPointerUp = true;
-    document.addEventListener('pointerup', function () {
-      document.querySelectorAll('.tecla.pressed').forEach(k => {
-        const m = parseInt(k.getAttribute('data-midi'), 10);
-        if (!isNaN(m) && window.AudioEngine && window.AudioEngine.stopNote) window.AudioEngine.stopNote(m);
-        k.classList.remove('pressed');
-      });
+    const finish = function (ev) {
+      const key = pointers[ev.pointerId];
+      if (key) {
+        releaseKey(key);
+        delete pointers[ev.pointerId];
+      }
+    };
+    document.addEventListener('pointerup', finish);
+    document.addEventListener('pointercancel', finish);
+    document.addEventListener('pointermove', function (ev) {
+      const current = pointers[ev.pointerId];
+      if (!current) return;
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const key = el && el.closest ? el.closest('.tecla') : null;
+      if (!key || key === current) return;
+      if (!key.isConnected || !current.parentNode || key.parentNode !== current.parentNode) return;
+      releaseKey(current);
+      pressKey(key);
+      pointers[ev.pointerId] = key;
     });
   }
+
+  // Teclas redesenhadas: solta o que ainda estava pressionado
+  Object.keys(pointers).forEach(id => {
+    const k = pointers[id];
+    if (k && !k.isConnected) { releaseKey(k); delete pointers[id]; }
+  });
 
   // Avisa quem decora o teclado (acordes, oitava) que ele foi redesenhado
   document.dispatchEvent(new CustomEvent('keyboard-rendered', { detail: { baseOctave: baseOctave, keys: notasParaRenderizar } }));

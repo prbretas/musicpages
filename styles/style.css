@@ -3195,3 +3195,149 @@ body:not(.dark) .info-modal__dialog {
   background: #fff;
   box-shadow: 0 30px 80px rgba(15, 23, 42, 0.25);
 }
+
+/* =========================================================
+   Modo tocar (tela cheia) — braço e teclado
+   ========================================================= */
+h2.has-play {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.play-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.play-btn svg { flex: 0 0 auto; }
+
+.tecla {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.play-mode {
+  overflow: hidden;
+  padding-left: 0 !important;
+}
+
+body.play-mode .topbar,
+body.play-mode .sidebar,
+body.play-mode .tabbar,
+body.play-mode .floating-popup,
+body.play-mode .info-modal {
+  display: none !important;
+}
+
+.section.is-play {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  border: none;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.section.is-play > h2,
+.section.is-play > .section__hint,
+#fretboardContainer.is-play > :not(.play-bar):not(#fretboard) {
+  display: none !important;
+}
+
+body.play-mode #fretboardContainer.is-play,
+body.play-mode #tecladoVirtualSection.is-play {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
+  background: var(--bg);
+  background-image: none;
+  box-shadow: none;
+}
+
+body.play-mode .section.is-play > .play-bar {
+  flex: 0 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+body.play-mode #fretboardContainer.is-play > #fretboard {
+  flex: 1 1 auto;
+  width: auto;
+  margin: 10px 8px;
+}
+
+.play-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--glass);
+  flex: 0 0 auto;
+}
+
+.play-bar__title {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.play-bar__hint {
+  color: var(--text-3);
+  font-size: 0.8rem;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.play-bar .kb-octave { margin: 0; }
+
+.play-bar__exit {
+  font-weight: 700;
+}
+
+.section.is-play #fretboard {
+  flex: 1 1 auto;
+  margin: 10px 8px;
+  border-radius: 12px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.section.is-play .kb-bar {
+  padding: 6px 12px;
+  margin: 0;
+}
+
+.section.is-play .kb-bar .kb-octave[data-play-moved] { display: none; }
+
+.section.is-play #tecladoVirtualContainer {
+  flex: 1 1 auto;
+  margin: 0;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  padding: 10px 8px;
+  overflow: auto;
+}
+
+@media (max-width: 640px) {
+  .play-bar__hint { display: none; }
+  .play-btn span { display: none; }
+}
