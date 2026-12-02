@@ -28,12 +28,12 @@ var ScaleCircle = (function () {
   var DEFAULT_START_ANGLE = -Math.PI / 2; // 12 o'clock
 
   // Colors
-  // Paleta "Bancada": céu = na escala, coral = tônica, lilás = comparada, verde = em comum.
+  // Paleta "Stage": ciano = na escala, âmbar = tônica, magenta = comparada, violeta = em comum.
   // Notas fora da escala usam currentColor/translúcido para funcionar nos dois temas.
-  var COLOR_PRIMARY = '#5cc8ff';   // céu = na escala
-  var COLOR_TONIC = '#ff6a3d';     // coral = tônica
-  var COLOR_COMPARE = '#c89cff';   // lilás = escala comparada
-  var COLOR_SHARED = '#7ad58c';    // verde = em comum
+  var COLOR_PRIMARY = '#2ee6ff';
+  var COLOR_TONIC = '#ffb02e';
+  var COLOR_COMPARE = '#ff4fa3';
+  var COLOR_SHARED = '#7c5cff';
   var COLOR_DEFAULT_FILL = 'rgba(128, 136, 180, 0.18)';
   var COLOR_DEFAULT_STROKE = 'rgba(128, 136, 180, 0.55)';
   var COLOR_TEXT = 'currentColor';
