@@ -3572,3 +3572,10 @@ body:not(.dark) .welcome {
 }
 
 .ex-level { justify-content: center; }
+
+/* Legenda "deslize para o lado" (só faz sentido em telas estreitas) */
+.scroll-x-caption { display: none; }
+#fretboardContainer > .scroll-x-caption { flex: 1 1 100%; }
+@media (max-width: 760px) {
+  .scroll-x-caption { display: flex; }
+}
