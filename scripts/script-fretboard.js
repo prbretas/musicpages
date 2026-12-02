@@ -492,7 +492,7 @@ function buildStringRow(openNote, octave, numFrets, dataStringIndex, visualIndex
                     if (window.AudioEngine.stopNote) {
                         window.AudioEngine.stopNote(midi);
                     }
-                    window.AudioEngine.playNote(midi, undefined, { hold: true });
+                    window.AudioEngine.playNote(midi, undefined, { hold: true, release: 1.4, sustain: 0.6 });
                 }
             });
 
@@ -508,6 +508,10 @@ function buildStringRow(openNote, octave, numFrets, dataStringIndex, visualIndex
             noteCell.addEventListener('pointerleave', stopHandler);
 
             noteCell.addEventListener('click', function(ev) {
+                ev.preventDefault();
+            });
+            // Celular: segurar a nota não deve abrir menu nem selecionar texto
+            noteCell.addEventListener('contextmenu', function(ev) {
                 ev.preventDefault();
             });
         })(midiNumber);

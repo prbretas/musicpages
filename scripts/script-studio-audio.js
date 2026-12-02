@@ -63,18 +63,20 @@ var StudioAudio = (function () {
   /** Acorde com arpejo leve (strum). */
   function playChordMidis(midis, strumMs) {
     if (!_available()) return;
-    var gap = strumMs === undefined ? 35 : strumMs;
+    var gap = strumMs === undefined ? 40 : strumMs;
+    var env = { attack: 0.005, decay: 0.15, sustain: 0.6, release: 1.8 };
     midis.forEach(function (m, i) {
-      window.setTimeout(function () { AudioEngine.playNote(m); }, i * gap);
+      window.setTimeout(function () { AudioEngine.playNote(m, undefined, env); }, i * gap);
     });
   }
 
   /** Sequência (escala), uma nota após a outra. */
   function playSequenceMidis(midis, stepMs) {
     if (!_available()) return;
-    var step = stepMs || 280;
+    var step = stepMs || 320;
+    var env = { attack: 0.005, decay: 0.12, sustain: 0.5, release: 0.8 };
     midis.forEach(function (m, i) {
-      window.setTimeout(function () { AudioEngine.playNote(m); }, i * step);
+      window.setTimeout(function () { AudioEngine.playNote(m, undefined, env); }, i * step);
     });
   }
 

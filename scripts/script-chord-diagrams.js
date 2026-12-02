@@ -1968,8 +1968,7 @@ var ChordVisualizer = (function () {
     }
 
     var frets = chordShape.frets || [];
-    var STRUM_DELAY_MS = 30;
-    var noteIndex = 0;
+    var midis = [];
 
     // Iterate strings low-to-high (index 0 = lowest string)
     for (var s = 0; s < frets.length; s++) {
@@ -1978,23 +1977,26 @@ var ChordVisualizer = (function () {
 
       // frets[] já guarda casas absolutas (LocalChordDB, ChordExpander e o parser
       // da API seguem a mesma convenção) — ver fix do diagrama no PR #8.
-      var absoluteFret = fretVal;
-
-      // Get open string note + octave from active instrument state
-      var stringIndex = s;
-      var openNote = (_tuning && _tuning[stringIndex]) ? _tuning[stringIndex] : 'E';
-      var octave = (_octaves && _octaves[stringIndex] != null) ? _octaves[stringIndex] : 2;
-
-      var midi = _stringFretToMidi(openNote, octave, absoluteFret);
-
-      (function (midiNote, delayMs) {
-        setTimeout(function () {
-          AudioEngine.playNote(midiNote, undefined, { attack: 0.005, decay: 0.1, sustain: 0.6, release: 0.4 });
-        }, delayMs);
-      })(midi, noteIndex * STRUM_DELAY_MS);
-
-      noteIndex++;
+      var openNote = (_tuning && _tuning[s]) ? _tuning[s] : 'E';
+      var octave = (_octaves && _octaves[s] != null) ? _octaves[s] : 2;
+      midis.push(_stringFretToMidi(openNote, octave, fretVal));
     }
+    if (!midis.length) return;
+
+    // Didático: cada nota do acorde (arpejo, do grave ao agudo) e, ao final,
+    // o acorde completo soando por mais tempo.
+    var ARP_STEP_MS = 320;
+    var ARP_ENV = { attack: 0.005, decay: 0.12, sustain: 0.55, release: 0.9 };
+    var CHORD_ENV = { attack: 0.005, decay: 0.15, sustain: 0.6, release: 1.8 };
+    var STRUM_MS = 40;
+
+    midis.forEach(function (midi, i) {
+      setTimeout(function () { AudioEngine.playNote(midi, undefined, ARP_ENV); }, i * ARP_STEP_MS);
+    });
+    var chordAt = midis.length * ARP_STEP_MS + 250;
+    midis.forEach(function (midi, i) {
+      setTimeout(function () { AudioEngine.playNote(midi, undefined, CHORD_ENV); }, chordAt + i * STRUM_MS);
+    });
   }
 
   /**
