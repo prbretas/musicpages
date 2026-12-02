@@ -197,3 +197,115 @@
     gap: 6px;
   }
 }
+
+/* =========================================================
+   Celular: menos rolagem, mais clareza
+   ========================================================= */
+
+/* Botão "Sobre esta escala": só existe no celular */
+.scale-hero__more {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .scale-hero__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border-strong);
+    background: var(--glass);
+    color: var(--text-2);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .scale-hero__more svg {
+    transition: transform 0.2s ease;
+  }
+
+  .scale-hero__more[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .scale-hero__details {
+    display: none;
+  }
+
+  .scale-hero__details.is-open {
+    display: block;
+    margin-top: 14px;
+  }
+
+  .scale-hero__props {
+    gap: 12px;
+    padding-top: 0;
+    border-top: none;
+    margin-bottom: 14px;
+  }
+
+  .scale-hero__props dd {
+    font-size: 0.88rem;
+  }
+
+  /* Listas de notas e acordes: linhas mais baixas */
+  .scale-notes__item,
+  .harmonic-field__item {
+    min-height: 42px;
+    padding: 4px 10px;
+    font-size: 0.9rem;
+  }
+
+  /* Blocos que rolam para o lado: legenda que some após o primeiro deslize */
+  .scroll-x-caption {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 0;
+    font-size: 0.74rem;
+    color: var(--text-3);
+  }
+
+  .scroll-x-caption.is-hidden {
+    display: none;
+  }
+
+  /* Botão "i" e "Tela cheia" não quebram o título */
+  h2.has-info,
+  h2.has-play {
+    flex-wrap: nowrap;
+  }
+
+  h2.has-info > .info-btn {
+    flex: 0 0 auto;
+  }
+}
+
+/* Celular: o braço vem antes dos filtros avançados; afinação mais compacta */
+@media (max-width: 760px) {
+  #fretboardContainer > .fret-filters {
+    order: 6;
+  }
+
+  #fretboardContainer > .scroll-x-caption {
+    order: 5;
+  }
+
+  #fretboardContainer > #fretboard {
+    order: 4;
+  }
+
+  .tuning-input-label {
+    display: none;
+  }
+
+  .tuning-input {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 0.85rem;
+  }
+}

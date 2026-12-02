@@ -79,7 +79,37 @@ var Onboarding = (function () {
     window.setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 220);
   }
 
+  /**
+   * Celular: braço e tabela de intervalos rolam para o lado, mas nada diz
+   * isso. Uma legenda curta abaixo do bloco, que some no primeiro deslize.
+   */
+  function scrollHints() {
+    var targets = [
+      { sel: '#fretboard', text: 'Deslize para o lado para ver todo o braço' },
+      { sel: '#tabelaIntervalosResultado', text: 'Deslize para o lado para ver a tabela inteira' }
+    ];
+    targets.forEach(function (t) {
+      var el = document.querySelector(t.sel);
+      if (!el || el.parentNode.querySelector('.scroll-x-caption')) return;
+      var cap = document.createElement('p');
+      cap.className = 'scroll-x-caption';
+      cap.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg><span></span>';
+      cap.querySelector('span').textContent = t.text;
+      el.parentNode.insertBefore(cap, el.nextSibling);
+      function check() {
+        var overflow = el.scrollWidth > el.clientWidth + 8;
+        cap.classList.toggle('is-hidden', !overflow || el.scrollLeft > 20);
+      }
+      el.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check);
+      window.setTimeout(check, 300);
+      window.setTimeout(check, 1500);
+      document.addEventListener('scale-changed', function () { window.setTimeout(check, 100); });
+    });
+  }
+
   function init() {
+    scrollHints();
     if (_seen()) return;
     render();
   }

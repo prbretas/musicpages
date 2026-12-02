@@ -257,23 +257,44 @@ var ScaleHero = (function () {
           '</span>' +
         '</div>' +
         (notesHTML ? '<div class="scale-hero__notes" aria-label="Notas da escala">' + notesHTML + '</div>' : '') +
+        // No celular, a descrição fica recolhida atrás de "Sobre esta escala"
+        '<button type="button" class="scale-hero__more" aria-expanded="false" aria-controls="scaleHeroDetails">' +
+          '<span>Sobre esta escala</span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' +
+        '</button>' +
+        '<div class="scale-hero__details" id="scaleHeroDetails">' +
         '<dl class="scale-hero__props">' +
           '<div><dt>Sonoridade</dt><dd>' + data.sonoridade + '</dd></div>' +
           '<div><dt>Sentimentos</dt><dd>' + data.sentimentos + '</dd></div>' +
           '<div><dt>Uso comum</dt><dd>' + data.uso + '</dd></div>' +
         '</dl>' +
-        '<ul class="scale-hero__examples">' + exemplosHTML + '</ul>';
+        '<ul class="scale-hero__examples">' + exemplosHTML + '</ul>' +
+        '</div>';
 
     // Preferir o alvo de texto dedicado (mantém o círculo de escalas ao lado intacto).
     var textTarget = document.getElementById('scaleHeroText');
     if (textTarget) {
       textTarget.innerHTML = html;
+      _wireMore(textTarget);
       return;
     }
 
     _container.innerHTML =
       '<div class="scale-hero__text">' + html + '</div>' +
       '<div class="scale-hero__circle" id="scaleHeroCircle"></div>';
+  }
+
+  /** Botão "Sobre esta escala" (só visível no celular, via CSS). */
+  var _moreOpen = false;
+  function _wireMore(root) {
+    var btn = root.querySelector('.scale-hero__more');
+    var box = root.querySelector('.scale-hero__details');
+    if (!btn || !box) return;
+    function apply() {
+      btn.setAttribute('aria-expanded', _moreOpen ? 'true' : 'false');
+      box.classList.toggle('is-open', _moreOpen);
+    }
+    btn.addEventListener('click', function () { _moreOpen = !_moreOpen; apply(); });
+    apply();
   }
 
   // ------------------------------------------------------------------
