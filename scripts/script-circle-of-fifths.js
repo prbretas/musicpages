@@ -386,6 +386,32 @@ var CircleOfFifths = (function () {
     }
   }
 
+  /**
+   * Destaca a tonalidade ativa (sem tocar nota) a partir do evento `scale-changed`.
+   * Escalas maiores/modos "maiores" acendem o anel externo; menores, o anel interno.
+   * @param {string} tonica - ex.: 'C', 'C#', 'A#'
+   * @param {string} tipoEscala - ex.: 'maior', 'menor_natural', 'dorico'
+   */
+  function highlightActiveKey(tonica, tipoEscala) {
+    if (!_svgElement || !tonica) return;
+    var sharpToFlat = { 'C#': 'Db', 'D#': 'Eb', 'G#': 'Ab', 'A#': 'Bb' };
+    var minorTypes = ['menor_natural', 'menor_harmonica', 'menor_melodica', 'eolio', 'dorico', 'frigio', 'locrio', 'pentatonica_menor', 'blues_menor'];
+    var isMinor = minorTypes.indexOf(tipoEscala) !== -1;
+    var keyName;
+    if (isMinor) {
+      var minorMap = { 'C#': 'C#m', 'D#': 'D#m/Ebm', 'F#': 'F#m', 'G#': 'G#m', 'A#': 'Bbm' };
+      keyName = minorMap[tonica] || (tonica + 'm');
+    } else {
+      keyName = tonica === 'F#' ? 'F#/Gb' : (sharpToFlat[tonica] || tonica);
+    }
+    var highlighted = _svgElement.querySelectorAll('.cof-segment-active');
+    for (var i = 0; i < highlighted.length; i++) {
+      highlighted[i].classList.remove('cof-segment-active');
+    }
+    var segment = _svgElement.querySelector('.cof-segment[data-key="' + keyName + '"]');
+    if (segment) segment.classList.add('cof-segment-active');
+  }
+
   // ------------------------------------------------------------------
   // Retorno da API pública
   // ------------------------------------------------------------------
@@ -393,6 +419,7 @@ var CircleOfFifths = (function () {
   return {
     init: init,
     handleSegmentClick: handleSegmentClick,
+    highlightActiveKey: highlightActiveKey,
     getSegmentAngle: getSegmentAngle,
     getKeySignatureInfo: getKeySignatureInfo,
     getRelativeMinor: getRelativeMinor,
@@ -407,6 +434,14 @@ var CircleOfFifths = (function () {
 // Expor no escopo global do navegador
 if (typeof window !== 'undefined') {
   window.CircleOfFifths = CircleOfFifths;
+}
+
+// Acompanha a tonalidade ativa
+if (typeof document !== 'undefined') {
+  document.addEventListener('scale-changed', function (e) {
+    var d = e && e.detail;
+    if (d && d.tonica) CircleOfFifths.highlightActiveKey(d.tonica, d.tipoEscala);
+  });
 }
 
 // Initialize on DOMContentLoaded

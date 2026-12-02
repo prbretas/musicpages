@@ -19,7 +19,9 @@ function initThemeToggle() {
 	// Initialize from saved preference.
 	let isDark = false;
 	try {
-		isDark = localStorage.getItem('musicpages-theme') === 'dark';
+		const saved = localStorage.getItem('musicpages-theme');
+		// Escuro é o tema padrão; o claro fica disponível pelo botão.
+		isDark = saved !== 'light';
 	} catch (e) {}
 	applyTheme(isDark);
 	toggle.setAttribute('aria-checked', isDark ? 'true' : 'false');

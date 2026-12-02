@@ -227,33 +227,53 @@ var ScaleHero = (function () {
   // Renderização
   // ------------------------------------------------------------------
 
-  function _render(tonica, tipoEscala) {
+  var _lastNotes = [];
+
+  function _render(tonica, tipoEscala, notes) {
     if (!_container) return;
 
     var data = SCALE_DATA[tipoEscala] || SCALE_DATA['maior'];
     var tonicaLabel = TONICA_LABELS[tonica] || tonica;
     var exemplos = (data.exemplos && (data.exemplos[tonica] || data.exemplos['default'])) || [];
+    var scaleNotes = notes || _lastNotes || [];
 
     var exemplosHTML = exemplos.map(function (ex) {
       return '<li>' + ex + '</li>';
     }).join('');
 
-    _container.innerHTML =
-      '<div class="scale-hero__text">' +
+    var notesHTML = scaleNotes.map(function (n, i) {
+      return '<span class="note-chip' + (i === 0 ? ' note-chip--tonic' : '') + '">' +
+        String(n).replace('#', '\u266F').replace(/b$/, '\u266D') + '</span>';
+    }).join('');
+
+    var enharm = tonicaLabel.indexOf('/') !== -1 ? tonicaLabel.split('/')[1].trim() : '';
+
+    var html =
         '<div class="scale-hero__headline">' +
           '<span class="scale-hero__tonica">' + (tonicaLabel.split('/')[0].trim()) + '</span>' +
-          '<span class="scale-hero__scale-name">' + data.label + '</span>' +
+          '<span class="scale-hero__title">' +
+            '<span class="scale-hero__scale-name">' + data.label + '</span>' +
+            (enharm ? '<span class="scale-hero__enharmonic">ou ' + enharm + ' ' + data.label + '</span>' : '') +
+          '</span>' +
         '</div>' +
-        '<ul class="scale-hero__props">' +
-          '<li><strong>Sonoridade:</strong> ' + data.sonoridade + '</li>' +
-          '<li><strong>Sentimentos Despertados:</strong> ' + data.sentimentos + '</li>' +
-          '<li><strong>Uso Comum:</strong> ' + data.uso + '</li>' +
-        '</ul>' +
-        '<ul class="scale-hero__examples">' + exemplosHTML + '</ul>' +
-      '</div>' +
-      '<div class="scale-hero__circle" id="scaleHeroCircle">' +
-        '<!-- Círculo de Escalas injetado pelo script-scale-circle.js -->' +
-      '</div>';
+        (notesHTML ? '<div class="scale-hero__notes" aria-label="Notas da escala">' + notesHTML + '</div>' : '') +
+        '<dl class="scale-hero__props">' +
+          '<div><dt>Sonoridade</dt><dd>' + data.sonoridade + '</dd></div>' +
+          '<div><dt>Sentimentos</dt><dd>' + data.sentimentos + '</dd></div>' +
+          '<div><dt>Uso comum</dt><dd>' + data.uso + '</dd></div>' +
+        '</dl>' +
+        '<ul class="scale-hero__examples">' + exemplosHTML + '</ul>';
+
+    // Preferir o alvo de texto dedicado (mantém o círculo de escalas ao lado intacto).
+    var textTarget = document.getElementById('scaleHeroText');
+    if (textTarget) {
+      textTarget.innerHTML = html;
+      return;
+    }
+
+    _container.innerHTML =
+      '<div class="scale-hero__text">' + html + '</div>' +
+      '<div class="scale-hero__circle" id="scaleHeroCircle"></div>';
   }
 
   // ------------------------------------------------------------------
@@ -268,7 +288,8 @@ var ScaleHero = (function () {
     document.addEventListener('scale-changed', function (e) {
       var detail = e && e.detail;
       if (!detail || !detail.tonica || !detail.tipoEscala) return;
-      _render(detail.tonica, detail.tipoEscala);
+      if (detail.notes) _lastNotes = detail.notes;
+      _render(detail.tonica, detail.tipoEscala, detail.notes);
     });
 
     // Render inicial com valores dos selects

@@ -28,12 +28,16 @@ var ScaleCircle = (function () {
   var DEFAULT_START_ANGLE = -Math.PI / 2; // 12 o'clock
 
   // Colors
-  var COLOR_PRIMARY = '#4a90d9';
-  var COLOR_COMPARE = '#e87c3e';
-  var COLOR_SHARED = '#7c3ee8';
-  var COLOR_DEFAULT_FILL = '#f0f0f0';
-  var COLOR_DEFAULT_STROKE = '#666';
-  var COLOR_TEXT = '#333';
+  // Paleta "Stage": ciano = na escala, âmbar = tônica, magenta = comparada, violeta = em comum.
+  // Notas fora da escala usam currentColor/translúcido para funcionar nos dois temas.
+  var COLOR_PRIMARY = '#2ee6ff';
+  var COLOR_TONIC = '#ffb02e';
+  var COLOR_COMPARE = '#ff4fa3';
+  var COLOR_SHARED = '#7c5cff';
+  var COLOR_DEFAULT_FILL = 'rgba(128, 136, 180, 0.18)';
+  var COLOR_DEFAULT_STROKE = 'rgba(128, 136, 180, 0.55)';
+  var COLOR_TEXT = 'currentColor';
+  var COLOR_TEXT_ON_ACCENT = '#141028';
 
   // ---------------------------------------------------------------
   // State
@@ -412,6 +416,7 @@ var ScaleCircle = (function () {
 
     var overlap = computeOverlap(scaleNotes || [], compareNotes || []);
     var sharedIndices = overlap.shared.map(chromaticIndex);
+    var tonicIdx = (scaleNotes && scaleNotes.length) ? chromaticIndex(scaleNotes[0]) : -1;
 
     // Update each note circle
     for (var i = 0; i < _noteElements.length; i++) {
@@ -424,15 +429,19 @@ var ScaleCircle = (function () {
       if (inShared && compareNotes && compareNotes.length > 0) {
         el.circle.setAttribute('fill', COLOR_SHARED);
         el.circle.setAttribute('stroke', COLOR_SHARED);
-        el.text.setAttribute('fill', '#fff');
+        el.text.setAttribute('fill', '#ffffff');
+      } else if (inScale && noteIdx === tonicIdx) {
+        el.circle.setAttribute('fill', COLOR_TONIC);
+        el.circle.setAttribute('stroke', COLOR_TONIC);
+        el.text.setAttribute('fill', COLOR_TEXT_ON_ACCENT);
       } else if (inScale) {
         el.circle.setAttribute('fill', COLOR_PRIMARY);
         el.circle.setAttribute('stroke', COLOR_PRIMARY);
-        el.text.setAttribute('fill', '#fff');
+        el.text.setAttribute('fill', COLOR_TEXT_ON_ACCENT);
       } else if (inCompare) {
         el.circle.setAttribute('fill', COLOR_COMPARE);
         el.circle.setAttribute('stroke', COLOR_COMPARE);
-        el.text.setAttribute('fill', '#fff');
+        el.text.setAttribute('fill', COLOR_TEXT_ON_ACCENT);
       } else {
         el.circle.setAttribute('fill', COLOR_DEFAULT_FILL);
         el.circle.setAttribute('stroke', COLOR_DEFAULT_STROKE);

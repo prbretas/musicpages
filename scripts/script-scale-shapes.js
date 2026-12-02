@@ -323,14 +323,7 @@
             btn.textContent = String(j + 1); // 1-based label
             btn.setAttribute('data-shape-index', String(j));
             btn.style.backgroundColor = SHAPE_BUTTON_COLORS[j % SHAPE_BUTTON_COLORS.length];
-            btn.style.color = '#fff';
-            btn.style.border = 'none';
-            btn.style.borderRadius = '4px';
-            btn.style.padding = '6px 12px';
-            btn.style.cursor = 'pointer';
-            btn.style.fontWeight = 'bold';
-            btn.style.fontSize = '14px';
-            btn.style.minWidth = '32px';
+            btn.className = 'shape-toggle-btn';
 
             // Closure para capturar índice
             (function(index) {

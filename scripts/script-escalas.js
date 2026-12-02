@@ -418,6 +418,77 @@ function gerarCampoHarmonico(escalaNotas, tonicaIndex, tipoEscala) {
   return output;
 }
 
+// *** RENDERIZAÇÃO VISUAL (Notas da Escala / Campo Harmônico) ***
+// Converte a saída textual (mantida para compatibilidade) em HTML estruturado.
+// Se alguma linha não seguir o padrão esperado, ela é exibida como texto simples.
+
+function _escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function _prettyNote(nota) {
+  // C# -> C♯ ; Db -> D♭ ; G## -> G𝄪 (apenas visual)
+  return _escapeHtml(nota)
+    .replace(/##/g, "\u{1D12A}")
+    .replace(/#/g, "\u266F")
+    .replace(/([A-G])b/g, "$1\u266D");
+}
+
+function renderEscalaOutput(texto) {
+  const linhas = String(texto).split("\n").filter((l) => l.trim() !== "");
+  let html = '<ol class="scale-notes">';
+  linhas.forEach((linha) => {
+    const m = linha.match(/^(\d+)\s*-\s*([A-Ga-g][#b]*)\s*-\s*(.+)$/);
+    if (m) {
+      const grau = m[1];
+      const nota = m[2];
+      const nome = m[3];
+      const tonic = grau === "1";
+      html +=
+        `<li class="scale-notes__item${tonic ? " scale-notes__item--tonic" : ""}">` +
+        `<span class="scale-notes__degree">${_escapeHtml(grau)}</span>` +
+        `<span class="scale-notes__note">${_prettyNote(nota)}</span>` +
+        `<span class="scale-notes__name">${_escapeHtml(nome)}</span>` +
+        `</li>`;
+    } else {
+      html += `<li class="scale-notes__item scale-notes__item--plain">${_escapeHtml(linha)}</li>`;
+    }
+  });
+  html += "</ol>";
+  return html;
+}
+
+function renderCampoHarmonicoOutput(texto) {
+  const linhas = String(texto).split("\n").filter((l) => l.trim() !== "");
+  let html = '<ol class="harmonic-field">';
+  linhas.forEach((linha) => {
+    const m = linha.match(/^([ivxIVX]+[º°]?|\d+)\s*-\s*([^(]+?)\s*\((.+)\)\s*$/);
+    const notasOk = m && m[3].split(",").every((n) => /^[A-Ga-g][#b]{0,2}$/.test(n.trim()));
+    if (m && notasOk) {
+      const grau = m[1];
+      const acorde = m[2].trim();
+      const notas = m[3].split(",").map((n) => n.trim());
+      const notasHtml = notas
+        .map((n, i) => `<span class="harmonic-field__note${i === 0 ? " harmonic-field__note--root" : ""}">${_prettyNote(n)}</span>`)
+        .join("");
+      const isTonic = grau === "I" || grau === "i" || grau === "1";
+      html +=
+        `<li class="harmonic-field__item${isTonic ? " harmonic-field__item--tonic" : ""}">` +
+        `<span class="harmonic-field__degree">${_escapeHtml(grau)}</span>` +
+        `<span class="harmonic-field__chord">${_prettyNote(acorde)}</span>` +
+        `<span class="harmonic-field__notes">${notasHtml}</span>` +
+        `</li>`;
+    } else {
+      html += `<li class="harmonic-field__item harmonic-field__item--plain">${_escapeHtml(linha)}</li>`;
+    }
+  });
+  html += "</ol>";
+  return html;
+}
+
 // *** FUNÇÃO PRINCIPAL ***
 function calcularEscala() {
   const tonicaInput = document
@@ -584,14 +655,14 @@ function calcularEscala() {
 
   const cTomName = escalaNotas[0];
   cH2TabInterv.innerText =
-    "📊 Tabela de Intervalos - " + cTomName + " " + cScaleName;
+    "Tabela de Intervalos \u2014 " + cTomName + " " + cScaleName;
 
-  document.getElementById("escalaResultado" ).innerText = escalaOutput;
+  document.getElementById("escalaResultado").innerHTML = renderEscalaOutput(escalaOutput);
 
   // 3. Geração do Campo Harmônico
   const campoHarmonicoResult = gerarCampoHarmonico(escalaNotas, tonicaIndex, tipoEscala);
-  document.getElementById("campoHarmonicoResultado").innerText =
-    campoHarmonicoResult;
+  document.getElementById("campoHarmonicoResultado").innerHTML =
+    renderCampoHarmonicoOutput(campoHarmonicoResult);
 
   // 4. Geração da Tabela de Intervalos (Função definida em script-tabinter.js)
   // O parâmetro 'prefereBemolParaTodaEscala' é crucial para a notação correta.

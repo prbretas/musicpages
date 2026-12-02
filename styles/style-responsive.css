@@ -1,130 +1,143 @@
 /*
  * style-responsive.css
- * Regras de Media Query para Responsividade
+ * Ajustes por faixa de tela. Os tokens e componentes vivem em style.css;
+ * aqui só mudam densidade, empilhamento e tamanhos de toque.
  */
 
-@media (max-width: 256px) {
-  /* Layout Geral */
+/* ========================================================================= */
+/* Tablets e laptops estreitos (até 1099px): sidebar off-canvas             */
+/* ========================================================================= */
+@media (max-width: 1099px) {
   .container {
-    padding: 15px;
-    border-radius: 0; /* Remove bordas arredondadas em telas cheias */
-    box-shadow: none; /* Remove sombra em telas pequenas */
-  }
-
-  /* Títulos e Espaçamento */
-  h1 {
-    font-size: 1.8rem;
-  }
-  h2 {
-    font-size: 1.3rem;
-    margin-top: 15px;
-  }
-
-  /* Controles de Input e Botões */
-  .input-group,
-  .metronome-controls {
-    flex-direction: column; /* Pilha verticalmente */
-    align-items: stretch;
-    gap: 10px;
-    padding: 15px;
-  }
-
-  .input-field {
-    width: 100%; /* Ocupa a largura total */
-  }
-
-  .input-field input,
-  .input-field select,
-  .input-group button {
-    width: 100%;
-    box-sizing: border-box; /* Inclui padding e borda na largura total */
-  }
-
-  .input-field label {
-    margin-bottom: 5px;
-  }
-
-  /* Seções de Output */
-  .flex-output {
-    flex-direction: column; /* Pilha as caixas de output */
-  }
-
-  .output-box {
-    width: 100%;
-  }
-
-  /* Teclado Virtual (Garante que a tecla toque a borda) */
-  #tecladoVirtualContainer {
-    display: flex;
-    flex-direction: column;    
-    align-items: center;
-    justify-content: space-evenly;
-  }
-
-  /* Tabela de Intervalos */
-  .interval-table {
-    font-size: 0.8rem;
-    width: 100%;
-    display: block;
-    overflow-x: auto;
-  }
-
-  .interval-table td {
-    min-width: 40px;
-    padding: 4px 6px;
-  }
-
-  .preset-group {
-    flex-direction: column;
-  }
-    .input-field {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  #startStopButton {
-    padding: 10px;
+    --gutter: 20px;
   }
 }
 
 /* ========================================================================= */
-/* 📱 Dispositivos Móveis e Telas Pequenas (Max-width: 768px) */
+/* Celulares (até 768px)                                                      */
 /* ========================================================================= */
 @media (max-width: 768px) {
-  /* Topbar - Mobile: keep menu button, selectors and theme toggle on one row;
-     the sidebar is off-canvas so no dropdown panel is needed here. */
+  :root {
+    --topbar-h: 56px;
+  }
+
   .topbar {
-    flex-wrap: nowrap;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 0 10px;
+  }
+
+  /* A marca cede espaço aos seletores; fica visível só no menu lateral */
+  .brand--topbar {
+    display: none;
+  }
+
+  .topbar-metronome__label {
+    display: none;
+  }
+
+  .icon-btn {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
   }
 
   .topbar-selectors {
+    flex: 1 1 auto;
     gap: 6px;
-    min-width: 0;              /* allow selects to shrink instead of overflowing */
   }
 
-  .topbar-selectors select {
+  .key-select {
     flex: 1 1 0;
     min-width: 0;
     font-size: 0.85rem;
+    padding-left: 10px;
+    padding-right: 26px;
+    background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%;
   }
 
-  /* Sidebar can be a bit wider on small screens for easier tapping. */
+  .key-select--tonic {
+    flex: 0 0 68px;
+  }
+
+  .sidebar-toggle {
+    width: 36px;
+    padding: 0 8px;
+  }
+
+  .key-select--scale {
+    min-width: 0;
+  }
+
   .app-sidebar {
-    width: min(300px, 85vw);
+    width: min(300px, 86vw);
   }
 
-  /* Fretboard: tighter container padding + slightly larger, touch-friendly
-     note-cells. Columns are fixed at 40px so 24px cells never overlap, and the
-     board scrolls horizontally (see #fretboard overflow-x). */
-  #fretboardContainer {
-    padding: 10px;
+  .container {
+    --gutter: 14px;
+    gap: 20px;
+    padding-bottom: calc(var(--tabbar-h) + 28px); /* espaço para a barra de abas */
   }
 
+  .card {
+    padding: 18px 16px;
+  }
+
+  /* Bottom sheets ficam acima da barra de abas */
+  body.popup-open .tabbar {
+    display: none;
+  }
+
+  h2 {
+    font-size: 1.12rem;
+  }
+
+  .scale-hero {
+    padding: 22px 16px 20px;
+    border-radius: 12px;
+  }
+
+  .scale-hero__tonica {
+    font-size: clamp(72px, 24vw, 96px);
+  }
+
+  .scale-hero__notes {
+    gap: 5px;
+  }
+
+  .note-chip {
+    min-width: 38px;
+    height: 34px;
+    font-size: 0.92rem;
+  }
+
+  /* Listas de notas/campo harmônico mais densas */
+  .scale-notes__item {
+    grid-template-columns: 22px 56px 1fr;
+    gap: 8px;
+  }
+
+  .harmonic-field__item {
+    grid-template-columns: 34px 78px 1fr;
+    gap: 8px;
+  }
+
+  /* Tabela de intervalos rola horizontalmente */
+  .interval-table {
+    min-width: 560px;
+  }
+
+  .interval-table td {
+    padding: 6px 3px;
+    font-size: 0.78rem;
+  }
+
+  /* Teclado */
+  #tecladoVirtualContainer {
+    height: 200px;
+    padding: 12px 8px 20px;
+  }
+
+  /* Braço: notas um pouco maiores para o toque */
   .note-cell-fret {
     width: 24px;
     height: 24px;
@@ -132,117 +145,55 @@
     font-size: 0.6rem;
   }
 
-  /* Layout Geral */
-  .container {
-    padding: 15px;
-    border-radius: 0; /* Remove bordas arredondadas em telas cheias */
-    box-shadow: none; /* Remove sombra em telas pequenas */
+  #customTuningPanel {
+    padding: 8px 10px;
   }
 
-  /* Títulos e Espaçamento */
-  h1 {
-    font-size: 1.8rem;
-  }
-  h2 {
-    font-size: 1.3rem;
-    margin-top: 15px;
+  /* Acordes */
+  .chord-diagrams-grid {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 8px;
   }
 
-  /* Controles de Input e Botões */
-  .input-group,
+  /* Metrônomo */
   .metronome-controls {
-    flex-direction: column; /* Pilha verticalmente */
+    flex-direction: column;
     align-items: stretch;
     gap: 10px;
-    padding: 15px;
   }
 
   .input-field {
-    width: 100%; /* Ocupa a largura total */
-  }
-
-  .input-field input,
-  .input-field select,
-  .input-group button {
-    width: 100%;
-    box-sizing: border-box; /* Inclui padding e borda na largura total */
-  }
-
-  .input-field label {
-    margin-bottom: 5px;
-  }
-
-  /* Seções de Output */
-  .flex-output {
-    flex-direction: column; /* Pilha as caixas de output */
-  }
-
-  .output-box {
     width: 100%;
   }
 
-  /* Teclado Virtual (Garante que a tecla toque a borda) */
-  #tecladoVirtualContainer {
-    display: flex;
-    flex-direction: column;    
-    align-items: center;
-    justify-content: space-evenly;
-  }
-
-  /* Tabela de Intervalos */
-  .interval-table {
-    font-size: 0.8rem;
+  #bpmInput {
     width: 100%;
-    /* Permite a rolagem da tabela se o conteúdo for muito apertado */
-    display: block;
-    overflow-x: auto;
   }
 
-  .interval-table td {
-    min-width: 40px; /* Garante que as células não fiquem muito pequenas */
-    padding: 4px 6px;
-  }
-  .preset-group {
-    flex-direction: column;
+  .metronome-display {
+    text-align: center;
   }
 
-  .input-field {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+  .metronome-controls button#startStopButton {
+    width: 100%;
   }
 
-   .input-group {        
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  #startStopButton {
-    padding: 10px;
+  #cifraClubIframe {
+    height: 60vh;
   }
 }
 
 /* ========================================================================= */
-/* 💻 Telas Médias/Laptops (Min-width: 769px e Max-width: 1024px) */
-/* Ajustes finos para balancear o layout original em telas intermediárias */
+/* Telas muito estreitas (até 380px)                                          */
 /* ========================================================================= */
-@media (min-width: 769px) and (max-width: 1024px) {
-  .container {
-    max-width: 95%; /* Usa mais da largura da tela */
-    padding: 20px;
+@media (max-width: 380px) {
+  .theme-toggle-track {
+    width: 50px;
   }
 
-  .input-group {
-    gap: 10px; /* Reduz o espaço entre os inputs */
+  .scale-hero__headline {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
-
-  /* Ajuste para o Metrônomo */
-  .metronome-controls {
-    flex-wrap: wrap; /* Permite quebrar linha se necessário */
-    justify-content: space-around;
-  }
-  
 }
-
