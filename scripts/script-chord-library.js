@@ -67,7 +67,6 @@ var ChordLibrary = (function () {
     'dim':  { 6: [0, 1, 2, 0, -1, -1],    5: [-1, 0, 1, 2, 1, -1],     4: [-1, -1, 0, 1, 3, 1] },
     'm7b5': { 5: [-1, 0, 1, 0, 1, -1],     4: [-1, -1, 0, 1, 1, 1] }
   };
-  var BARRE_SPAN = { 6: [0, 5], 5: [1, 5] }; // pestana nas formas E e A quando há 0 no template
 
   function movableShapes(root, type) {
     var t = TEMPLATES[type];
@@ -85,14 +84,21 @@ var ChordLibrary = (function () {
       var frets = tpl.map(function (x) { return x < 0 ? -1 : f + x; });
       var maxF = Math.max.apply(null, frets);
       if (maxF > 15) return;
-      var hasBarre = BARRE_SPAN[str] && tpl.indexOf(0) !== -1 && tpl.filter(function (x) { return x === 0; }).length >= 2;
+      // Pestana: do primeiro ao último dedo na casa f, desde que não cruze corda muda
+      var zeroIdx = [];
+      tpl.forEach(function (x, i) { if (x === 0) zeroIdx.push(i); });
+      var hasBarre = false;
+      if (zeroIdx.length >= 2) {
+        hasBarre = true;
+        for (var z = zeroIdx[0]; z <= zeroIdx[zeroIdx.length - 1]; z++) if (tpl[z] < 0) hasBarre = false;
+      }
       var fingers = frets.map(function (x) { return x < 0 ? 0 : (x === f ? 1 : Math.min(4, x - f + 1)); });
       out.push({
         chordName: root + type,
         frets: frets,
         fingers: fingers,
         startFret: Math.min.apply(null, frets.filter(function (x) { return x > 0; })),
-        barre: hasBarre ? { fret: f, fromString: BARRE_SPAN[str][0], toString: BARRE_SPAN[str][1] } : null,
+        barre: hasBarre ? { fret: f, fromString: zeroIdx[0], toString: zeroIdx[zeroIdx.length - 1] } : null,
         source: 'template'
       });
     });
