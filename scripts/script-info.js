@@ -54,7 +54,8 @@ var InfoGuide = (function () {
         '<li><strong>2ª, 3ª, 6ª e 7ª</strong> podem ser <em>maiores</em> ou <em>menores</em> (diferem por um semitom).</li>' +
         '<li><strong>4ª, 5ª e 8ª</strong> são <em>justas</em>; o trítono (6 semitons) é a 4ª aumentada / 5ª diminuta.</li>' +
         '</ul>' +
-        '<p>As células destacadas são as notas que estão na escala ativa. Repare que a escala maior usa só intervalos maiores e justos — por isso soa "aberta"; a menor tem 3ª, 6ª e 7ª menores.</p>' +
+        '<p><strong>Como ler as linhas:</strong> <em>Nota</em> (com a mesma cor do braço), <em>Intervalo</em> (o nome da distância), <em>Tons</em> (½ = semitom) e <em>Semitons</em> — que são exatamente as casas que você anda no braço ou as teclas no piano. As células cheias são as notas da escala ativa.</p>' +
+        '<p>Passe o mouse ou toque numa coluna para ver a explicação e uma música de referência; clique para ouvir o intervalo. Repare que a escala maior usa só intervalos maiores e justos — por isso soa "aberta"; a menor tem 3ª, 6ª e 7ª menores.</p>' +
         '<p class="info-tip">Para treinar o ouvido com intervalos, use a seção Exercícios.</p>'
     },
     fretboardContainer: {
