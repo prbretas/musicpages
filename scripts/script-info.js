@@ -175,6 +175,18 @@ var InfoGuide = (function () {
     m.querySelector('.info-modal__close').focus();
   }
 
+  /** Abre o painel com título e HTML gerados em tempo de execução (ex.: guia dos modos). */
+  function openHTML(title, html, extraClass) {
+    var m = _buildModal();
+    m.querySelector('.info-modal__title').textContent = title;
+    m.querySelector('.info-modal__body').innerHTML = html;
+    m.querySelector('.info-modal__dialog').classList.toggle('info-modal__dialog--wide', !!extraClass);
+    _lastFocus = document.activeElement;
+    m.removeAttribute('hidden');
+    document.body.classList.add('info-open');
+    m.querySelector('.info-modal__close').focus();
+  }
+
   function close() {
     if (!_modal) return;
     _modal.setAttribute('hidden', '');
@@ -267,7 +279,7 @@ var InfoGuide = (function () {
     }
   }
 
-  return { init: init, open: open, close: close, TOPICS: TOPICS };
+  return { init: init, open: open, openHTML: openHTML, close: close, TOPICS: TOPICS };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {

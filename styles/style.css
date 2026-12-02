@@ -3694,3 +3694,173 @@ body.play-mode--settling .section.is-play::after {
   padding-left: env(safe-area-inset-top);
   padding-right: env(safe-area-inset-bottom);
 }
+
+/* =========================================================
+   Guia dos modos gregos
+   ========================================================= */
+.scale-hero__modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 10px 0 0;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(147, 51, 234, 0.5);
+  background: rgba(147, 51, 234, 0.14);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.scale-hero__modes:hover,
+.scale-hero__modes:focus-visible {
+  background: rgba(147, 51, 234, 0.28);
+  border-color: var(--violet);
+  outline: none;
+}
+
+.info-modal__dialog--wide {
+  width: min(860px, 100%);
+}
+
+.mg h4 {
+  margin: 18px 0 6px;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.mg-answer {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(147, 51, 234, 0.12);
+  border: 1px solid rgba(147, 51, 234, 0.35);
+}
+
+.mg-answer__big {
+  font-size: 1.05rem;
+}
+
+.mg-formula {
+  margin-top: 8px !important;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.mg-formula code {
+  font-family: var(--font-mono);
+  background: var(--glass-2);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.mg-notes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.mg-note {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mg-note--root {
+  background: var(--tonic);
+  color: #1a1020;
+  border-color: transparent;
+}
+
+.mg-note--char {
+  background: rgba(219, 39, 119, 0.22);
+  border-color: var(--magenta);
+  color: #f9a8d4;
+}
+
+.mg-cor { color: var(--text-2); }
+.mg-uso { display: block; margin-top: 4px; font-size: 0.85rem; color: var(--text-3); }
+
+.mg-table-wrap { overflow-x: auto; }
+
+.mg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.mg-table th {
+  text-align: left;
+  padding: 6px 8px;
+  color: var(--text-3);
+  font-weight: 600;
+  font-size: 0.75rem;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.mg-table td {
+  padding: 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.mg-table tr.is-current td {
+  background: rgba(147, 51, 234, 0.14);
+}
+
+.mg-table tr.is-current td:first-child { border-left: 3px solid var(--violet); }
+
+.mg-grau {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.mg-modo strong { display: block; }
+.mg-modo small { display: block; color: var(--text-3); font-size: 0.72rem; white-space: nowrap; }
+.mg-carater { color: var(--text-2); min-width: 180px; }
+
+.mg-play {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.mg-brilho {
+  margin-top: 10px !important;
+  font-size: 0.84rem;
+  color: var(--text-3);
+}
+
+.mg ol { padding-left: 20px; }
+.mg ol li { margin: 4px 0; }
+
+body:not(.dark) .mg-answer { background: #f5f3ff; border-color: #c4b5fd; }
+body:not(.dark) .mg-note { background: #f1f5f9; border-color: #cbd5e1; }
+body:not(.dark) .mg-note--char { background: #fce7f3; border-color: #db2777; color: #9d174d; }
+body:not(.dark) .mg-table tr.is-current td { background: #f5f3ff; }
+body:not(.dark) .scale-hero__modes { background: #f5f3ff; border-color: #c4b5fd; }
+
+@media (max-width: 760px) {
+  .scale-hero__modes { margin-top: 10px; }
+  .mg-carater { display: none; }
+  .mg-table th:nth-child(4) { display: none; }
+}
+
+.mg-table .mg-notes { flex-wrap: nowrap; }
+.mg-table .mg-note { min-width: 26px; height: 24px; padding: 0 5px; font-size: 0.76rem; }
+.mg-table .mg-carater { min-width: 150px; font-size: 0.8rem; }
