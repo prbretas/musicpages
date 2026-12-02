@@ -10,9 +10,10 @@
    ===================================================================== */
 
 /* ------------------------------ Tokens ------------------------------ */
+/* Paleta alinhada ao MusicOS (Tailwind slate + purple/pink), cards chapados. */
 :root {
-  --font-ui: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Outfit", system-ui, sans-serif;
+  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
 
   --topbar-h: 64px;
@@ -21,80 +22,80 @@
   --content-max: 1080px;
   --gutter: 28px;
   --radius-sm: 10px;
-  --radius: 18px;
-  --radius-lg: 26px;
-  --blur: 18px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --blur: 0px;
 
-  /* Assinatura */
-  --magenta: #ff4fa3;
-  --violet: #7c5cff;
-  --cyan: #2ee6ff;
-  --amber: #ffb02e;
-  --grad-primary: linear-gradient(135deg, #ff4fa3 0%, #7c5cff 100%);
-  --grad-cool: linear-gradient(135deg, #7c5cff 0%, #2ee6ff 100%);
-  --grad-warm: linear-gradient(135deg, #ffb02e 0%, #ff4fa3 100%);
+  /* Assinatura (MusicOS: purple-600 → pink-600) */
+  --magenta: #db2777;
+  --violet: #9333ea;
+  --cyan: #3b82f6;
+  --amber: #eab308;
+  --grad-primary: linear-gradient(135deg, #9333ea 0%, #db2777 100%);
+  --grad-cool: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
+  --grad-warm: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
 
-  /* Tema escuro (padrão) */
-  --bg: #090c17;
-  --bg-2: #0f1424;
-  --glass: rgba(255, 255, 255, 0.045);
-  --glass-2: rgba(255, 255, 255, 0.08);
-  --glass-3: rgba(255, 255, 255, 0.13);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-border-strong: rgba(255, 255, 255, 0.18);
-  --text: #f3f4fb;
-  --text-2: #aab0c6;
-  --text-3: #6f7794;
-  --on-accent: #0b0e1a;
+  /* Tema escuro (padrão) — slate-900 / slate-800 / slate-700 */
+  --bg: #0f172a;
+  --bg-2: #1e293b;
+  --glass: #1e293b;
+  --glass-2: #334155;
+  --glass-3: #475569;
+  --glass-border: #334155;
+  --glass-border-strong: #475569;
+  --text: #f8fafc;
+  --text-2: #94a3b8;
+  --text-3: #64748b;
+  --on-accent: #0f172a;
 
   --tonic: var(--amber);
-  --tonic-soft: rgba(255, 176, 46, 0.18);
-  --tonic-glow: 0 0 0 3px rgba(255, 176, 46, 0.25), 0 0 22px rgba(255, 176, 46, 0.45);
+  --tonic-soft: rgba(234, 179, 8, 0.18);
+  --tonic-glow: 0 0 0 3px rgba(234, 179, 8, 0.25);
   --scale: var(--cyan);
-  --scale-soft: rgba(46, 230, 255, 0.14);
-  --scale-glow: 0 0 16px rgba(46, 230, 255, 0.35);
-  --chord: var(--magenta);
-  --chord-soft: rgba(255, 79, 163, 0.16);
-  --danger: #ff5c7a;
-  --ok: #3ddc97;
-  --focus: #2ee6ff;
+  --scale-soft: rgba(59, 130, 246, 0.18);
+  --scale-glow: none;
+  --chord: #a855f7;
+  --chord-soft: rgba(168, 85, 247, 0.18);
+  --danger: #ef4444;
+  --ok: #22c55e;
+  --focus: #a855f7;
 
-  --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.35);
-  --shadow-pop: 0 30px 80px rgba(0, 0, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.4);
-  --shadow-primary: 0 10px 30px rgba(124, 92, 255, 0.35);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-pop: 0 24px 60px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-primary: 0 8px 24px rgba(147, 51, 234, 0.35);
 
   color-scheme: dark;
 }
 
-/* Tema claro */
+/* Tema claro — slate-50 / branco / slate-200 */
 body:not(.dark) {
-  --bg: #eef0fa;
-  --bg-2: #f6f7fd;
-  --glass: rgba(255, 255, 255, 0.62);
-  --glass-2: rgba(255, 255, 255, 0.8);
-  --glass-3: rgba(255, 255, 255, 0.95);
-  --glass-border: rgba(20, 24, 50, 0.08);
-  --glass-border-strong: rgba(20, 24, 50, 0.16);
-  --text: #171a2e;
-  --text-2: #565c7a;
-  --text-3: #8a90ad;
+  --bg: #f8fafc;
+  --bg-2: #ffffff;
+  --glass: #ffffff;
+  --glass-2: #f1f5f9;
+  --glass-3: #e2e8f0;
+  --glass-border: #e2e8f0;
+  --glass-border-strong: #cbd5e1;
+  --text: #1e293b;
+  --text-2: #64748b;
+  --text-3: #94a3b8;
   --on-accent: #ffffff;
 
-  --tonic: #f29a00;
-  --tonic-soft: rgba(242, 154, 0, 0.16);
-  --tonic-glow: 0 0 0 3px rgba(242, 154, 0, 0.22), 0 0 18px rgba(242, 154, 0, 0.35);
-  --scale: #0bb3cf;
-  --scale-soft: rgba(11, 179, 207, 0.14);
-  --scale-glow: 0 0 14px rgba(11, 179, 207, 0.3);
-  --chord: #e2338c;
-  --chord-soft: rgba(226, 51, 140, 0.14);
-  --danger: #e23c5b;
-  --ok: #19a56d;
-  --focus: #7c5cff;
+  --tonic: #ca8a04;
+  --tonic-soft: rgba(202, 138, 4, 0.16);
+  --tonic-glow: 0 0 0 3px rgba(202, 138, 4, 0.22);
+  --scale: #2563eb;
+  --scale-soft: rgba(37, 99, 235, 0.14);
+  --scale-glow: none;
+  --chord: #7c3aed;
+  --chord-soft: rgba(124, 58, 237, 0.14);
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --focus: #7c3aed;
 
-  --shadow-card: 0 18px 44px rgba(40, 46, 90, 0.12);
-  --shadow-pop: 0 30px 80px rgba(40, 46, 90, 0.28), 0 2px 10px rgba(40, 46, 90, 0.1);
-  --shadow-primary: 0 10px 30px rgba(124, 92, 255, 0.3);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-pop: 0 24px 60px rgba(15, 23, 42, 0.22), 0 2px 10px rgba(15, 23, 42, 0.08);
+  --shadow-primary: 0 8px 24px rgba(147, 51, 234, 0.25);
 
   color-scheme: light;
 }
@@ -125,11 +126,7 @@ body {
 
 /* Fundo: brilhos difusos fixos */
 .bg-fx {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
+  display: none; /* visual chapado (MusicOS): sem brilhos de fundo */
 }
 
 .bg-fx__blob {
@@ -204,7 +201,7 @@ a {
 }
 
 ::selection {
-  background: rgba(124, 92, 255, 0.45);
+  background: rgba(147, 51, 234, 0.4);
 }
 
 .sr-only {
@@ -228,8 +225,6 @@ a {
 .floating-popup,
 .chord-popup {
   background: var(--glass);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
-  backdrop-filter: blur(var(--blur)) saturate(140%);
   border: 1px solid var(--glass-border);
 }
 
@@ -281,7 +276,7 @@ button.btn-primary {
 .btn-primary:hover,
 button.btn-primary:hover {
   filter: brightness(1.08);
-  box-shadow: 0 14px 36px rgba(124, 92, 255, 0.45);
+  box-shadow: 0 14px 36px rgba(147, 51, 234, 0.4);
 }
 
 select,
@@ -392,7 +387,7 @@ input:focus {
   color: #ffffff;
   font-size: 1.05rem;
   line-height: 1;
-  box-shadow: 0 6px 18px rgba(124, 92, 255, 0.45);
+  box-shadow: 0 6px 18px rgba(147, 51, 234, 0.4);
 }
 
 .brand--sidebar {
@@ -449,9 +444,8 @@ input:focus {
 
 .key-strip__btn--active,
 .key-strip__btn--active:hover {
-  background: var(--grad-warm);
-  color: #1a1020;
-  box-shadow: 0 0 0 2px rgba(255, 176, 46, 0.25), 0 6px 18px rgba(255, 120, 90, 0.45);
+  background: var(--violet);
+  color: #ffffff;
 }
 
 .topbar-selectors {
@@ -729,7 +723,7 @@ details[open] .sidebar-group__title::after {
 
 .sidebar-group__links li a.active,
 .sidebar-links a.active {
-  background: linear-gradient(90deg, rgba(124, 92, 255, 0.28), rgba(124, 92, 255, 0.06));
+  background: linear-gradient(90deg, rgba(147, 51, 234, 0.3), rgba(147, 51, 234, 0.08));
   color: var(--text);
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--violet);
@@ -758,9 +752,7 @@ details[open] .sidebar-group__title::after {
 .sidebar-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(5, 7, 14, 0.6);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgba(2, 6, 23, 0.6);
   z-index: 1050;
   opacity: 0;
   transition: opacity 250ms ease;
@@ -822,7 +814,7 @@ body.popup-open {
 }
 
 body.dark .tabbar {
-  background: rgba(15, 20, 36, 0.78);
+  background: #1e293b;
 }
 
 .tabbar__item {
@@ -878,7 +870,8 @@ body.dark .tabbar {
 }
 
 .card::before {
-  /* brilho na borda superior */
+  /* (sem brilho na borda: visual chapado) */
+  display: none;
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
@@ -917,22 +910,17 @@ body.dark .tabbar {
   margin-bottom: 0;
   overflow: hidden;
   background:
-    radial-gradient(640px 320px at 0% 0%, rgba(124, 92, 255, 0.3), transparent 60%),
-    radial-gradient(520px 320px at 100% 100%, rgba(46, 230, 255, 0.16), transparent 60%),
+    radial-gradient(560px 300px at 0% 0%, rgba(147, 51, 234, 0.22), transparent 60%),
     var(--glass);
-  -webkit-backdrop-filter: blur(var(--blur));
-  backdrop-filter: blur(var(--blur));
-  border: 1px solid var(--glass-border-strong);
+  border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-card);
   animation: hero-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 body:not(.dark) .scale-hero {
   background:
-    radial-gradient(640px 320px at 0% 0%, rgba(124, 92, 255, 0.22), transparent 60%),
-    radial-gradient(520px 320px at 100% 100%, rgba(46, 230, 255, 0.2), transparent 60%),
-    radial-gradient(420px 260px at 85% 0%, rgba(255, 79, 163, 0.16), transparent 60%),
-    var(--glass-2);
+    radial-gradient(560px 300px at 0% 0%, rgba(147, 51, 234, 0.1), transparent 60%),
+    var(--glass);
 }
 
 @keyframes hero-in {
@@ -957,11 +945,7 @@ body:not(.dark) .scale-hero {
   font-size: clamp(92px, 11vw, 140px);
   line-height: 0.85;
   letter-spacing: -0.05em;
-  background: var(--grad-warm);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 10px 30px rgba(255, 140, 80, 0.35));
+  color: var(--tonic);
 }
 
 .scale-hero__title {
@@ -999,19 +983,17 @@ body:not(.dark) .scale-hero {
   padding: 0 12px;
   border-radius: 12px;
   background: var(--glass-2);
-  border: 1px solid rgba(46, 230, 255, 0.4);
+  border: 1px solid var(--glass-border-strong);
   color: var(--text);
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 1rem;
-  box-shadow: var(--scale-glow);
 }
 
 .note-chip--tonic {
-  background: var(--grad-warm);
+  background: var(--tonic);
   border-color: transparent;
   color: #1a1020;
-  box-shadow: var(--tonic-glow);
 }
 
 .scale-hero__props {
@@ -1094,7 +1076,6 @@ body:not(.dark) .scale-hero {
   height: auto;
   max-width: 300px;
   margin: 0 auto;
-  filter: drop-shadow(0 0 18px rgba(46, 230, 255, 0.18));
 }
 
 #scaleCircleContainer svg circle {
@@ -1229,7 +1210,7 @@ body:not(.dark) .scale-hero {
   padding: 0 10px;
   border-radius: 9px;
   background: var(--scale-soft);
-  border: 1px solid rgba(46, 230, 255, 0.35);
+  border: 1px solid transparent;
   color: var(--text);
   font-family: var(--font-mono);
   font-weight: 700;
@@ -1239,10 +1220,9 @@ body:not(.dark) .scale-hero {
 
 .scale-notes__item--tonic .scale-notes__note,
 .harmonic-field__item--tonic .harmonic-field__chord {
-  background: var(--grad-warm);
+  background: var(--tonic);
   border-color: transparent;
   color: #1a1020;
-  box-shadow: 0 0 14px rgba(255, 176, 46, 0.35);
 }
 
 .scale-notes__name {
@@ -1328,7 +1308,7 @@ body:not(.dark) .scale-hero {
 .interval-table .note-in-scale {
   background: var(--scale-soft) !important;
   color: var(--text) !important;
-  border-color: rgba(46, 230, 255, 0.45) !important;
+  border-color: var(--scale) !important;
 }
 
 .interval-table .degree-cell.note-in-scale {
@@ -1337,10 +1317,9 @@ body:not(.dark) .scale-hero {
 
 .interval-table .note-cell.tonic-note,
 .interval-table .note-in-scale.note-cell:first-child {
-  background: var(--grad-warm) !important;
+  background: var(--tonic) !important;
   color: #1a1020 !important;
   border-color: transparent !important;
-  box-shadow: 0 0 16px rgba(255, 176, 46, 0.4);
 }
 
 .interval-table th {
@@ -1428,9 +1407,7 @@ body:not(.dark) .scale-hero {
   justify-content: center;
   padding: 18px 12px 26px;
   border-radius: var(--radius);
-  background:
-    radial-gradient(600px 200px at 50% 110%, rgba(124, 92, 255, 0.25), transparent 70%),
-    var(--glass);
+  background: var(--glass);
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-card);
 }
@@ -1492,25 +1469,22 @@ body:not(.dark) .scale-hero {
 }
 
 .tecla.destaque-branca {
-  background: linear-gradient(180deg, #bff6ff 0%, #5fe3f7 100%) !important;
-  color: #063e49 !important;
-  border-color: #2ab8cf !important;
-  box-shadow: 0 0 18px rgba(46, 230, 255, 0.45) !important;
+  background: #bfdbfe !important;
+  color: #1e3a8a !important;
+  border-color: #3b82f6 !important;
 }
 
 .tecla.destaque-preta {
-  background: linear-gradient(180deg, #27c8de 0%, #1593a6 100%) !important;
+  background: #2563eb !important;
   color: #ffffff !important;
-  border-color: #0d6f80 !important;
-  box-shadow: 0 0 14px rgba(46, 230, 255, 0.5) !important;
+  border-color: #1e40af !important;
 }
 
 .tecla.tonic-note-key.destaque-branca,
 .tecla.tonic-note-key.destaque-preta {
-  background: linear-gradient(180deg, #ffd27a 0%, #ff9a3c 100%) !important;
+  background: #facc15 !important;
   color: #1a1020 !important;
-  border-color: #d97a12 !important;
-  box-shadow: 0 0 20px rgba(255, 176, 46, 0.6) !important;
+  border-color: #ca8a04 !important;
 }
 
 /* ------------------------------ Metrônomo ------------------------------ */
@@ -1575,8 +1549,8 @@ body:not(.dark) .scale-hero {
 }
 
 .metronome-controls button#startStopButton.is-playing {
-  background: linear-gradient(135deg, #ff5c7a, #ff8a3c);
-  box-shadow: 0 10px 30px rgba(255, 92, 122, 0.4);
+  background: var(--danger);
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
 }
 
 .metronome-presets {
@@ -1630,10 +1604,9 @@ body:not(.dark) .scale-hero {
 }
 
 .click-indicator.flash {
-  background: var(--grad-warm);
+  background: var(--tonic);
   border-color: transparent;
   transform: scale(1.3);
-  box-shadow: 0 0 22px rgba(255, 176, 46, 0.7);
 }
 
 /* ------------------------------ Acordes ------------------------------ */
@@ -1664,9 +1637,9 @@ body:not(.dark) .scale-hero {
 }
 
 .chord-card.chord-card-active {
-  border-color: rgba(255, 79, 163, 0.7);
+  border-color: var(--chord);
   background: var(--chord-soft);
-  box-shadow: 0 0 0 1px rgba(255, 79, 163, 0.5), 0 0 24px rgba(255, 79, 163, 0.3);
+  box-shadow: inset 0 0 0 1px var(--chord);
 }
 
 .chord-card-label {
@@ -1934,7 +1907,6 @@ body:not(.dark) .scale-hero {
 .circle-of-fifths-svg {
   max-width: 100%;
   height: auto;
-  filter: drop-shadow(0 0 24px rgba(124, 92, 255, 0.25));
 }
 
 .cof-major-segment {
@@ -1946,7 +1918,7 @@ body:not(.dark) .scale-hero {
 }
 
 .cof-major-segment:hover {
-  fill: rgba(124, 92, 255, 0.35);
+  fill: rgba(147, 51, 234, 0.35);
 }
 
 .cof-minor-segment {
@@ -1958,10 +1930,10 @@ body:not(.dark) .scale-hero {
 }
 
 .cof-minor-segment:hover {
-  fill: rgba(46, 230, 255, 0.28);
+  fill: rgba(59, 130, 246, 0.3);
 }
 
-body:not(.dark) .cof-major-segment { fill: rgba(124, 92, 255, 0.1); stroke: rgba(20, 24, 50, 0.14); }
+body:not(.dark) .cof-major-segment { fill: rgba(147, 51, 234, 0.1); stroke: rgba(20, 24, 50, 0.14); }
 body:not(.dark) .cof-minor-segment { fill: rgba(255, 255, 255, 0.6); stroke: rgba(20, 24, 50, 0.14); }
 
 .cof-enharmonic {
@@ -2088,7 +2060,7 @@ body:not(.dark) .cof-minor-segment { fill: rgba(255, 255, 255, 0.6); stroke: rgb
 }
 
 body.dark .floating-popup {
-  background: rgba(15, 20, 36, 0.92);
+  background: #1e293b;
 }
 
 .popup-source-hidden {
@@ -2119,7 +2091,7 @@ body.dark .floating-popup {
   user-select: none;
   -webkit-user-select: none;
   border-bottom: 1px solid var(--glass-border);
-  background: linear-gradient(90deg, rgba(124, 92, 255, 0.25), rgba(255, 79, 163, 0.12));
+  background: var(--glass-2);
 }
 
 .popup-title {
@@ -2284,5 +2256,655 @@ body.dark .floating-popup {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================================================
+   Componentes trazidos do MusicOS
+   ===================================================================== */
+
+/* ------------------------------ Botões utilitários ------------------------------ */
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 0.84rem;
+}
+
+.btn-xs {
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--glass-border-strong);
+  color: var(--text-2);
+}
+
+.btn-ghost:hover {
+  background: var(--glass-2);
+  color: var(--text);
+}
+
+.btn-round {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.9rem;
+}
+
+/* Cabeçalho de caixa: título + ação na mesma linha */
+.box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.box-head h2 {
+  margin-bottom: 0;
+}
+
+/* Segmentado (Tríades | Tétrades, subdivisão) */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+}
+
+.segmented__btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transform: none;
+}
+
+.segmented__btn:hover {
+  background: var(--glass-3);
+  color: var(--text);
+  transform: none;
+}
+
+.segmented__btn--active,
+.segmented__btn--active:hover {
+  background: var(--violet);
+  color: #ffffff;
+}
+
+/* Chips de filtro (biblioteca, níveis dos exercícios) */
+.chip {
+  padding: 7px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--glass-2);
+  color: var(--text-2);
+  font-size: 0.86rem;
+  font-weight: 600;
+  min-width: 40px;
+}
+
+.chip:hover {
+  background: var(--glass-3);
+  color: var(--text);
+  transform: none;
+}
+
+.chip--active,
+.chip--active:hover {
+  background: var(--violet);
+  color: #ffffff;
+}
+
+/* Linhas clicáveis (tocar nota / acorde) */
+.is-playable {
+  cursor: pointer;
+}
+
+.is-playable:hover {
+  background: var(--glass-2);
+}
+
+.is-playable:active {
+  background: var(--glass-3);
+}
+
+/* ------------------------------ Filtros do braço ------------------------------ */
+.fret-filters {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  font-size: 0.86rem;
+  color: var(--text-2);
+}
+
+.fret-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fret-filter input {
+  accent-color: var(--violet);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.fret-filter.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fret-filters__quick {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 6px;
+}
+
+/* Intervalos no lugar do nome da nota */
+#fretboard.show-intervals .note-cell-fret {
+  font-size: 0;
+}
+
+#fretboard.show-intervals .note-cell-fret::after {
+  content: attr(data-interval);
+  font-size: 0.6rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+/* Só pentatônica: esmaece o resto da escala */
+#fretboard.penta-only .note-cell-fret.in-scale.not-penta {
+  opacity: 0.22;
+  filter: saturate(0.3);
+}
+
+/* Acorde da tônica: anel branco */
+#fretboard .note-cell-fret.tonic-chord {
+  box-shadow: 0 0 0 3px #ffffff, 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+  z-index: 8;
+}
+
+/* Shapes desligados: volta à cor da nota, mantendo visível */
+#fretboard.shapes-off .note-cell-fret[class*="shape-"] {
+  background-color: var(--note-color) !important;
+  border-color: rgba(0, 0, 0, 0.45) !important;
+  color: var(--note-ink, #ffffff);
+  text-shadow: none;
+}
+
+/* ------------------------------ Metrônomo: extras ------------------------------ */
+.metronome-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.metronome-sig {
+  font-size: 0.84rem;
+  color: var(--text-3);
+}
+
+.metronome-sig b {
+  color: var(--text);
+}
+
+.beat-dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.beat-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--glass-3);
+  transition: background-color 0.05s, transform 0.05s;
+}
+
+.beat-dot.is-on {
+  background: var(--cyan);
+  transform: scale(1.2);
+}
+
+.beat-dot--accent.is-on {
+  background: var(--danger);
+}
+
+.click-indicator {
+  margin-top: 6px;
+}
+
+.click-indicator.flash--accent {
+  background: var(--danger);
+  border-color: transparent;
+}
+
+.bpm-slider {
+  width: 100%;
+  margin: 14px 0 6px;
+  accent-color: var(--violet);
+}
+
+.metronome-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px 18px;
+  margin-top: 8px;
+}
+
+.metronome-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+
+.metronome-option select {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+#tapTempoBtn.is-tapped {
+  background: var(--violet);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* ------------------------------ Biblioteca de acordes ------------------------------ */
+.chord-lib-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.chord-lib-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chord-lib-filters__label {
+  min-width: 96px;
+  font-size: 0.84rem;
+  color: var(--text-3);
+}
+
+.chord-lib-count {
+  font-size: 0.82rem;
+  color: var(--text-3);
+}
+
+.chord-lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.chord-lib-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px 10px;
+  border-radius: var(--radius);
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.chord-lib-card:hover {
+  border-color: var(--glass-border-strong);
+  transform: translateY(-2px);
+}
+
+.chord-lib-card__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.chord-lib-card__head b {
+  font-size: 1.15rem;
+}
+
+.chord-lib-card__head span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-3);
+}
+
+.chord-lib-card__play {
+  padding: 4px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  transform: none;
+}
+
+.chord-lib-card__play:hover {
+  background: var(--glass-3);
+  transform: none;
+}
+
+.chord-lib-card__nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-3);
+}
+
+.chord-lib-card__empty {
+  margin: 10px 0;
+  font-size: 0.78rem;
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* SVG do diagrama (biblioteca) */
+.cl-nut { fill: var(--text-2); }
+.cl-fret { stroke: var(--glass-border-strong); stroke-width: 1; }
+.cl-string { stroke: var(--text-3); stroke-width: 1.4; }
+.cl-label, .cl-fretnum { fill: var(--text-3); font-family: var(--font-mono); }
+.cl-mute { fill: var(--danger); }
+.cl-open { fill: none; stroke: var(--text-2); stroke-width: 1.5; }
+.cl-barre { fill: var(--glass-3); }
+.cl-dot { fill: var(--text-3); }
+.cl-dot--chord { fill: var(--chord); }
+.cl-dot--root { fill: var(--danger); }
+.cl-dot-text { fill: #ffffff; font-family: var(--font-mono); pointer-events: none; }
+
+/* ------------------------------ Exercícios ------------------------------ */
+.ex-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ex-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+}
+
+.ex-stat__label {
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+
+.ex-stat__value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: var(--grad-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.ex-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+}
+
+.ex-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ex-card__ico {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(147, 51, 234, 0.18);
+  color: var(--chord);
+}
+
+.ex-card__ico svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ex-card__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.ex-card__desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-2);
+}
+
+.ex-card__meta {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+
+.ex-card__levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.ex-card__levels .chip {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
+.ex-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.ex-panel__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ex-panel__title {
+  font-weight: 700;
+}
+
+.ex-panel__count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--text-3);
+}
+
+.ex-progress {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.ex-progress__seg {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--glass-3);
+}
+
+.ex-progress__seg.is-ok { background: var(--ok); }
+.ex-progress__seg.is-bad { background: var(--danger); }
+
+.ex-play {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.ex-play__btn {
+  min-width: 200px;
+  padding: 14px 24px;
+  font-size: 1rem;
+}
+
+.ex-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.ex-option {
+  padding: 14px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.ex-option:hover {
+  background: var(--glass-3);
+  transform: none;
+}
+
+.ex-option:disabled {
+  opacity: 0.7;
+}
+
+.ex-option.is-correct,
+.ex-option.is-correct:disabled {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: var(--ok);
+  color: var(--text);
+  opacity: 1;
+}
+
+.ex-option.is-wrong,
+.ex-option.is-wrong:disabled {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: var(--danger);
+  color: var(--text);
+  opacity: 1;
+}
+
+.ex-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-2);
+  font-weight: 600;
+}
+
+.ex-feedback.is-ok { border-color: var(--ok); }
+.ex-feedback.is-bad { border-color: var(--danger); }
+
+.ex-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.ex-result__score {
+  font-size: 2.6rem;
+  font-weight: 800;
+  background: var(--grad-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ex-result__text {
+  margin: 0;
+  color: var(--text);
+}
+
+.ex-result__meta {
+  margin: 0 0 8px;
+  font-size: 0.84rem;
+  color: var(--text-3);
+}
+
+@media (max-width: 640px) {
+  .ex-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ex-stat {
+    padding: 10px 10px;
+  }
+
+  .ex-stat__value {
+    font-size: 1.2rem;
+  }
+
+  .fret-filters__quick {
+    margin-left: 0;
+  }
+
+  .chord-lib-filters__label {
+    min-width: 100%;
   }
 }

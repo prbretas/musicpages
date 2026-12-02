@@ -1,209 +1,287 @@
 // ************ Lógica do Metrônomo *****************************
+// Agenda os cliques no relógio do AudioContext (lookahead de 25 ms, 100 ms à
+// frente) para não atrasar. Compasso configurável (2/4, 3/4, 4/4, 6/8, 5/4,
+// 7/8) com o primeiro tempo acentuado; subdivisão opcional; tap tempo.
+//
+// API global (usada pelo HTML do popup e pelo script-floating-popup.js):
+//   startStopMetronome(), setBPM(bpm), updateMetronomeDisplay(),
+//   setTimeSignature('3/4'), setSubdivision(2), tapTempo(), nudgeBPM(±5)
+
 let audioCtx = null; // Contexto de áudio da Web Audio API
 let isPlaying = false; // Estado do metrônomo
-let schedulerTimer = null; // Timer para o scheduler (substitui metronomeInterval)
+let schedulerTimer = null; // Timer do scheduler
 let tempoBPM = 120; // BPM padrão
-let beat = 0; // Contador de batidas (para acentuação, se implementado)
+let beat = 0; // Tempo atual dentro do compasso (0-based)
 
-// ** VARIÁVEIS PARA PROGRAMAÇÃO DE ALTA PRECISÃO (SCHEDULING) **
-let notesInQueue = []; // Armazena notas futuras (para sincronia visual)
-let nextNoteTime = 0.0; // O tempo em que a próxima nota será tocada (em segundos)
-const scheduleAheadTime = 0.1; // 100ms: Quanto tempo à frente programamos o áudio
-const lookahead = 25.0; // 25ms: Intervalo de lookahead do setTimeout
+/** Compasso: quantos tempos por compasso e a figura que vale um tempo. */
+let beatsPerBar = 4;
+let beatUnit = 4;
+/** Subdivisão por tempo: 1 = só o tempo, 2 = colcheias, 3 = tercinas, 4 = semicolcheias. */
+let subdivision = 1;
+
+// ** PROGRAMAÇÃO DE ALTA PRECISÃO (SCHEDULING) **
+let notesInQueue = []; // Notas futuras (para sincronia visual)
+let nextNoteTime = 0.0; // Tempo em que a próxima nota será tocada (s)
+let tickIndex = 0; // Índice do tick dentro do tempo (subdivisão)
+const scheduleAheadTime = 0.1; // 100 ms à frente
+const lookahead = 25.0; // 25 ms entre rodadas do scheduler
+
+const BPM_MIN = 20;
+const BPM_MAX = 300;
+
+/** Tap tempo: instantes dos últimos toques. */
+let tapTimes = [];
+
+function ensureAudioContext() {
+    if (audioCtx === null) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } else if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+    return audioCtx;
+}
 
 /**
- * Programa um clique sonoro usando o Web Audio API.
- * @param {number} time - O tempo em segundos (relativo a audioCtx.currentTime) para tocar o som.
+ * Programa um clique sonoro.
+ * @param {number} time - tempo (s) no relógio do AudioContext
+ * @param {string} kind - 'accent' | 'beat' | 'sub'
  */
-function scheduleClick(time) {
-    // 1. Cria e configura
+function scheduleClick(time, kind) {
     const osc = audioCtx.createOscillator();
     const gainNode = audioCtx.createGain();
-
     osc.connect(gainNode);
     gainNode.connect(audioCtx.destination);
 
-    // Configuração do som
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, time);
+    osc.type = kind === 'sub' ? 'triangle' : 'sine';
+    const freq = kind === 'accent' ? 1320 : (kind === 'beat' ? 880 : 660);
+    const vol = kind === 'accent' ? 1 : (kind === 'beat' ? 0.8 : 0.35);
+    osc.frequency.setValueAtTime(freq, time);
 
-    // 2. Envelopamento (Volume)
-    gainNode.gain.setValueAtTime(1, time);
-    // Reduz o volume rapidamente
+    gainNode.gain.setValueAtTime(vol, time);
     gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
 
-    // 3. Agenda o início e o fim
     osc.start(time);
     osc.stop(time + 0.05);
-
-    // 4. Armazena para sincronização visual
-    notesInQueue.push({ time: time, beat: beat });
-    
-    // Incrementa a batida (Assumindo 4/4)
-    beat = (beat % 4) + 1;
 }
 
 /**
- * Calcula o tempo da próxima nota e a programa.
+ * Agenda o próximo tick (tempo ou subdivisão) e avança o relógio.
  */
 function nextNote() {
-    const secondsPerBeat = 60.0 / tempoBPM;
-    nextNoteTime += secondsPerBeat;
-    scheduleClick(nextNoteTime);
+    const kind = tickIndex === 0 ? (beat === 0 ? 'accent' : 'beat') : 'sub';
+    scheduleClick(nextNoteTime, kind);
+    notesInQueue.push({ time: nextNoteTime, beat: beat, sub: tickIndex });
+
+    // x/8: o tempo é a colcheia (metade da duração)
+    const secondsPerBeat = (60.0 / tempoBPM) * (beatUnit === 8 ? 0.5 : 1);
+    nextNoteTime += secondsPerBeat / subdivision;
+
+    tickIndex = (tickIndex + 1) % subdivision;
+    if (tickIndex === 0) beat = (beat + 1) % beatsPerBar;
 }
 
 /**
- * Lógica principal de scheduling. Roda a cada `lookahead` milissegundos.
+ * Scheduler: roda a cada `lookahead` ms e agenda tudo que cai na janela.
  */
 function scheduler() {
-    // Enquanto o tempo da próxima nota a tocar for menor que o tempo atual + tempo de lookahead
     while (nextNoteTime < audioCtx.currentTime + scheduleAheadTime) {
         nextNote();
     }
-    // Reprograma o próprio scheduler
     schedulerTimer = setTimeout(scheduler, lookahead);
 }
 
 /**
- * Lógica para o indicador visual (Usando requestAnimationFrame para fluidez).
+ * Indicador visual (requestAnimationFrame): pisca o ponto e acende o tempo atual.
  */
 function updateVisualIndicator() {
     const currentTime = audioCtx.currentTime;
     const indicator = document.getElementById('clickIndicator');
-    
-    // Remove notas que já passaram
-    while (notesInQueue.length && notesInQueue[0].time < currentTime) {
-        notesInQueue.shift();
-    }
-    
-    // Se a próxima nota está dentro do intervalo de tolerância para ser percebida
-    if (notesInQueue.length && notesInQueue[0].time < currentTime + 0.05) {
-        indicator.classList.add('playing');
-        // Remove a classe logo em seguida (simulando um flash rápido)
-        setTimeout(() => {
-            indicator.classList.remove('playing');
-        }, 10);
+
+    let fired = null;
+    while (notesInQueue.length && notesInQueue[0].time < currentTime + 0.02) {
+        fired = notesInQueue.shift();
     }
 
-    // Continua a atualização visual
+    if (fired && fired.sub === 0) {
+        if (indicator) {
+            indicator.classList.add('flash');
+            indicator.classList.toggle('flash--accent', fired.beat === 0);
+            setTimeout(() => indicator.classList.remove('flash'), 60);
+        }
+        renderBeatDots(fired.beat);
+    }
+
     if (isPlaying) {
         requestAnimationFrame(updateVisualIndicator);
     }
 }
 
-/**
- * Atualiza o display (BPM) e reinicia o metrônomo, se necessário.
- */
-function updateMetronomeDisplay() {
- const display = document.getElementById('metronomeDisplay');
-    const bpmInput = document.getElementById('bpmInput');
-    
-    // Valida o input
-    let newBPM = parseInt(bpmInput.value, 10);
-    if (newBPM < 20 || newBPM > 300 || isNaN(newBPM)) {
-        newBPM = 120; // Padrão
-        bpmInput.value = 120;
+/** Desenha/atualiza os pontos dos tempos do compasso. */
+function renderBeatDots(activeBeat) {
+    const holder = document.getElementById('beatDots');
+    if (!holder) return;
+    if (holder.childElementCount !== beatsPerBar) {
+        holder.innerHTML = '';
+        for (let i = 0; i < beatsPerBar; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'beat-dot' + (i === 0 ? ' beat-dot--accent' : '');
+            holder.appendChild(dot);
+        }
     }
-    tempoBPM = newBPM;
-    
-    if (display) display.innerText = `${tempoBPM} BPM`;
-    
-    // Se o metrônomo estiver tocando, reinicia com o novo BPM
-    if (isPlaying) {
-        startStopButton()
-        clearInterval(metronomeInterval);
-        const intervalMs = 60000 / tempoBPM;
-        metronomeInterval = setInterval(playClick, intervalMs);
+    const dots = holder.children;
+    for (let i = 0; i < dots.length; i++) {
+        dots[i].classList.toggle('is-on', activeBeat === i);
     }
 }
 
 /**
- * Função que altera o BPM com base nos presets.
- * @param {number} bpm - O valor de BPM a ser definido.
+ * Atualiza o display (BPM, compasso) a partir dos controles.
+ */
+function updateMetronomeDisplay() {
+    const display = document.getElementById('metronomeDisplay');
+    const bpmInput = document.getElementById('bpmInput');
+    const slider = document.getElementById('bpmSlider');
+
+    if (bpmInput) {
+        let newBPM = parseInt(bpmInput.value, 10);
+        if (isNaN(newBPM)) newBPM = tempoBPM;
+        newBPM = Math.min(BPM_MAX, Math.max(BPM_MIN, newBPM));
+        bpmInput.value = newBPM;
+        tempoBPM = newBPM;
+    }
+    if (slider && parseInt(slider.value, 10) !== tempoBPM) slider.value = tempoBPM;
+    if (display) display.innerText = `${tempoBPM} BPM`;
+
+    const sigLabel = document.getElementById('timeSigLabel');
+    if (sigLabel) sigLabel.innerText = `${beatsPerBar}/${beatUnit}`;
+
+    renderBeatDots(-1);
+}
+
+/**
+ * Define o BPM (presets, slider, tap, ±).
+ * @param {number} bpm
  */
 function setBPM(bpm) {
-    // Garante que o BPM seja um número
     const novoBPM = parseInt(bpm, 10);
     if (isNaN(novoBPM)) return;
+    tempoBPM = Math.min(BPM_MAX, Math.max(BPM_MIN, novoBPM));
+    const bpmInput = document.getElementById('bpmInput');
+    if (bpmInput) bpmInput.value = tempoBPM;
+    updateMetronomeDisplay();
+    // Tocando: o scheduler usa tempoBPM no próximo tick — nada a reiniciar.
+}
 
-    tempoBPM = novoBPM;
-    document.getElementById('bpmInput').value = novoBPM;
-    
-    // Se estiver tocando, interrompe o scheduling e reinicia
-    if (isPlaying) {
-        clearTimeout(schedulerTimer);
-        
-        if (audioCtx && audioCtx.state !== 'closed') {
-            // Suspende e retoma o contexto para garantir a sincronia
-            audioCtx.suspend().then(() => {
-                audioCtx.resume().then(() => {
-                    nextNoteTime = audioCtx.currentTime;
-                    beat = 1;
-                    scheduler();
-                });
-            });
-        }
-    }
+/** Soma/subtrai no BPM (ex.: ±5). */
+function nudgeBPM(delta) {
+    setBPM(tempoBPM + (parseInt(delta, 10) || 0));
+}
+
+/**
+ * Define o compasso. Aceita "4/4", "3/4", "6/8"...
+ * @param {string} sig
+ */
+function setTimeSignature(sig) {
+    const parts = String(sig).split('/');
+    const b = parseInt(parts[0], 10);
+    const u = parseInt(parts[1], 10);
+    if (!b || !u) return;
+    beatsPerBar = b;
+    beatUnit = u;
+    beat = 0;
+    tickIndex = 0;
+    const select = document.getElementById('timeSigSelect');
+    if (select && select.value !== `${b}/${u}`) select.value = `${b}/${u}`;
     updateMetronomeDisplay();
 }
 
+/** Define a subdivisão por tempo (1, 2, 3 ou 4). */
+function setSubdivision(n) {
+    const v = parseInt(n, 10);
+    if (!v || v < 1 || v > 4) return;
+    subdivision = v;
+    tickIndex = 0;
+    const select = document.getElementById('subdivisionSelect');
+    if (select && parseInt(select.value, 10) !== v) select.value = String(v);
+    const btns = document.querySelectorAll('[data-subdivision]');
+    for (let i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('segmented__btn--active', parseInt(btns[i].getAttribute('data-subdivision'), 10) === v);
+        btns[i].setAttribute('aria-pressed', parseInt(btns[i].getAttribute('data-subdivision'), 10) === v ? 'true' : 'false');
+    }
+}
+
+/** Tap tempo: a média dos últimos intervalos vira o BPM. */
+function tapTempo() {
+    const now = Date.now();
+    if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2000) tapTimes = [];
+    tapTimes.push(now);
+    if (tapTimes.length > 6) tapTimes.shift();
+    if (tapTimes.length >= 2) {
+        let sum = 0;
+        for (let i = 1; i < tapTimes.length; i++) sum += tapTimes[i] - tapTimes[i - 1];
+        const avg = sum / (tapTimes.length - 1);
+        setBPM(Math.round(60000 / avg));
+    }
+    const tapBtn = document.getElementById('tapTempoBtn');
+    if (tapBtn) {
+        tapBtn.classList.add('is-tapped');
+        setTimeout(() => tapBtn.classList.remove('is-tapped'), 120);
+    }
+}
+
 /**
- * Inicia ou para o metrônomo.
+ * Inicia / para o metrônomo.
  */
 function startStopMetronome() {
     const bpmInput = document.getElementById('bpmInput');
     const startStopButton = document.getElementById('startStopButton');
-    
-    // Atualiza o valor do BPM e valida
-    tempoBPM = parseInt(bpmInput.value, 10);
-    if (tempoBPM < 20 || tempoBPM > 300 || isNaN(tempoBPM)) {
-        alert("Por favor, insira um BPM entre 40 e 300.");
-        bpmInput.value = 120;
-        tempoBPM = 120;
-        updateMetronomeDisplay();
-        return;
+
+    if (bpmInput) {
+        const v = parseInt(bpmInput.value, 10);
+        if (isNaN(v) || v < BPM_MIN || v > BPM_MAX) {
+            bpmInput.value = Math.min(BPM_MAX, Math.max(BPM_MIN, isNaN(v) ? 120 : v));
+        }
     }
+    updateMetronomeDisplay();
 
     if (!isPlaying) {
-        // 1. INICIAR METRÔNOMO
         isPlaying = true;
-        startStopButton.innerText = '■ Parar';
-        startStopButton.classList.add('is-playing'); // Vermelho para Parar (via CSS)
-        
-        // Inicializa o AudioContext (só uma vez) ou retoma se estiver suspenso
-        if (audioCtx === null) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        } else if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
+        if (startStopButton) {
+            startStopButton.innerText = '■ Parar';
+            startStopButton.classList.add('is-playing');
         }
-        
-        // Reseta o tempo e a batida para o início do scheduling
-        nextNoteTime = audioCtx.currentTime;
-        beat = 1;
-        notesInQueue = []; 
-        
-        // Inicia o scheduling e o indicador visual
+        ensureAudioContext();
+        nextNoteTime = audioCtx.currentTime + 0.05;
+        beat = 0;
+        tickIndex = 0;
+        notesInQueue = [];
         scheduler();
         requestAnimationFrame(updateVisualIndicator);
-        
     } else {
-        // 2. PARAR METRÔNOMO
         isPlaying = false;
-        startStopButton.innerText = '▶ Iniciar';
-        startStopButton.classList.remove('is-playing'); // Volta ao estado "Iniciar" (via CSS)
-        
-        // Para o scheduler
+        if (startStopButton) {
+            startStopButton.innerText = '▶ Iniciar';
+            startStopButton.classList.remove('is-playing');
+        }
         clearTimeout(schedulerTimer);
         schedulerTimer = null;
-        
-        // Suspende o AudioContext (para liberar recursos)
+        notesInQueue = [];
+        renderBeatDots(-1);
         if (audioCtx && audioCtx.state !== 'closed') {
             audioCtx.suspend();
         }
     }
-    updateMetronomeDisplay();
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+    const slider = document.getElementById('bpmSlider');
+    if (slider) {
+        slider.addEventListener('input', function () { setBPM(slider.value); });
+    }
+    const sigSelect = document.getElementById('timeSigSelect');
+    if (sigSelect) {
+        sigSelect.addEventListener('change', function () { setTimeSignature(sigSelect.value); });
+    }
     updateMetronomeDisplay();
+    setSubdivision(subdivision);
 });

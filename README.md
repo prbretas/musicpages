@@ -9,19 +9,29 @@ Ferramenta interativa de teoria musical para guitarristas e músicos. Permite vi
 ### Calculadora de Escalas
 - Tônica escolhida com um clique na faixa de 12 notas do topo (ou pelos seletores no celular)
 - Seleção de tônica e tipo de escala (diatônicas, modos gregos, pentatônicas, blues, exóticas)
-- Exibição das notas da escala e campo harmônico
+- Exibição das notas da escala e campo harmônico — clique na nota para ouvi-la, no acorde para ouvi-lo; botão "Tocar escala"
+- Campo harmônico em tríades ou tétrades
 - Tabela de intervalos e estruturas de escalas em semitons
 
 ### Braço do Instrumento (Fretboard)
 - Fretboard interativo com destaque das notas da escala selecionada
 - Suporte a múltiplos instrumentos (guitarra, baixo, ukulele, banjo, etc.)
 - Afinação customizável
+- Filtros: intervalos (R, 3, 5…) no lugar das notas, só pentatônica, destacar acorde da tônica, colorir shapes ligado/desligado
 - Engine de áudio para tocar notas individualmente
 
 ### Visualizador de Acordes
 - Diagramas SVG dos acordes do campo harmônico
 - Navegação entre voicings (shapes) alternativos
 - Base local de acordes com múltiplas posições
+
+### Biblioteca de Acordes
+- Todas as fundamentais × maior, menor, 7, m7, maj7, dim, m7b5 (guitarra, afinação padrão)
+- Nome das notas nas bolinhas (fundamental em vermelho); clique para ouvir, setas para trocar a posição
+
+### Exercícios (treino auditivo)
+- Reconhecer intervalos, maior ou menor, qualidade do acorde (tétrades) e grau da escala ativa
+- Três níveis, sessões de 10 perguntas, progresso salvo no navegador (localStorage)
 
 ### Teclado Virtual
 - Representação visual de piano/teclado com destaque das notas da escala
@@ -31,10 +41,11 @@ Ferramenta interativa de teoria musical para guitarristas e músicos. Permite vi
 - Ciclo de quintas com indicação da tonalidade ativa
 
 ### Metrônomo Digital
-- Controle de BPM (20–300)
+- Controle de BPM (20–300) por campo, slider, ±5 e tap tempo
+- Compasso 2/4, 3/4, 4/4, 5/4, 6/8, 7/8 com acento no primeiro tempo; subdivisão 1, 2, 3 ou 4 por tempo
 - Presets de andamento (Grave, Largo, Adagio, Andante, Allegro, Vivace, Presto, Prestissimo)
-- Indicador visual de clique
-- Áudio via Web Audio API
+- Indicador visual dos tempos do compasso
+- Áudio agendado no relógio do Web Audio API (sem atraso)
 
 ### Songsterr
 - Integração com busca de tabs no Songsterr
@@ -62,6 +73,10 @@ musicpages/
 │   ├── script-nav.js           # Menu de navegação
 │   ├── script-sidebar.js       # Sidebar + seletores da topbar
 │   ├── script-key-strip.js     # Faixa de 12 tônicas na topbar
+│   ├── script-studio-audio.js  # Som nas notas/acordes, tocar escala, tríades/tétrades
+│   ├── script-fretboard-filters.js # Intervalos, pentatônica, acorde da tônica, shapes
+│   ├── script-chord-library.js # Biblioteca de acordes
+│   ├── script-exercises.js     # Exercícios de treino auditivo
 │   ├── script-scale-hero.js    # Hero da escala ativa
 │   ├── script-escalas.js       # Motor de escalas e campo harmônico
 │   ├── script-fretboard.js     # Renderização do fretboard
