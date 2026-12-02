@@ -1968,7 +1968,6 @@ var ChordVisualizer = (function () {
     }
 
     var frets = chordShape.frets || [];
-    var startFret = chordShape.startFret || 1;
     var STRUM_DELAY_MS = 30;
     var noteIndex = 0;
 
@@ -1977,8 +1976,9 @@ var ChordVisualizer = (function () {
       var fretVal = frets[s];
       if (fretVal === -1) continue; // muted string — skip
 
-      // Absolute fret: fretVal=0 → open; fretVal>0 → startFret-relative
-      var absoluteFret = fretVal === 0 ? 0 : (startFret - 1) + fretVal;
+      // frets[] já guarda casas absolutas (LocalChordDB, ChordExpander e o parser
+      // da API seguem a mesma convenção) — ver fix do diagrama no PR #8.
+      var absoluteFret = fretVal;
 
       // Get open string note + octave from active instrument state
       var stringIndex = s;

@@ -183,9 +183,7 @@
 #fretboard {
   position: relative;
   width: 100%;
-  background:
-    radial-gradient(900px 140px at 50% 0%, rgba(124, 92, 255, 0.18), transparent 70%),
-    linear-gradient(180deg, #1c2033 0%, #141827 60%, #10131f 100%);
+  background: linear-gradient(180deg, #1e293b 0%, #172033 60%, #0f172a 100%);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
   overflow-x: auto;
@@ -199,9 +197,7 @@
 }
 
 body:not(.dark) #fretboard {
-  background:
-    radial-gradient(900px 140px at 50% 0%, rgba(124, 92, 255, 0.22), transparent 70%),
-    linear-gradient(180deg, #2a2f48 0%, #1f2338 60%, #191c2e 100%);
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
 }
 
 #fretboard::-webkit-scrollbar {
@@ -258,9 +254,9 @@ body:not(.dark) #fretboard {
 .fret:first-child {
   position: sticky;
   left: 0;
-  border-left: 6px solid #090c17;
-  border-right: 3px solid rgba(255, 255, 255, 0.7);
-  background: #090c17;
+  border-left: 6px solid #0f172a;
+  border-right: 3px solid #e2e8f0;
+  background: #0f172a;
   box-shadow: 6px 0 14px rgba(0, 0, 0, 0.45);
   z-index: 10;
 }
@@ -311,7 +307,7 @@ body:not(.dark) #fretboard {
   color: var(--note-ink, #ffffff);
   border: 2px solid rgba(255, 255, 255, 0.35);
   text-shadow: none;
-  box-shadow: 0 0 12px var(--note-color), 0 2px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
   transform: translate(-50%, -50%) scale(1.1);
 }
 
@@ -319,9 +315,9 @@ body:not(.dark) #fretboard {
 .note-cell-fret.in-scale.tonic,
 .note-cell-fret.open-note.in-scale.tonic {
   background-color: var(--note-color);
-  border: 3px solid #ffb02e;
+  border: 3px solid #eab308;
   color: var(--note-ink, #ffffff);
-  box-shadow: 0 0 0 2px rgba(255, 176, 46, 0.35), 0 0 18px rgba(255, 176, 46, 0.7);
+  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.35), 0 0 18px rgba(234, 179, 8, 0.6);
   transform: translate(-50%, -50%) scale(1.3);
   z-index: 7;
 }
@@ -383,28 +379,28 @@ body:not(.dark) #fretboard {
 .note-cell-fret.shape-11 { background-color: rgba(141, 110, 99, 0.8) !important; border-color: rgba(141, 110, 99, 0.95) !important; }
 
 .note-cell-fret.tonic[class*="shape-"] {
-  border: 3px solid #ffb02e !important;
-  box-shadow: 0 0 18px rgba(255, 176, 46, 0.7);
+  border: 3px solid #eab308 !important;
+  box-shadow: 0 0 18px rgba(234, 179, 8, 0.6);
   transform: translate(-50%, -50%) scale(1.3);
   z-index: 8;
 }
 
 /* ---------------------------- Acorde no braço ---------------------------- */
 .note-cell-fret.in-chord {
-  background-color: #ff4fa3;
+  background-color: #a855f7;
   color: #ffffff;
   border: 2px solid rgba(255, 255, 255, 0.5);
   transform: translate(-50%, -50%) scale(1.15);
   z-index: 6;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-  box-shadow: 0 0 14px rgba(255, 79, 163, 0.7);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 .note-cell-fret.in-chord.chord-root {
-  border: 3px solid #ffb02e;
+  border: 3px solid #eab308;
   transform: translate(-50%, -50%) scale(1.3);
   z-index: 8;
-  box-shadow: 0 0 0 2px rgba(255, 176, 46, 0.35), 0 0 18px rgba(255, 176, 46, 0.6);
+  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.35), 0 0 18px rgba(255, 176, 46, 0.6);
 }
 
 /* Navegador de shapes de acorde (◀ 1/3 ▶) */

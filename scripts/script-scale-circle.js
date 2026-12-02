@@ -28,12 +28,12 @@ var ScaleCircle = (function () {
   var DEFAULT_START_ANGLE = -Math.PI / 2; // 12 o'clock
 
   // Colors
-  // Paleta "Stage": ciano = na escala, âmbar = tônica, magenta = comparada, violeta = em comum.
+  // Paleta MusicOS: azul = na escala, âmbar = tônica, rosa = comparada, roxo = em comum.
   // Notas fora da escala usam currentColor/translúcido para funcionar nos dois temas.
-  var COLOR_PRIMARY = '#2ee6ff';
-  var COLOR_TONIC = '#ffb02e';
-  var COLOR_COMPARE = '#ff4fa3';
-  var COLOR_SHARED = '#7c5cff';
+  var COLOR_PRIMARY = '#3b82f6';   // azul = na escala
+  var COLOR_TONIC = '#eab308';     // âmbar = tônica
+  var COLOR_COMPARE = '#db2777';   // rosa = escala comparada
+  var COLOR_SHARED = '#a855f7';    // roxo = em comum
   var COLOR_DEFAULT_FILL = 'rgba(128, 136, 180, 0.18)';
   var COLOR_DEFAULT_STROKE = 'rgba(128, 136, 180, 0.55)';
   var COLOR_TEXT = 'currentColor';
@@ -437,11 +437,11 @@ var ScaleCircle = (function () {
       } else if (inScale) {
         el.circle.setAttribute('fill', COLOR_PRIMARY);
         el.circle.setAttribute('stroke', COLOR_PRIMARY);
-        el.text.setAttribute('fill', COLOR_TEXT_ON_ACCENT);
+        el.text.setAttribute('fill', '#ffffff');
       } else if (inCompare) {
         el.circle.setAttribute('fill', COLOR_COMPARE);
         el.circle.setAttribute('stroke', COLOR_COMPARE);
-        el.text.setAttribute('fill', COLOR_TEXT_ON_ACCENT);
+        el.text.setAttribute('fill', '#ffffff');
       } else {
         el.circle.setAttribute('fill', COLOR_DEFAULT_FILL);
         el.circle.setAttribute('stroke', COLOR_DEFAULT_STROKE);

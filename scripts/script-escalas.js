@@ -340,6 +340,15 @@ function calcularAcorde(tonicaIndex, estrutura) {
   return acorde;
 }
 
+/** Nome da tríade correspondente a uma qualidade de tétrade (ex.: "m7b5" → "dim"). */
+function nomeTriade(qualidade) {
+  const mapa = {
+    Maj7: "", m7: "m", "7": "", m7b5: "dim", mMaj7: "m", "Maj7#5": "aug",
+    dim7: "dim", "7#5": "aug", "7b9": "",
+  };
+  return mapa.hasOwnProperty(qualidade) ? mapa[qualidade] : qualidade;
+}
+
 function gerarCampoHarmonico(escalaNotas, tonicaIndex, tipoEscala) {
   let output = "";
   let estruturaCH; 
@@ -399,6 +408,14 @@ function gerarCampoHarmonico(escalaNotas, tonicaIndex, tipoEscala) {
         qualidadeAcorde = estruturasAcordes[qualidadeChaveSimplificada];
     }
     
+    // Tríades (opção do painel): reduz a tétrade à tríade (3 primeiras notas)
+    // e simplifica o nome: Maj7→"", m7→"m", 7→"", m7b5/dim7→"dim", mMaj7→"m", #5→"aug".
+    let qualidadeNome = grau.qualidade;
+    if (typeof window !== 'undefined' && window.MUSICPAGES_TRIADS && qualidadeAcorde) {
+      qualidadeAcorde = qualidadeAcorde.slice(0, 2);
+      qualidadeNome = nomeTriade(grau.qualidade);
+    }
+
     if (!qualidadeAcorde || acordeTonica === 'Nota-Invalida') {
       output += `${grau.grau} - ${acordeTonica}${grau.qualidade} (Estrutura de acorde desconhecida ou nota inválida)\n`;
     } else {
@@ -406,7 +423,7 @@ function gerarCampoHarmonico(escalaNotas, tonicaIndex, tipoEscala) {
       const notasDoAcorde = calcularAcorde(tonicaAcordeIndex, qualidadeAcorde);
 
       output += `${grau.grau} - ${acordeTonica}${
-        grau.qualidade
+        qualidadeNome
       } (${notasDoAcorde.join(", ")})\n`;
     }
 
