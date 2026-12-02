@@ -77,6 +77,9 @@ musicpages/
 │   ├── script-fretboard-filters.js # Intervalos, pentatônica, acorde da tônica, shapes
 │   ├── script-chord-library.js # Biblioteca de acordes
 │   ├── script-exercises.js     # Exercícios de treino auditivo
+│   ├── script-info.js          # Guia "i" (explicações de cada seção)
+│   ├── script-play-mode.js     # Tela cheia para tocar (celular/tablet)
+│   ├── script-analytics.js     # Estatísticas de uso (GoatCounter)
 │   ├── script-scale-hero.js    # Hero da escala ativa
 │   ├── script-escalas.js       # Motor de escalas e campo harmônico
 │   ├── script-fretboard.js     # Renderização do fretboard
@@ -96,6 +99,26 @@ musicpages/
 ├── img/                        # Imagens
 └── package.json                # Dev dependencies (vitest, fast-check)
 ```
+
+## Estatísticas de uso (painel ADM)
+
+O site é estático (GitHub Pages), então as visitas são contadas pelo
+[GoatCounter](https://www.goatcounter.com) — gratuito para uso pessoal, sem
+cookies e sem dados pessoais. O código do site fica em `index.html`:
+
+```html
+<script>window.MUSICPAGES_ANALYTICS = { site: 'musicpages' };</script>
+```
+
+1. Crie uma conta em https://www.goatcounter.com/signup com o código do site
+   (ex.: `musicpages` → painel em `https://musicpages.goatcounter.com`).
+2. Coloque esse código em `MUSICPAGES_ANALYTICS.site`. Vazio (`''`) desliga tudo.
+3. O painel mostra visitas, visitantes únicos e os eventos de uso
+   (`secao/...`, `acorde/tocar`, `exercicios/iniciar`, `metronomo/abrir`,
+   `tela-cheia/...`, etc.). O login e a senha são os da conta GoatCounter —
+   o link "Estatísticas" no rodapé do menu abre o painel.
+
+Visitas em `localhost` não são contadas.
 
 ## Desenvolvimento
 

@@ -3341,3 +3341,22 @@ body.play-mode #fretboardContainer.is-play > #fretboard {
   .play-bar__hint { display: none; }
   .play-btn span { display: none; }
 }
+
+/* Link discreto para o painel de estatísticas (rodapé do menu) */
+.sidebar-foot__admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 4px 0;
+  font-size: 0.72rem;
+  color: var(--text-3);
+  opacity: 0.6;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.sidebar-foot__admin:hover,
+.sidebar-foot__admin:focus-visible {
+  opacity: 1;
+  color: var(--text-2);
+}
