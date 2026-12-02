@@ -1024,10 +1024,7 @@ body:not(.dark) .scale-hero {
 }
 
 .scale-hero__props strong {
-  background: var(--grad-cool);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text);
   font-weight: 700;
 }
 
@@ -3360,3 +3357,218 @@ body.play-mode #fretboardContainer.is-play > #fretboard {
   opacity: 1;
   color: var(--text-2);
 }
+
+/* =========================================================
+   UX: orientação e affordance
+   ========================================================= */
+
+/* Dica curta dentro de um box (abaixo do h2) */
+.box-hint {
+  margin: -6px 0 12px;
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+
+#fretboardContainer > .section__hint {
+  flex: 1 1 100%;
+  margin: -4px 0 0;
+}
+
+/* Jargão técnico escondido do usuário final */
+.chord-visualizer-offline {
+  display: none !important;
+}
+
+/* ---- Exercícios: o nível é o botão de começar ---- */
+.ex-welcome {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(147, 51, 234, 0.1);
+  border: 1px solid rgba(147, 51, 234, 0.3);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-2);
+  margin-bottom: 16px;
+}
+
+.ex-welcome b { color: var(--text); }
+
+.ex-card {
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.ex-card:hover {
+  border-color: rgba(147, 51, 234, 0.5);
+}
+
+.ex-card__cta {
+  margin: 10px 0 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-3);
+}
+
+.ex-card__levels {
+  padding-top: 8px;
+}
+
+.ex-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border-strong, rgba(255, 255, 255, 0.18));
+  background: var(--glass-2);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.ex-level svg { opacity: 0.8; }
+
+.ex-level:hover,
+.ex-level:focus-visible {
+  border-color: var(--violet);
+  background: rgba(147, 51, 234, 0.18);
+  outline: none;
+}
+
+.ex-level:active { transform: translateY(1px); }
+
+.ex-level--primary {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: #fff;
+}
+
+.ex-level--primary:hover,
+.ex-level--primary:focus-visible {
+  background: #7e22ce;
+}
+
+body:not(.dark) .ex-level { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+body:not(.dark) .ex-level:hover { background: #ede9fe; border-color: #9333ea; }
+body:not(.dark) .ex-level--primary { background: #9333ea; border-color: #9333ea; color: #fff; }
+body:not(.dark) .ex-welcome { background: #f5f3ff; border-color: #c4b5fd; }
+
+/* ---- Boas-vindas (primeira visita) ---- */
+.welcome {
+  margin: 0 0 18px;
+  padding: 18px 20px 16px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.18), rgba(59, 130, 246, 0.1));
+  border: 1px solid rgba(147, 51, 234, 0.35);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.welcome--hide {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.welcome__head h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.welcome__head p {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+
+.welcome__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.welcome__step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+a.welcome__step:hover { border-color: var(--violet); }
+
+.welcome__num {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.welcome__body b { font-size: 0.9rem; }
+.welcome__body small { font-size: 0.78rem; color: var(--text-3); line-height: 1.4; }
+
+.welcome__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.welcome__tip {
+  font-size: 0.82rem;
+  color: var(--text-2);
+}
+
+.info-btn--demo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  vertical-align: -3px;
+  cursor: default;
+  pointer-events: none;
+}
+
+.welcome__dismiss { font-weight: 700; }
+
+body:not(.dark) .welcome {
+  background: linear-gradient(135deg, #f5f3ff, #eff6ff);
+  border-color: #c4b5fd;
+}
+
+@media (max-width: 760px) {
+  .welcome__steps { grid-template-columns: 1fr; gap: 6px; }
+  .welcome { padding: 14px 14px 12px; }
+  .welcome__head h2 { font-size: 1rem; }
+  .welcome__head p { font-size: 0.82rem; margin-bottom: 10px; }
+  .welcome__step { padding: 8px 10px; gap: 8px; }
+  .welcome__num { width: 20px; height: 20px; font-size: 0.72rem; }
+  .welcome__body b { font-size: 0.84rem; }
+  .welcome__body small { font-size: 0.72rem; }
+  .welcome__foot { margin-top: 10px; }
+  .welcome__tip { font-size: 0.76rem; }
+}
+
+.ex-card__levels {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ex-level { justify-content: center; }

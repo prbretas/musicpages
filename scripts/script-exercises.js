@@ -202,14 +202,22 @@ var Exercises = (function () {
     var t = _totals();
     var pct = t.attempts ? Math.round((t.correct / t.attempts) * 100) : 0;
 
-    var stats = _h('div', 'ex-stats');
-    [['Sessões', String(t.sessions)], ['Respostas', String(t.attempts)], ['Acertos', pct + '%']].forEach(function (p) {
-      var box = _h('div', 'ex-stat');
-      box.appendChild(_h('span', 'ex-stat__label', p[0]));
-      box.appendChild(_h('b', 'ex-stat__value', p[1]));
-      stats.appendChild(box);
-    });
-    _container.appendChild(stats);
+    if (t.sessions > 0) {
+      var stats = _h('div', 'ex-stats');
+      [['Sessões', String(t.sessions)], ['Respostas', String(t.attempts)], ['Acertos', pct + '%']].forEach(function (p) {
+        var box = _h('div', 'ex-stat');
+        box.appendChild(_h('span', 'ex-stat__label', p[0]));
+        box.appendChild(_h('b', 'ex-stat__value', p[1]));
+        stats.appendChild(box);
+      });
+      _container.appendChild(stats);
+    } else {
+      // Primeira vez: em vez de três zeros, uma orientação clara
+      var welcome = _h('div', 'ex-welcome');
+      welcome.appendChild(_h('b', '', 'Primeira vez por aqui?'));
+      welcome.appendChild(document.createTextNode(' Comece por "Reconhecer intervalos" no nível Iniciante. Cada sessão tem ' + QUESTIONS_PER_SESSION + ' perguntas e você pode ouvir quantas vezes quiser.'));
+      _container.appendChild(welcome);
+    }
 
     var grid = _h('div', 'ex-grid');
     EXERCISES.forEach(function (ex) {
@@ -224,10 +232,14 @@ var Exercises = (function () {
       card.appendChild(_h('p', 'ex-card__desc', ex.desc));
       var meta = _h('p', 'ex-card__meta', st.attempts ? (Math.round((st.correct / st.attempts) * 100) + '% de acerto · melhor sequência ' + st.best) : 'Ainda não praticado');
       card.appendChild(meta);
+      card.appendChild(_h('p', 'ex-card__cta', 'Escolha o nível para começar:'));
       var lv = _h('div', 'ex-card__levels');
       [1, 2, 3].forEach(function (level) {
-        var b = _h('button', 'chip', LEVEL_LABELS[level]);
+        var b = _h('button', 'ex-level' + (level === 1 && !st.attempts ? ' ex-level--primary' : ''), '');
         b.type = 'button';
+        b.setAttribute('aria-label', 'Começar ' + ex.title + ' no nível ' + LEVEL_LABELS[level]);
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" fill="currentColor"><path d="M7 4l12 8-12 8z"/></svg><span></span>';
+        b.querySelector('span').textContent = LEVEL_LABELS[level];
         b.addEventListener('click', function () { start(ex.id, level); });
         lv.appendChild(b);
       });
