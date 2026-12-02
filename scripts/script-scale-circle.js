@@ -28,15 +28,16 @@ var ScaleCircle = (function () {
   var DEFAULT_START_ANGLE = -Math.PI / 2; // 12 o'clock
 
   // Colors
-  // O círculo vive dentro do hero (sempre escuro): cores pensadas para esse fundo.
-  var COLOR_PRIMARY = '#4cc9c0';        // está na escala (verde-água)
-  var COLOR_TONIC = '#f2b33d';          // tônica (dourado — mesma cor do braço)
-  var COLOR_COMPARE = '#e87c3e';        // escala comparada
-  var COLOR_SHARED = '#a78bfa';         // nota em comum (violeta)
-  var COLOR_DEFAULT_FILL = '#262c45';
-  var COLOR_DEFAULT_STROKE = '#3a4360';
-  var COLOR_TEXT = '#b7bdcc';
-  var COLOR_TEXT_ON_ACCENT = '#141824';
+  // Paleta "Stage": ciano = na escala, âmbar = tônica, magenta = comparada, violeta = em comum.
+  // Notas fora da escala usam currentColor/translúcido para funcionar nos dois temas.
+  var COLOR_PRIMARY = '#2ee6ff';
+  var COLOR_TONIC = '#ffb02e';
+  var COLOR_COMPARE = '#ff4fa3';
+  var COLOR_SHARED = '#7c5cff';
+  var COLOR_DEFAULT_FILL = 'rgba(128, 136, 180, 0.18)';
+  var COLOR_DEFAULT_STROKE = 'rgba(128, 136, 180, 0.55)';
+  var COLOR_TEXT = 'currentColor';
+  var COLOR_TEXT_ON_ACCENT = '#141028';
 
   // ---------------------------------------------------------------
   // State
@@ -428,7 +429,7 @@ var ScaleCircle = (function () {
       if (inShared && compareNotes && compareNotes.length > 0) {
         el.circle.setAttribute('fill', COLOR_SHARED);
         el.circle.setAttribute('stroke', COLOR_SHARED);
-        el.text.setAttribute('fill', '#fff');
+        el.text.setAttribute('fill', '#ffffff');
       } else if (inScale && noteIdx === tonicIdx) {
         el.circle.setAttribute('fill', COLOR_TONIC);
         el.circle.setAttribute('stroke', COLOR_TONIC);

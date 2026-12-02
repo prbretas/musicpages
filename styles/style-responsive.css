@@ -75,10 +75,16 @@
   .container {
     --gutter: 14px;
     gap: 20px;
+    padding-bottom: calc(var(--tabbar-h) + 28px); /* espaço para a barra de abas */
   }
 
   .card {
-    padding: 16px 14px;
+    padding: 18px 16px;
+  }
+
+  /* Bottom sheets ficam acima da barra de abas */
+  body.popup-open .tabbar {
+    display: none;
   }
 
   h2 {

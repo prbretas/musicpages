@@ -20,11 +20,8 @@ function initThemeToggle() {
 	let isDark = false;
 	try {
 		const saved = localStorage.getItem('musicpages-theme');
-		if (saved === 'dark' || saved === 'light') {
-			isDark = saved === 'dark';
-		} else if (window.matchMedia) {
-			isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-		}
+		// Escuro é o tema padrão; o claro fica disponível pelo botão.
+		isDark = saved !== 'light';
 	} catch (e) {}
 	applyTheme(isDark);
 	toggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
