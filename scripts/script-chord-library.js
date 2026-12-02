@@ -54,6 +54,68 @@ var ChordLibrary = (function () {
   }
 
   // ------------------------------------------------------------------
+  // Formas móveis (pestana) por qualidade — geram as outras posições.
+  // Cada template é relativo à casa f da fundamental na corda indicada
+  // (6ª = forma de E, 5ª = forma de A, 4ª = forma de D). -1 = corda muda.
+  // ------------------------------------------------------------------
+  var TEMPLATES = {
+    '':     { 6: [0, 2, 2, 1, 0, 0],      5: [-1, 0, 2, 2, 2, 0],      4: [-1, -1, 0, 2, 3, 2] },
+    'm':    { 6: [0, 2, 2, 0, 0, 0],      5: [-1, 0, 2, 2, 1, 0],      4: [-1, -1, 0, 2, 3, 1] },
+    '7':    { 6: [0, 2, 0, 1, 0, 0],      5: [-1, 0, 2, 0, 2, 0],      4: [-1, -1, 0, 2, 1, 2] },
+    'm7':   { 6: [0, 2, 0, 0, 0, 0],      5: [-1, 0, 2, 0, 1, 0],      4: [-1, -1, 0, 2, 1, 1] },
+    'maj7': { 6: [0, -1, 1, 1, 0, -1],    5: [-1, 0, 2, 1, 2, 0],      4: [-1, -1, 0, 2, 2, 2] },
+    'dim':  { 6: [0, 1, 2, 0, -1, -1],    5: [-1, 0, 1, 2, 1, -1],     4: [-1, -1, 0, 1, 3, 1] },
+    'm7b5': { 5: [-1, 0, 1, 0, 1, -1],     4: [-1, -1, 0, 1, 1, 1] }
+  };
+  var BARRE_SPAN = { 6: [0, 5], 5: [1, 5] }; // pestana nas formas E e A quando há 0 no template
+
+  function movableShapes(root, type) {
+    var t = TEMPLATES[type];
+    if (!t) return [];
+    var rootPc = CHROMATIC.indexOf(root);
+    var out = [];
+    [6, 5, 4].forEach(function (str) {
+      var tpl = t[str];
+      if (!tpl) return;
+      var openIdx = CHROMATIC.indexOf(TUNING[6 - str]);
+      var f = (rootPc - openIdx + 12) % 12;
+      if (f === 0) f = 12; // posição aberta já vem do banco; aqui, a repetição uma oitava acima
+      var minTpl = Math.min.apply(null, tpl.filter(function (x) { return x >= 0; }));
+      if (f + minTpl < 1) return;
+      var frets = tpl.map(function (x) { return x < 0 ? -1 : f + x; });
+      var maxF = Math.max.apply(null, frets);
+      if (maxF > 15) return;
+      var hasBarre = BARRE_SPAN[str] && tpl.indexOf(0) !== -1 && tpl.filter(function (x) { return x === 0; }).length >= 2;
+      var fingers = frets.map(function (x) { return x < 0 ? 0 : (x === f ? 1 : Math.min(4, x - f + 1)); });
+      out.push({
+        chordName: root + type,
+        frets: frets,
+        fingers: fingers,
+        startFret: Math.min.apply(null, frets.filter(function (x) { return x > 0; })),
+        barre: hasBarre ? { fret: f, fromString: BARRE_SPAN[str][0], toString: BARRE_SPAN[str][1] } : null,
+        source: 'template'
+      });
+    });
+    return out;
+  }
+
+  /** Posições do banco + formas móveis, sem repetições, da mais grave para a mais aguda. */
+  function allShapes(root, type) {
+    var name = root + type;
+    var base = db() ? db().getChordShapes(name) : [];
+    var seen = {};
+    var out = [];
+    base.concat(movableShapes(root, type)).forEach(function (sh) {
+      var key = sh.frets.join(',');
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(sh);
+    });
+    out.sort(function (a, b) { return (a.startFret || 0) - (b.startFret || 0); });
+    return out;
+  }
+
+  // ------------------------------------------------------------------
   // Diagrama SVG (estilo MusicOS: notas nas bolinhas)
   // ------------------------------------------------------------------
   function renderDiagram(shape, root, notes) {
@@ -130,7 +192,7 @@ var ChordLibrary = (function () {
   // ------------------------------------------------------------------
   function renderCard(root, type) {
     var name = root + type;
-    var shapes = db() ? db().getChordShapes(name) : [];
+    var shapes = allShapes(root, type);
     var notes = chordNotes(root, type);
     var card = document.createElement('div');
     card.className = 'chord-lib-card';
@@ -165,6 +227,7 @@ var ChordLibrary = (function () {
     play.appendChild(renderDiagram(shape, root, notes));
     play.addEventListener('click', function () {
       if (typeof ChordVisualizer !== 'undefined' && ChordVisualizer.playChord) ChordVisualizer.playChord(shape);
+      document.dispatchEvent(new window.CustomEvent('chord-selected', { detail: { name: title.textContent, notes: notes.slice(), source: 'library' } }));
     });
     card.appendChild(play);
 
@@ -284,7 +347,7 @@ var ChordLibrary = (function () {
     }
   }
 
-  return { init: init, render: render, chordNotes: chordNotes, renderDiagram: renderDiagram };
+  return { init: init, render: render, chordNotes: chordNotes, renderDiagram: renderDiagram, movableShapes: movableShapes, allShapes: allShapes };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {

@@ -80,9 +80,13 @@ function gerarTecladoVirtual(tonicaInput, escalaNotas) {
   const notasParaRenderizar = tecladoCompleto.length;
   let currentChromaticIndexTotal = 0;
 
+  // Oitava base das teclas (C4 = 60 por padrão); ajustável pelo controle do teclado.
+  const baseOctave = (typeof window !== 'undefined' && Number.isInteger(window.MUSICPAGES_KEY_OCTAVE)) ? window.MUSICPAGES_KEY_OCTAVE : 4;
+
   for (let i = 0; i < notasParaRenderizar; i++) {
     const notaCromatica = tecladoCompleto[currentChromaticIndexTotal];
     const tipo = tipoTeclas[notaCromatica];
+    const midiDaTecla = (baseOctave + 1) * 12 + i; // teclado começa em C, cromático
 
     // Verifica se o índice cromático da tecla está na escala.
     const notaIndex = getChromaticIndex(notaCromatica);
@@ -106,6 +110,7 @@ function gerarTecladoVirtual(tonicaInput, escalaNotas) {
       // Teclas Brancas
       htmlTeclasBrancas += `<div 
                 class="tecla branca ${classeDestaque}" 
+                data-midi="${midiDaTecla}"
                 style="left: ${offsetX}px; z-index: 1;"
             >
                 ${notaExibida}
@@ -117,6 +122,7 @@ function gerarTecladoVirtual(tonicaInput, escalaNotas) {
 
       htmlTeclasPretas += `<div 
                 class="tecla preta ${classeDestaque}" 
+                data-midi="${midiDaTecla}"
                 style="left: ${leftPosition}px; z-index: 2;"
             >
                 ${notaExibida}
@@ -164,19 +170,13 @@ function gerarTecladoVirtual(tonicaInput, escalaNotas) {
   container.innerHTML = "";
   container.appendChild(innerWrapper);
   
-  // --- 4. Eventos de áudio para as teclas (pointer + click) ---
+  // --- 4. Eventos de áudio para as teclas (pointer) ---
   const keys = innerWrapper.querySelectorAll('.tecla');
   keys.forEach(key => {
-    // tenta recuperar a nota exibida (texto) e normalizar para nome cromático
-    const notaText = (key.textContent || '').trim().replace('♯', '#');
-    const chromaIndex = typeof getChromaticIndex === 'function' ? getChromaticIndex(notaText) : -1;
-    // Define uma oitava base (C4 = 60). Ajuste se necessário.
-    const baseOctave = 4;
-    const midiNumber = chromaIndex !== -1 ? ((baseOctave + 1) * 12 + chromaIndex) : null;
+    const midiNumber = parseInt(key.getAttribute('data-midi'), 10);
+    if (isNaN(midiNumber)) return;
 
-    if (midiNumber == null) return;
-
-    // pointerdown -> sustain (hold)
+    // pointerdown -> sustain (hold); pointerup/leave -> release
     key.addEventListener('pointerdown', function (ev) {
       ev.preventDefault();
       if (window && window.AudioEngine && window.AudioEngine.playNote) {
@@ -197,25 +197,33 @@ function gerarTecladoVirtual(tonicaInput, escalaNotas) {
     key.addEventListener('pointercancel', stopKey);
     key.addEventListener('pointerleave', stopKey);
 
-    // click fallback: breve nota
-    key.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      if (window && window.AudioEngine && window.AudioEngine.playNote) {
-        window.AudioEngine.playNote(midiNumber);
+    // Teclado físico (acessibilidade): Enter/Espaço toca uma nota breve
+    key.tabIndex = 0;
+    key.setAttribute('role', 'button');
+    key.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        if (window && window.AudioEngine && window.AudioEngine.playNote) {
+          window.AudioEngine.playNote(midiNumber);
+        }
       }
     });
   });
 
-  // Global pointerup para garantir stop em qualquer interação
-  document.addEventListener('pointerup', function () {
-    if (typeof window !== 'undefined' && window.AudioEngine && window.AudioEngine.stopNote) {
-      // stop all active notes by iterating a reasonable MIDI range (optimization: track active notes instead)
-      for (let m = 0; m < 128; m++) {
-        window.AudioEngine.stopNote(m);
-      }
-    }
-    document.querySelectorAll('.tecla.pressed').forEach(k => k.classList.remove('pressed'));
-  });
+  // Global pointerup (registrado uma vez) para garantir o release em qualquer interação
+  if (!window.__musicpagesKeysPointerUp) {
+    window.__musicpagesKeysPointerUp = true;
+    document.addEventListener('pointerup', function () {
+      document.querySelectorAll('.tecla.pressed').forEach(k => {
+        const m = parseInt(k.getAttribute('data-midi'), 10);
+        if (!isNaN(m) && window.AudioEngine && window.AudioEngine.stopNote) window.AudioEngine.stopNote(m);
+        k.classList.remove('pressed');
+      });
+    });
+  }
+
+  // Avisa quem decora o teclado (acordes, oitava) que ele foi redesenhado
+  document.dispatchEvent(new CustomEvent('keyboard-rendered', { detail: { baseOctave: baseOctave, keys: notasParaRenderizar } }));
 }
 
 // 4. Lógica de Listener de Redimensionamento:

@@ -46,6 +46,7 @@
     <script src="./scripts/script-fretboard-filters.js" defer></script>
     <script src="./scripts/script-chord-library.js" defer></script>
     <script src="./scripts/script-exercises.js" defer></script>
+    <script src="./scripts/script-keyboard-plus.js" defer></script>
 </head>
 
 <body>
@@ -349,13 +350,6 @@
             <div id="tabelaIntervalosResultado">Aguardando cálculo...</div>
         </section>
 
-        <!-- ===== Teclado ===== -->
-        <section id="tecladoVirtualSection" class="section section--instrument">
-            <h2>Teclado</h2>
-            <p class="section__hint">Toque nas teclas para ouvir. Em destaque, as notas da escala ativa.</p>
-            <div id="tecladoVirtualContainer"></div>
-        </section>
-
         <!-- ===== Braço do instrumento ===== -->
         <section id="fretboardContainer" class="section section--instrument">
             <h2>Braço do Instrumento</h2>
@@ -373,6 +367,13 @@
             <h2>Biblioteca de acordes</h2>
             <p class="section__hint">Todas as fundamentais e os tipos mais usados, com o nome das notas nas bolinhas.</p>
             <div id="chordLibraryContainer"></div>
+        </section>
+
+        <!-- ===== Teclado ===== -->
+        <section id="tecladoVirtualSection" class="section section--instrument">
+            <h2>Teclado</h2>
+            <p class="section__hint">Toque nas teclas para ouvir. Em destaque, as notas da escala ativa; escolha um acorde para vê-lo nas teclas.</p>
+            <div id="tecladoVirtualContainer"></div>
         </section>
 
         <!-- ===== Exercícios ===== -->

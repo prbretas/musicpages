@@ -119,9 +119,11 @@ var StudioAudio = (function () {
         item.setAttribute('role', 'button');
         item.tabIndex = 0;
         item.title = 'Tocar acorde';
+        var chordName = (item.querySelector('.harmonic-field__chord') || {}).textContent || '';
         var go = function () {
           var midis = ascendingMidis(names, 48); // fundamental a partir de C3
           playChordMidis(midis);
+          document.dispatchEvent(new window.CustomEvent('chord-selected', { detail: { name: chordName, notes: names.slice(), source: 'field' } }));
         };
         item.addEventListener('click', go);
         item.addEventListener('keydown', function (e) {

@@ -29,10 +29,10 @@ function midiToFrequency(midiNote) {
  * release : tempo de queda de sustain até silêncio (segundos)
  */
 var DEFAULT_ADSR = {
-  attack:  0.008,
-  decay:   0.08,
-  sustain: 0.7,
-  release: 0.25
+  attack:  0.006,
+  decay:   0.35,
+  sustain: 0.35,
+  release: 0.45
 };
 
 var AudioEngine = (function () {
@@ -45,8 +45,28 @@ var AudioEngine = (function () {
   /** Singleton do AudioContext; null até a primeira chamada de getAudioContext() */
   var _ctx = null;
 
-  /** Timbre global (tipo de onda do OscillatorNode) */
-  var _timbre = 'sine';
+  /** Timbre global: 'piano' (voz composta) ou um tipo de onda do OscillatorNode */
+  var _timbre = 'piano';
+
+  /** Barramento de saída: ganho + compressor (evita clipping em acordes) */
+  var _masterNode = null;
+  function _master() {
+    var ctx = getAudioContext();
+    if (!_masterNode) {
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18;
+      comp.knee.value = 24;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.25;
+      var vol = ctx.createGain();
+      vol.gain.value = 0.35;
+      vol.connect(comp);
+      comp.connect(ctx.destination);
+      _masterNode = vol;
+    }
+    return _masterNode;
+  }
 
   /** Notas atualmente sustentadas via stopNote */
   var _activeNotes = {};
@@ -114,7 +134,7 @@ var AudioEngine = (function () {
    * @param {string} type - Tipo de onda: 'sine' | 'square' | 'sawtooth' | 'triangle'
    */
   function setTimbre(type) {
-    var valid = ['sine', 'square', 'sawtooth', 'triangle'];
+    var valid = ['piano', 'sine', 'square', 'sawtooth', 'triangle'];
     if (valid.indexOf(type) !== -1) {
       _timbre = type;
     }
@@ -151,34 +171,60 @@ var AudioEngine = (function () {
         stopNote(midiNote);
       }
 
-      var osc  = ctx.createOscillator();
+      // Voz "piano": fundamental + harmônicos que decaem mais rápido,
+      // filtro passa-baixas que fecha com o tempo e saída pelo compressor.
+      var voiceType = timbre || getTimbre();
       var gain = ctx.createGain();
+      var filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.Q.value = 0.7;
+      var brightness = Math.min(8000, Math.max(1200, freq * 6));
+      filter.frequency.setValueAtTime(brightness, now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(600, freq * 1.5), now + attack + decay + 0.6);
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
+      var oscs = [];
+      function addOsc(type, mult, level) {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq * mult, now);
+        g.gain.value = level;
+        o.connect(g);
+        g.connect(filter);
+        o.start(now);
+        oscs.push(o);
+      }
+      if (voiceType === 'piano') {
+        addOsc('triangle', 1, 0.55);
+        addOsc('sine', 2, 0.22);
+        addOsc('sine', 3, 0.08);
+        addOsc('sine', 4.01, 0.03);
+      } else {
+        addOsc(voiceType, 1, 0.5);
+      }
 
-      osc.type = timbre || getTimbre();
-      osc.frequency.setValueAtTime(freq, now);
+      filter.connect(gain);
+      gain.connect(_master());
 
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(1.0, now + attack);
-      gain.gain.linearRampToValueAtTime(sustain, now + attack + decay);
-      gain.gain.setValueAtTime(sustain, now + attack + decay);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(1.0, now + attack);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, sustain), now + attack + decay);
 
-      osc.start(now);
+      var osc = oscs[0];
 
       if (hold) {
         _activeNotes[midiNote] = {
           osc: osc,
+          oscs: oscs,
           gain: gain,
           release: release
         };
         return;
       }
 
-      gain.gain.linearRampToValueAtTime(0.001, now + attack + decay + release);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + attack + decay + release);
       var stopTime = now + attack + decay + release + 0.05;
-      osc.stop(stopTime);
+      for (var i = 0; i < oscs.length; i++) oscs[i].stop(stopTime);
     });
   }
 
@@ -191,9 +237,10 @@ var AudioEngine = (function () {
     var active = _activeNotes[midiNote];
     var now = ctx.currentTime;
     active.gain.gain.cancelScheduledValues(now);
-    active.gain.gain.setValueAtTime(active.gain.gain.value || 0.001, now);
-    active.gain.gain.linearRampToValueAtTime(0.001, now + active.release);
-    active.osc.stop(now + active.release + 0.05);
+    active.gain.gain.setValueAtTime(Math.max(0.0001, active.gain.gain.value || 0.0001), now);
+    active.gain.gain.exponentialRampToValueAtTime(0.0001, now + active.release);
+    var list = active.oscs || [active.osc];
+    for (var i = 0; i < list.length; i++) list[i].stop(now + active.release + 0.05);
     delete _activeNotes[midiNote];
   }
 
