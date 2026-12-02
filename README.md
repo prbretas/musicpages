@@ -107,11 +107,11 @@ O site é estático (GitHub Pages), então as visitas são contadas pelo
 cookies e sem dados pessoais. O código do site fica em `index.html`:
 
 ```html
-<script>window.MUSICPAGES_ANALYTICS = { site: 'musicpages' };</script>
+<script>window.MUSICPAGES_ANALYTICS = { site: 'phrbretas' };</script>
 ```
 
 1. Crie uma conta em https://www.goatcounter.com/signup com o código do site
-   (ex.: `musicpages` → painel em `https://musicpages.goatcounter.com`).
+   (ex.: `phrbretas` → painel em `https://phrbretas.goatcounter.com`).
 2. Coloque esse código em `MUSICPAGES_ANALYTICS.site`. Vazio (`''`) desliga tudo.
 3. O painel mostra visitas, visitantes únicos e os eventos de uso
    (`secao/...`, `acorde/tocar`, `exercicios/iniciar`, `metronomo/abrir`,
