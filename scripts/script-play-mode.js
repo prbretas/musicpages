@@ -236,8 +236,24 @@ var PlayMode = (function () {
 
   function isActive() { return !!_active; }
 
-  /** Botão "Tela cheia" no título de cada instrumento. */
+  /**
+   * O modo tocar faz sentido no celular/tablet (toque, tela pequena).
+   * No PC o braço e o teclado já cabem na tela e o mouse não tem multitoque.
+   */
+  function isMobileLike() {
+    try {
+      var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      var small = Math.min(window.innerWidth, window.innerHeight) <= 820;
+      return coarse || (touch && small);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /** Botão "Tela cheia" no título de cada instrumento (só em toque/celular). */
   function _addButtons() {
+    if (!isMobileLike()) return;
     for (var id in TARGETS) {
       if (!Object.prototype.hasOwnProperty.call(TARGETS, id)) continue;
       var section = document.getElementById(id);
@@ -274,7 +290,7 @@ var PlayMode = (function () {
     else init();
   }
 
-  return { enter: enter, exit: exit, isActive: isActive, init: init };
+  return { enter: enter, exit: exit, isActive: isActive, isMobileLike: isMobileLike, init: init };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {
