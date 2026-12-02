@@ -49,6 +49,7 @@
     <script src="./scripts/script-keyboard-plus.js" defer></script>
     <script src="./scripts/script-info.js" defer></script>
     <script src="./scripts/script-play-mode.js" defer></script>
+    <script src="./scripts/script-onboarding.js" defer></script>
     <!-- Estatísticas de uso (GoatCounter, gratuito e sem cookies).
          Troque "musicpages" pelo código do seu site em goatcounter.com;
          deixe vazio ('') para desligar. -->
@@ -330,11 +331,13 @@
                 <div class="flex-output">
                     <div class="output-box card">
                         <h2>Notas da escala</h2>
+                        <p class="box-hint">Clique numa nota para ouvir.</p>
                         <div id="escalaResultado">Aguardando cálculo...</div>
                     </div>
 
                     <div class="output-box card">
                         <h2>Campo harmônico</h2>
+                        <p class="box-hint">Clique num acorde para ouvir e vê-lo no braço e no teclado.</p>
                         <div id="campoHarmonicoResultado">Aguardando cálculo...</div>
                     </div>
                 </div>
@@ -354,12 +357,14 @@
         <!-- ===== Tabela de intervalos ===== -->
         <section id="intervalSection" class="section card">
             <h2 id="cH2TabInterv">Tabela de Intervalos</h2>
+            <p class="section__hint">Distância de cada nota até a tônica, em semitons. As células coloridas são as notas da escala.</p>
             <div id="tabelaIntervalosResultado">Aguardando cálculo...</div>
         </section>
 
         <!-- ===== Braço do instrumento ===== -->
         <section id="fretboardContainer" class="section section--instrument">
             <h2>Braço do Instrumento</h2>
+            <p class="section__hint">Clique numa nota para ouvir. Ligue um shape CAGED por vez para estudar uma região do braço.</p>
             <div id="fretboard">
             </div>
         </section>
@@ -367,6 +372,7 @@
         <!-- ===== Acordes ===== -->
         <section id="chordVisualizerContainer" class="section card">
             <h2>Acordes do campo harmônico</h2>
+            <p class="section__hint">Os acordes da escala ativa, prontos para tocar. Clique num diagrama para ouvir.</p>
         </section>
 
         <!-- ===== Biblioteca de acordes ===== -->
@@ -386,7 +392,7 @@
         <!-- ===== Exercícios ===== -->
         <section id="exercisesSection" class="section card">
             <h2>Exercícios</h2>
-            <p class="section__hint">Treino auditivo com o sintetizador: ouça e responda. Escolha o nível para começar.</p>
+            <p class="section__hint">Treino auditivo: você ouve e responde. Escolha um exercício e um nível para começar.</p>
             <div id="exercisesContainer"></div>
         </section>
 
