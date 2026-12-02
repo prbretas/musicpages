@@ -80,11 +80,6 @@ var Exercises = (function () {
   function _audio() { return typeof StudioAudio !== 'undefined' ? StudioAudio : null; }
   function _rand(n) { return Math.floor(Math.random() * n); }
   function _pick(arr) { return arr[_rand(arr.length)]; }
-  function _shuffle(arr) {
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) { var j = _rand(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; }
-    return a;
-  }
 
   function _playQuestion(q) {
     var a = _audio();
@@ -291,7 +286,8 @@ var Exercises = (function () {
     panel.appendChild(playRow);
 
     var opts = _h('div', 'ex-options');
-    _shuffle(q.options).forEach(function (o) {
+    // Ordem fixa e natural (graus/intervalos crescentes): não embaralha entre pergunta e resposta.
+    q.options.forEach(function (o) {
       var b = _h('button', 'ex-option', o.label);
       b.type = 'button';
       if (s.answered) {
