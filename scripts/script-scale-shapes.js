@@ -204,6 +204,117 @@
     }
 
     // ------------------------------------------------------------------
+    // CAGED (portado do lib/music/caged.ts do MusicOS)
+    // ------------------------------------------------------------------
+
+    /** Ordem tradicional do CAGED. */
+    var CAGED_ORDER = ['C', 'A', 'G', 'E', 'D'];
+
+    /** Semitons de cada escala até a tônica do seu "maior pai" (a tonalidade dos desenhos). */
+    var PARENT_MAJOR_OFFSET = {
+        maior: 0, jonico: 0, pentatonica_maior: 0, blues_maior: 0,
+        dorico: 10, frigio: 8, lidio: 7, mixolidio: 5, eolio: 3, locrio: 1,
+        menor_natural: 3, menor_harmonica: 3, menor_melodica: 3,
+        pentatonica_menor: 3, blues_menor: 3
+    };
+
+    /** Escalas da família menor usam as formas de acordes menores na própria tônica. */
+    var MINOR_FAMILY = ['menor_natural', 'menor_harmonica', 'menor_melodica', 'eolio', 'pentatonica_menor', 'blues_menor'];
+
+    /** Só escalas derivadas da maior têm desenhos CAGED. */
+    function hasCagedShapes(tipoEscala) {
+        return Object.prototype.hasOwnProperty.call(PARENT_MAJOR_OFFSET, tipoEscala);
+    }
+
+    function isMinorCaged(tipoEscala) {
+        return MINOR_FAMILY.indexOf(tipoEscala) !== -1;
+    }
+
+    function _normalizeToSharp(note) {
+        var flats = { 'DB': 'C#', 'EB': 'D#', 'GB': 'F#', 'AB': 'G#', 'BB': 'A#', 'CB': 'B', 'FB': 'E', 'E#': 'F', 'B#': 'C' };
+        var up = String(note).toUpperCase();
+        return flats[up] || up;
+    }
+
+    /** Tônica de referência dos desenhos: a própria (menores) ou a maior relativa (modos). */
+    function getCagedKey(tonic, tipoEscala) {
+        var root = notasCromaticas.indexOf(_normalizeToSharp(tonic));
+        if (root === -1) return -1;
+        if (isMinorCaged(tipoEscala)) return root;
+        var offset = PARENT_MAJOR_OFFSET[tipoEscala] || 0;
+        return (root + offset) % 12;
+    }
+
+    /**
+     * Janelas de casas [lo, hi] de cada forma CAGED dentro de 0..numFrets.
+     * A casa da pestana (k) é a distância em semitons entre a nota da forma e a
+     * tônica da tonalidade; a região cobre k-1 até k+3 (e as repetições a ±12).
+     */
+    function getCagedWindows(tonic, tipoEscala, numFrets) {
+        var key = getCagedKey(tonic, tipoEscala);
+        var result = {};
+        for (var i = 0; i < CAGED_ORDER.length; i++) {
+            var shapeName = CAGED_ORDER[i];
+            var k = (key - notasCromaticas.indexOf(shapeName) + 12) % 12;
+            var windows = [];
+            var bases = [k - 12, k, k + 12];
+            for (var b = 0; b < bases.length; b++) {
+                var lo = Math.max(0, bases[b] - 1);
+                var hi = bases[b] + 3;
+                if (hi >= 0 && lo <= numFrets) windows.push([lo, Math.min(hi, numFrets)]);
+            }
+            result[shapeName] = windows;
+        }
+        return result;
+    }
+
+    /**
+     * Calcula os 5 shapes CAGED para a escala ativa. Função pura (sem DOM).
+     * Retorna [] quando a escala não deriva da maior.
+     *
+     * @param {Object} params - { scaleNotes, tonic, tipoEscala, tuning, numFrets }
+     * @returns {Shape[]} shapes na ordem C, A, G, E, D
+     */
+    function computeCagedShapes(params) {
+        var scaleNotes = params.scaleNotes || [];
+        var tuning = params.tuning || ['E', 'A', 'D', 'G', 'B', 'E'];
+        var numFrets = params.numFrets || 24;
+        if (!scaleNotes.length || !hasCagedShapes(params.tipoEscala)) return [];
+        var sharpNotes = scaleNotes.map(_normalizeToSharp);
+        var windows = getCagedWindows(params.tonic, params.tipoEscala, numFrets);
+        var minor = isMinorCaged(params.tipoEscala);
+
+        var shapes = [];
+        for (var i = 0; i < CAGED_ORDER.length; i++) {
+            var name = CAGED_ORDER[i];
+            var wins = windows[name];
+            var notes = [];
+            var seen = {};
+            for (var w = 0; w < wins.length; w++) {
+                for (var s = 0; s < tuning.length; s++) {
+                    var found = getScaleNotesInRange(_normalizeToSharp(tuning[s]), wins[w][0], wins[w][1], sharpNotes, numFrets);
+                    for (var n = 0; n < found.length; n++) {
+                        var id = s + ':' + found[n].fret;
+                        if (seen[id]) continue;
+                        seen[id] = true;
+                        notes.push({ note: found[n].note, fret: found[n].fret, string: s });
+                    }
+                }
+            }
+            shapes.push({
+                index: i,
+                name: minor ? name + 'm' : name,
+                rootNote: name,
+                windows: wins,
+                startFret: wins.length ? wins[0][0] : 0,
+                endFret: wins.length ? wins[wins.length - 1][1] : 0,
+                notes: notes
+            });
+        }
+        return shapes;
+    }
+
+    // ------------------------------------------------------------------
     // ShapeOverlay Functions (DOM + pure)
     // ------------------------------------------------------------------
 
@@ -300,7 +411,7 @@
      * @param {number} shapeCount - Número de shapes a renderizar
      * @param {Function} onToggle - Callback(shapeIndex, isActive) ao clicar
      */
-    function renderTogglePanel(shapeCount, onToggle) {
+    function renderTogglePanel(shapeCount, onToggle, labels) {
         // Remove painel existente se houver
         if (_togglePanelContainer && _togglePanelContainer.parentNode) {
             _togglePanelContainer.parentNode.removeChild(_togglePanelContainer);
@@ -320,7 +431,7 @@
         for (var j = 0; j < shapeCount; j++) {
             var btn = document.createElement('button');
             btn.type = 'button';
-            btn.textContent = String(j + 1); // 1-based label
+            btn.textContent = (labels && labels[j]) ? String(labels[j]) : String(j + 1); // forma CAGED ou 1-based
             btn.setAttribute('data-shape-index', String(j));
             btn.style.backgroundColor = SHAPE_BUTTON_COLORS[j % SHAPE_BUTTON_COLORS.length];
             btn.className = 'shape-toggle-btn';
@@ -600,17 +711,45 @@
      */
     function handleShapeToggle(shapeIndex, isActive) {
         if (!_currentShapes || !_currentShapes[shapeIndex]) return;
+        _toggleStates[shapeIndex] = isActive;
+        applyShapeVisibility();
+    }
 
-        var shape = _currentShapes[shapeIndex];
-        var colorClass = getShapeColorClass(shape.index);
+    /**
+     * Mostra só as notas que pertencem a pelo menos um shape ativo.
+     * Notas fora de qualquer shape seguem os shapes: somem quando todos estão
+     * desligados (o braço "limpa") e voltam quando algum está ligado.
+     */
+    function applyShapeVisibility() {
+        var anyActive = false;
+        for (var t = 0; t < _toggleStates.length; t++) if (_toggleStates[t]) anyActive = true;
 
-        // Find all note-cells belonging to this shape and toggle visibility
-        var cells = document.querySelectorAll('.note-cell-fret.' + colorClass);
+        var cells = document.querySelectorAll('.note-cell-fret');
         for (var i = 0; i < cells.length; i++) {
-            if (isActive) {
-                cells[i].style.visibility = '';
+            var cell = cells[i];
+            var classes = cell.classList;
+            var inSomeShape = false;
+            var inActiveShape = false;
+            var dominant = -1; // shape ativo que dá a cor (o primeiro na ordem C A G E D)
+            var oldDom = [];
+            for (var j = 0; j < classes.length; j++) {
+                if (classes[j].indexOf('shape-dom-') === 0) { oldDom.push(classes[j]); continue; }
+                if (classes[j].indexOf('shape-') !== 0) continue;
+                inSomeShape = true;
+                var idx = parseInt(classes[j].slice(6), 10);
+                if (_toggleStates[idx]) {
+                    inActiveShape = true;
+                    if (dominant === -1 || idx < dominant) dominant = idx;
+                }
+            }
+            for (var d = 0; d < oldDom.length; d++) classes.remove(oldDom[d]);
+            if (dominant !== -1) classes.add('shape-dom-' + dominant);
+            if (!_currentShapes.length) {
+                cell.style.visibility = '';
+            } else if (inSomeShape) {
+                cell.style.visibility = inActiveShape ? '' : 'hidden';
             } else {
-                cells[i].style.visibility = 'hidden';
+                cell.style.visibility = anyActive ? '' : 'hidden';
             }
         }
     }
@@ -651,10 +790,11 @@
 
         var numFrets = 24; // Default number of frets
 
-        // Compute shapes
-        var shapes = computeShapes({
+        // Compute CAGED shapes (C, A, G, E, D). Escalas não derivadas da maior: sem shapes.
+        var shapes = computeCagedShapes({
             scaleNotes: notes,
             tonic: tonica,
+            tipoEscala: detail.tipoEscala || '',
             tuning: tuning,
             numFrets: numFrets
         });
@@ -669,11 +809,21 @@
             // Apply shape overlay colors
             applyShapeOverlay(shapes);
 
-            // Render toggle panel with callback
-            renderTogglePanel(shapes.length, handleShapeToggle);
+            // Render toggle panel with callback (rótulos C, A, G, E, D)
+            renderTogglePanel(shapes.length, handleShapeToggle, shapes.map(function (sh) { return sh.name; }));
+            applyShapeVisibility();
 
             // Setup hover interaction
             _currentHoverInteraction = setupHoverInteraction(shapes);
+        } else {
+            // Sem desenhos: remove painel e garante todas as notas visíveis
+            if (_togglePanelContainer && _togglePanelContainer.parentNode) {
+                _togglePanelContainer.parentNode.removeChild(_togglePanelContainer);
+                _togglePanelContainer = null;
+            }
+            _toggleStates = [];
+            var all = document.querySelectorAll('.note-cell-fret');
+            for (var v = 0; v < all.length; v++) all[v].style.visibility = '';
         }
     }
 
@@ -685,6 +835,12 @@
     // ------------------------------------------------------------------
 
     window._ScaleShapesInternals = {
+        CAGED_ORDER: CAGED_ORDER,
+        hasCagedShapes: hasCagedShapes,
+        getCagedKey: getCagedKey,
+        getCagedWindows: getCagedWindows,
+        computeCagedShapes: computeCagedShapes,
+        applyShapeVisibility: applyShapeVisibility,
         SHAPE_COLORS: SHAPE_COLORS,
         SHAPE_BUTTON_COLORS: SHAPE_BUTTON_COLORS,
         notasCromaticas: notasCromaticas,
@@ -710,6 +866,12 @@
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = {
+            CAGED_ORDER: CAGED_ORDER,
+            hasCagedShapes: hasCagedShapes,
+            getCagedKey: getCagedKey,
+            getCagedWindows: getCagedWindows,
+            computeCagedShapes: computeCagedShapes,
+            applyShapeVisibility: applyShapeVisibility,
             SHAPE_COLORS: SHAPE_COLORS,
             SHAPE_BUTTON_COLORS: SHAPE_BUTTON_COLORS,
             notasCromaticas: notasCromaticas,
