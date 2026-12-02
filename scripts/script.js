@@ -19,7 +19,12 @@ function initThemeToggle() {
 	// Initialize from saved preference.
 	let isDark = false;
 	try {
-		isDark = localStorage.getItem('musicpages-theme') === 'dark';
+		const saved = localStorage.getItem('musicpages-theme');
+		if (saved === 'dark' || saved === 'light') {
+			isDark = saved === 'dark';
+		} else if (window.matchMedia) {
+			isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+		}
 	} catch (e) {}
 	applyTheme(isDark);
 	toggle.setAttribute('aria-checked', isDark ? 'true' : 'false');

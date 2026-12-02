@@ -168,7 +168,7 @@ function startStopMetronome() {
         // 1. INICIAR METRÔNOMO
         isPlaying = true;
         startStopButton.innerText = '■ Parar';
-        startStopButton.style.backgroundColor = '#dc3545'; // Vermelho para Parar
+        startStopButton.classList.add('is-playing'); // Vermelho para Parar (via CSS)
         
         // Inicializa o AudioContext (só uma vez) ou retoma se estiver suspenso
         if (audioCtx === null) {
@@ -190,7 +190,7 @@ function startStopMetronome() {
         // 2. PARAR METRÔNOMO
         isPlaying = false;
         startStopButton.innerText = '▶ Iniciar';
-        startStopButton.style.backgroundColor = '#007bff'; // Azul para Iniciar
+        startStopButton.classList.remove('is-playing'); // Volta ao estado "Iniciar" (via CSS)
         
         // Para o scheduler
         clearTimeout(schedulerTimer);

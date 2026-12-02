@@ -7,6 +7,7 @@ Ferramenta interativa de teoria musical para guitarristas e músicos. Permite vi
 ## Funcionalidades
 
 ### Calculadora de Escalas
+- Tônica escolhida com um clique na faixa de 12 notas do topo (ou pelos seletores no celular)
 - Seleção de tônica e tipo de escala (diatônicas, modos gregos, pentatônicas, blues, exóticas)
 - Exibição das notas da escala e campo harmônico
 - Tabela de intervalos e estruturas de escalas em semitons
@@ -59,6 +60,9 @@ musicpages/
 ├── scripts/
 │   ├── script.js               # Inicialização e utilitários
 │   ├── script-nav.js           # Menu de navegação
+│   ├── script-sidebar.js       # Sidebar + seletores da topbar
+│   ├── script-key-strip.js     # Faixa de 12 tônicas na topbar
+│   ├── script-scale-hero.js    # Hero da escala ativa
 │   ├── script-escalas.js       # Motor de escalas e campo harmônico
 │   ├── script-fretboard.js     # Renderização do fretboard
 │   ├── script-metronome.js     # Metrônomo digital

@@ -944,7 +944,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Ensure button text is reset (defensive, in case startStopMetronome didn't reset it)
         if (startStopBtn) {
           startStopBtn.innerText = '▶ Iniciar';
-          startStopBtn.style.backgroundColor = '#007bff';
+          startStopBtn.classList.remove('is-playing');
         }
       }
     }
@@ -958,7 +958,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var scaleStructurePopup = FloatingPopup.create({
     id: 'scale-structure-popup',
-    title: '🗺️ Estruturas de Escalas',
+    title: 'Estruturas de Escalas',
     contentSelector: '#scaleStructureSection',
     menuItemSelector: '[data-popup="scale-structure"]',
     size: { width: '600px', height: '500px' },
