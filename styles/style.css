@@ -1276,7 +1276,7 @@ body:not(.dark) .scale-hero {
   border-spacing: 4px;
   margin: 0;
   table-layout: fixed;
-  min-width: 640px;
+  min-width: 720px;
 }
 
 .interval-table td {
@@ -1284,40 +1284,110 @@ body:not(.dark) .scale-hero {
   padding: 8px 4px;
   border-radius: 9px;
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   background: var(--glass);
-  color: var(--text-3);
+  color: var(--text-2);
   border: 1px solid var(--glass-border);
-  transition: background-color 0.15s;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
 }
 
+/* Rótulo de cada linha (o que é cada número) */
+.interval-table .it-label {
+  width: 96px;
+  text-align: left;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-family: var(--font-sans);
+  white-space: nowrap;
+}
+
+.interval-table .it-label__title {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.interval-table .it-label__sub {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+/* Linha 1: notas com a cor de cada nota (mesma do braço) */
 .interval-table .note-cell {
   font-weight: 700;
   font-size: 1rem;
-  color: var(--text-2);
-  padding: 11px 4px;
+  padding: 10px 4px;
+  color: var(--note-color, var(--text-2));
+  border-color: color-mix(in srgb, var(--note-color, var(--text-3)) 45%, transparent);
+  background: color-mix(in srgb, var(--note-color, var(--text-3)) 10%, var(--glass));
 }
 
-.interval-table .degree-cell {
-  font-weight: 600;
-}
-
-.interval-table .note-in-scale {
-  background: var(--scale-soft) !important;
-  color: var(--text) !important;
-  border-color: var(--scale) !important;
-}
-
-.interval-table .degree-cell.note-in-scale {
-  color: var(--scale) !important;
+.interval-table .note-cell.note-in-scale {
+  background: var(--note-color, var(--scale)) !important;
+  color: var(--note-ink, #fff) !important;
+  border-color: transparent !important;
 }
 
 .interval-table .note-cell.tonic-note,
-.interval-table .note-in-scale.note-cell:first-child {
-  background: var(--tonic) !important;
-  color: #1a1020 !important;
-  border-color: transparent !important;
+.interval-table .note-cell.octave-note {
+  box-shadow: 0 0 0 2px var(--tonic), 0 0 10px rgba(234, 179, 8, 0.45);
 }
+
+/* Linhas 2–4: destaque das notas da escala */
+.interval-table .degree-cell {
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.interval-table .note-in-scale {
+  background: var(--scale-soft);
+  color: var(--text);
+  border-color: var(--scale);
+}
+
+.interval-table .degree-cell.note-in-scale {
+  color: #93c5fd;
+}
+
+/* Coluna sob o mouse/toque */
+.interval-table td.is-hover {
+  border-color: var(--text-2);
+  transform: translateY(-1px);
+}
+
+.interval-table td.note-cell.is-hover {
+  transform: scale(1.06);
+}
+
+/* Legenda viva abaixo da tabela */
+.it-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  font-size: 0.86rem;
+  color: var(--text-2);
+}
+
+.it-legend__hint { color: var(--text-3); }
+.it-legend__name { color: var(--text); font-size: 0.95rem; }
+.it-legend__notes { font-family: var(--font-mono); font-weight: 700; color: var(--tonic); }
+.it-legend__dist { font-family: var(--font-mono); color: var(--text-2); }
+.it-legend__text { flex: 1 1 100%; }
+.it-legend__text i { color: var(--text-3); }
+.it-legend__scale { font-size: 0.78rem; color: var(--text-3); }
 
 .interval-table th {
   background: var(--glass-2);
@@ -3009,8 +3079,11 @@ body:not(.dark) .key-strip__btn--sharp { color: #64748b; }
 body:not(.dark) .harmonic-field__note { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
 body:not(.dark) .harmonic-field__note--root { color: #0f172a; border-color: #94a3b8; }
 body:not(.dark) .scale-notes__note, body:not(.dark) .harmonic-field__chord { background: #dbeafe; color: #1e3a8a; }
-body:not(.dark) .interval-table td { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
-body:not(.dark) .interval-table .note-in-scale { background: #dbeafe !important; color: #1e3a8a !important; border-color: #2563eb !important; }
+body:not(.dark) .interval-table td { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+body:not(.dark) .interval-table .note-in-scale { background: #dbeafe; color: #1e3a8a; border-color: #2563eb; }
+body:not(.dark) .interval-table .degree-cell.note-in-scale { color: #1d4ed8; }
+body:not(.dark) .interval-table .note-cell { background: color-mix(in srgb, var(--note-color, #94a3b8) 12%, #fff); color: color-mix(in srgb, var(--note-color, #475569) 80%, #000); }
+body:not(.dark) .it-legend { background: #f8fafc; border-color: #e2e8f0; }
 body:not(.dark) .chord-lib-card, body:not(.dark) .ex-card, body:not(.dark) .ex-stat, body:not(.dark) .chord-card { background: #f8fafc; border-color: #cbd5e1; }
 body:not(.dark) .chord-lib-card__head span, body:not(.dark) .chord-lib-card__nav { color: #475569; }
 body:not(.dark) .ex-option { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
