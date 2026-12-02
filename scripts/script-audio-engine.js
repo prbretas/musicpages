@@ -99,7 +99,12 @@ var AudioEngine = (function () {
     }
     if (!_ctx) {
       var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      _ctx = new AudioContextClass();
+      // latencyHint 'interactive': buffer menor = resposta mais rápida ao toque
+      try {
+        _ctx = new AudioContextClass({ latencyHint: 'interactive' });
+      } catch (e) {
+        _ctx = new AudioContextClass();
+      }
     }
     return _ctx;
   }
@@ -151,7 +156,21 @@ var AudioEngine = (function () {
    * @returns {Promise<void>}
    */
   function playNote(midiNote, timbre, adsr) {
+    var ctx0 = getAudioContext();
+    if (!ctx0) return Promise.resolve();
+    // Caminho rápido: contexto já rodando -> sintetiza no mesmo tick do evento
+    // (sem esperar microtask/resume), o que corta o atraso percebido ao tocar.
+    if (ctx0.state === 'running') {
+      _synth(midiNote, timbre, adsr);
+      return Promise.resolve();
+    }
     return resumeIfSuspended().then(function () {
+      _synth(midiNote, timbre, adsr);
+    });
+  }
+
+  function _synth(midiNote, timbre, adsr) {
+    (function () {
       var ctx = getAudioContext();
       if (!ctx) {
         return;
@@ -225,8 +244,36 @@ var AudioEngine = (function () {
       gain.gain.exponentialRampToValueAtTime(0.0001, now + attack + decay + release);
       var stopTime = now + attack + decay + release + 0.05;
       for (var i = 0; i < oscs.length; i++) oscs[i].stop(stopTime);
+    }());
+  }
+
+  /**
+   * Destrava o áudio no primeiro toque na página (política de autoplay) e
+   * aquece o barramento, para que a primeira nota não pague o custo do resume.
+   */
+  function _installUnlock() {
+    if (typeof document === 'undefined') return;
+    var done = false;
+    function unlock() {
+      if (done) return;
+      var ctx = getAudioContext();
+      if (!ctx) return;
+      var p = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
+      p.then(function () {
+        if (ctx.state === 'running') {
+          done = true;
+          _master();
+          ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+            document.removeEventListener(ev, unlock, true);
+          });
+        }
+      }).catch(function () {});
+    }
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, unlock, { capture: true, passive: true });
     });
   }
+  _installUnlock();
 
   function stopNote(midiNote) {
     var ctx = getAudioContext();
