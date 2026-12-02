@@ -435,3 +435,17 @@ body:not(.dark) #fretboard {
   min-width: 40px;
   text-align: center;
 }
+
+/* Celular: segurar uma nota não seleciona texto nem abre o menu de contexto;
+   o braço continua rolando horizontalmente com o dedo. */
+#fretboard,
+#fretboard * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#fretboard .note-cell-fret {
+  touch-action: pan-x;
+  -webkit-tap-highlight-color: transparent;
+}
