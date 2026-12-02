@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090c17" />
+    <meta name="theme-color" content="#15161b" />
     <title>MusicPages — Escalas, acordes e braço do instrumento</title>
 
     <!--------------- FONTS ----------------->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"
         rel="stylesheet" />
 
     <!--------------- STYLES ----------------->
@@ -42,54 +42,31 @@
     <script src="./scripts/script-floating-popup.js" defer></script>
     <script src="./scripts/script-sidebar.js" defer></script>
     <script src="./scripts/script-key-strip.js" defer></script>
+    <script src="./scripts/script-workbench.js" defer></script>
 </head>
 
 <body>
-    <!-- Fundo com brilhos difusos (decorativo) -->
-    <div class="bg-fx" aria-hidden="true">
-        <span class="bg-fx__blob bg-fx__blob--a"></span>
-        <span class="bg-fx__blob bg-fx__blob--b"></span>
-        <span class="bg-fx__blob bg-fx__blob--c"></span>
-    </div>
-
-    <!-- ============================= Topbar ============================= -->
+    <!-- ============================= Cabeçalho ============================= -->
     <header id="topbar" class="topbar">
-        <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="appSidebar"
-            aria-label="Abrir menu de navegação" title="Menu">
-            <span class="sidebar-toggle__bar"></span>
-            <span class="sidebar-toggle__bar"></span>
-            <span class="sidebar-toggle__bar"></span>
-        </button>
-
-        <a class="brand brand--topbar" href="#scaleCalcSection" aria-label="MusicPages — início">
+        <a class="brand" href="#" aria-label="MusicPages">
             <span class="brand__mark" aria-hidden="true">♪</span>
-            <span class="brand__name">MusicPages</span>
+            <span class="brand__name">Music<b>Pages</b></span>
         </a>
 
-        <div class="key-picker" role="group" aria-label="Tonalidade ativa">
-            <!-- 12 pílulas de tônica (desktop) — sincronizadas com #topbarTonica -->
-            <div id="keyStrip" class="key-strip" role="radiogroup" aria-label="Tônica"></div>
-
-            <div class="topbar-selectors">
-                <label for="topbarTonica" class="sr-only">Tônica</label>
-                <select id="topbarTonica" class="key-select key-select--tonic" aria-label="Tônica"></select>
-                <label for="topbarEscala" class="sr-only">Tipo de escala</label>
-                <select id="topbarEscala" class="key-select key-select--scale" aria-label="Tipo de escala"></select>
-            </div>
+        <div class="topbar-selectors">
+            <label for="topbarTonica" class="sr-only">Tônica</label>
+            <select id="topbarTonica" class="key-select key-select--tonic" aria-label="Tônica"></select>
+            <label for="topbarEscala" class="sr-only">Tipo de escala</label>
+            <select id="topbarEscala" class="key-select key-select--scale" aria-label="Tipo de escala"></select>
         </div>
 
         <div class="topbar-actions">
-            <button type="button" class="icon-btn topbar-metronome" data-popup="metronome" title="Abrir metrônomo"
-                aria-label="Abrir metrônomo">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor"
-                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 3h6l3 18H6L9 3z" />
-                    <path d="M12 15 17 6" />
-                    <path d="M7.5 15h9" />
-                </svg>
-                <span class="topbar-metronome__label">Metrônomo</span>
+            <button type="button" class="tool-btn" data-popup="scale-structure" title="Estruturas de escalas">
+                <span class="tool-btn__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/></svg></span><span class="tool-btn__label">Estruturas</span>
             </button>
-
+            <button type="button" class="tool-btn tool-btn--metro" data-popup="metronome" title="Abrir metrônomo">
+                <span class="tool-btn__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3 18H6L9 3z"/><path d="M12 15 17 6"/><path d="M7.5 15h9"/></svg></span><span class="tool-btn__label">Metrônomo</span>
+            </button>
             <button id="themeToggle" class="theme-toggle" type="button" role="switch" aria-checked="false"
                 aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
                 <span class="theme-toggle-track">
@@ -101,79 +78,8 @@
         </div>
     </header>
 
-    <div id="sidebarOverlay" class="sidebar-overlay" hidden></div>
-
-    <!-- ============================= Sidebar ============================= -->
-    <nav id="appSidebar" class="app-sidebar" aria-label="Navegação principal">
-        <div class="sidebar-head">
-            <a class="brand brand--sidebar" href="#scaleCalcSection">
-                <span class="brand__mark" aria-hidden="true">♪</span>
-                <span class="brand__name">MusicPages</span>
-            </a>
-            <button class="sidebar-close" type="button" aria-label="Fechar menu">&times;</button>
-        </div>
-
-        <ul class="sidebar-links">
-
-            <!-- Grupo: Teoria -->
-            <li class="sidebar-group">
-                <details open>
-                    <summary class="sidebar-group__title">Teoria</summary>
-                    <ul class="sidebar-group__links">
-                        <li><a href="#scaleCalcSection"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></svg></span><span>Escala e campo harmônico</span></a></li>
-                        <li><a href="#intervalSection"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 5v14M15 5v14"/></svg></span><span>Tabela de intervalos</span></a></li>
-                        <li><a href="#" data-popup="scale-structure"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13"/></svg></span><span>Estruturas de escalas</span></a></li>
-                        <li><a href="#scaleCircleContainer"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg></span><span>Círculo de escalas</span></a></li>
-                        <li><a href="#circleOfFifthsContainer"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></span><span>Ciclo de quintas</span></a></li>
-                    </ul>
-                </details>
-            </li>
-
-            <!-- Grupo: Instrumento -->
-            <li class="sidebar-group">
-                <details open>
-                    <summary class="sidebar-group__title">Instrumento</summary>
-                    <ul class="sidebar-group__links">
-                        <li><a href="#fretboardContainer"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 7v10M13 7v10M18 7v10"/></svg></span><span>Braço do instrumento</span></a></li>
-                        <li><a href="#chordVisualizerContainer"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M15 4v16M20 4v16M3 9h19M3 14h19"/><circle cx="10" cy="11.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="16.5" r="1.6" fill="currentColor" stroke="none"/></svg></span><span>Acordes</span></a></li>
-                        <li><a href="#tecladoVirtualSection"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 4v10M16 4v10M8 14v6M16 14v6"/></svg></span><span>Teclado</span></a></li>
-                    </ul>
-                </details>
-            </li>
-
-            <!-- Grupo: Prática -->
-            <li class="sidebar-group">
-                <details open>
-                    <summary class="sidebar-group__title">Prática</summary>
-                    <ul class="sidebar-group__links">
-                        <li><a href="#metronomeContainer" data-popup="metronome"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3 18H6L9 3z"/><path d="M12 15 17 6"/><path d="M7.5 15h9"/></svg></span><span>Metrônomo</span></a></li>
-                    </ul>
-                </details>
-            </li>
-
-            <!-- Grupo: Recursos -->
-            <li class="sidebar-group">
-                <details>
-                    <summary class="sidebar-group__title">Recursos</summary>
-                    <ul class="sidebar-group__links">
-                        <li><a href="#songsterrContainer"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span>Songsterr</span></a></li>
-                        <li><a href="#cifraClubContainer"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span>Cifra Club</span></a></li>
-                    </ul>
-                </details>
-            </li>
-
-        </ul>
-
-        <div class="sidebar-foot">
-            <p class="sidebar-foot__hint">Escolha a tônica e a escala no topo. Tudo acompanha.</p>
-        </div>
-    </nav>
-
-    <!-- ============================= Conteúdo ============================= -->
-    <main class="container" id="appMain">
-
-        <!-- Metrônomo: fonte do popup (movido para o popup pelo script-floating-popup.js) -->
-        <div id="metronomeContainer" class="metronome-group popup-source-hidden">
+    <!-- Fontes dos popups (movidas para o popup pelo script-floating-popup.js) -->
+    <div id="metronomeContainer" class="metronome-group popup-source-hidden">
             <h2>Metrônomo Digital</h2>
 
             <div class="metronome-controls">
@@ -222,23 +128,19 @@
             <div id="clickIndicator" class="click-indicator"></div>
         </div>
 
-        <!-- ===== Escala ativa: hero + notas + campo harmônico ===== -->
-        <section id="scaleCalcSection" class="section section--scale">
-            <h1 class="sr-only">MusicPages — Transpositor de Escalas Musicais</h1>
-
-            <div id="scaleHeroSection" class="scale-hero" aria-live="polite" aria-label="Informações da escala ativa">
-                <div id="scaleHeroText" class="scale-hero__text">
-                    <!-- Preenchido dinamicamente por script-scale-hero.js -->
+    <div class="popup-sources">
+        <div id="scaleStructureSection" class="popup-source-hidden">
+                    <h2>Estruturas de Escalas</h2>
+                    <p>
+                        Visualização rápida das estruturas (em semitons) das escalas mais
+                        comuns e modos gregos.
+                    </p>
+                    <div id="tabelaGeralEscalasResultado">Aguardando geração...</div>
                 </div>
-                <div class="scale-hero__circle">
-                    <div id="scaleCircleContainer">
-                        <h2>Círculo de Escalas</h2>
-                    </div>
-                </div>
-            </div>
+    </div>
 
-            <!-- Selects mantidos no DOM para sincronização com topbar — visualmente ocultos -->
-            <div class="input-group" id="scaleInputGroup" style="display:none;" aria-hidden="true">
+    <!-- Selects originais mantidos no DOM para sincronização — visualmente ocultos -->
+    <div class="input-group" id="scaleInputGroup" style="display:none;" aria-hidden="true">
                 <label for="tonica">Selecione a Tônica:</label>
                 <select id="tonica">
                     <option value="C" selected>C</option>
@@ -296,83 +198,108 @@
                 </button>
             </div>
 
-            <div class="output-section">
-                <div class="flex-output">
-                    <div class="output-box card">
+    <!-- ============================= Bancada ============================= -->
+    <div class="workbench">
+
+        <!-- Régua cromática: as 12 tônicas -->
+        <aside class="key-rail" aria-label="Tônica">
+            <div class="key-rail__label">Tônica</div>
+            <div id="keyStrip" class="key-strip" role="radiogroup" aria-label="Tônica"></div>
+        </aside>
+
+        <main class="bench" id="appMain">
+
+            <!-- Palco: o braço, sempre visível -->
+            <section id="fretboardContainer" class="stage" aria-label="Braço do instrumento">
+                <h2 class="sr-only">Braço do Instrumento</h2>
+                <div id="stageReadout" class="stage-readout" aria-live="polite"></div>
+                <div id="fretboard"></div>
+            </section>
+
+            <!-- Abas -->
+            <div class="tabs" role="tablist" aria-label="Painéis">
+                <button type="button" class="tab" role="tab" id="tab-escala" aria-controls="panel-escala" aria-selected="false" data-panel="escala"><span class="tab__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></svg></span><span>Escala</span></button>
+                <button type="button" class="tab" role="tab" id="tab-acordes" aria-controls="panel-acordes" aria-selected="false" data-panel="acordes"><span class="tab__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M15 4v16M20 4v16M3 9h19M3 14h19"/><circle cx="10" cy="11.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="16.5" r="1.6" fill="currentColor" stroke="none"/></svg></span><span>Acordes</span></button>
+                <button type="button" class="tab" role="tab" id="tab-intervalos" aria-controls="panel-intervalos" aria-selected="false" data-panel="intervalos"><span class="tab__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 5v14M15 5v14"/></svg></span><span>Intervalos</span></button>
+                <button type="button" class="tab" role="tab" id="tab-teclado" aria-controls="panel-teclado" aria-selected="false" data-panel="teclado"><span class="tab__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M12 4v10M16 4v10M8 14v6M16 14v6"/></svg></span><span>Teclado</span></button>
+                <button type="button" class="tab" role="tab" id="tab-quintas" aria-controls="panel-quintas" aria-selected="false" data-panel="quintas"><span class="tab__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></span><span>Ciclo de quintas</span></button>
+                <button type="button" class="tab" role="tab" id="tab-recursos" aria-controls="panel-recursos" aria-selected="false" data-panel="recursos"><span class="tab__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span>Recursos</span></button>
+            </div>
+
+            <!-- Painel: Escala -->
+            <section id="panel-escala" class="panel" role="tabpanel" aria-labelledby="tab-escala">
+                <div id="scaleCalcSection" class="panel-grid panel-grid--scale">
+                    <h1 class="sr-only">MusicPages — Transpositor de Escalas Musicais</h1>
+
+                    <div id="scaleHeroSection" class="scale-hero" aria-label="Informações da escala ativa">
+                        <div id="scaleHeroText" class="scale-hero__text"></div>
+                    </div>
+
+                    <div class="scale-hero__circle">
+                        <div id="scaleCircleContainer">
+                            <h2>Círculo de Escalas</h2>
+                        </div>
+                    </div>
+
+                    <div class="output-box">
                         <h2>Notas da escala</h2>
                         <div id="escalaResultado">Aguardando cálculo...</div>
                     </div>
 
-                    <div class="output-box card">
+                    <div class="output-box">
                         <h2>Campo harmônico</h2>
                         <div id="campoHarmonicoResultado">Aguardando cálculo...</div>
                     </div>
                 </div>
+            </section>
 
-                <!-- Fonte do popup "Estruturas de Escalas" -->
-                <div id="scaleStructureSection" class="popup-source-hidden">
-                    <h2>Estruturas de Escalas</h2>
-                    <p>
-                        Visualização rápida das estruturas (em semitons) das escalas mais
-                        comuns e modos gregos.
-                    </p>
-                    <div id="tabelaGeralEscalasResultado">Aguardando geração...</div>
+            <!-- Painel: Acordes -->
+            <section id="panel-acordes" class="panel" role="tabpanel" aria-labelledby="tab-acordes" hidden>
+                <div id="chordVisualizerContainer">
+                    <h2>Acordes do campo harmônico</h2>
                 </div>
-            </div>
-        </section>
-
-        <!-- ===== Tabela de intervalos ===== -->
-        <section id="intervalSection" class="section card">
-            <h2 id="cH2TabInterv">Tabela de Intervalos</h2>
-            <div id="tabelaIntervalosResultado">Aguardando cálculo...</div>
-        </section>
-
-        <!-- ===== Teclado ===== -->
-        <section id="tecladoVirtualSection" class="section section--instrument">
-            <h2>Teclado</h2>
-            <p class="section__hint">Toque nas teclas para ouvir. Em destaque, as notas da escala ativa.</p>
-            <div id="tecladoVirtualContainer"></div>
-        </section>
-
-        <!-- ===== Braço do instrumento ===== -->
-        <section id="fretboardContainer" class="section section--instrument">
-            <h2>Braço do Instrumento</h2>
-            <div id="fretboard">
-            </div>
-        </section>
-
-        <!-- ===== Acordes ===== -->
-        <section id="chordVisualizerContainer" class="section card">
-            <h2>Acordes do campo harmônico</h2>
-        </section>
-
-        <!-- ===== Ciclo de quintas ===== -->
-        <section id="circleOfFifthsContainer" class="section card">
-            <h2>Ciclo de Quintas</h2>
-        </section>
-
-        <!-- ===== Recursos externos ===== -->
-        <div class="resources-row">
-            <section id="songsterrContainer" class="section card">
-                <h2>Songsterr</h2>
             </section>
-            <section id="cifraClubContainer" class="section card">
-                <h2>Cifra Club</h2>
-                <iframe id="cifraClubIframe" src="https://www.cifraclub.com.br/" title="Cifra Club"
-                    loading="lazy"></iframe>
+
+            <!-- Painel: Intervalos -->
+            <section id="panel-intervalos" class="panel" role="tabpanel" aria-labelledby="tab-intervalos" hidden>
+                <div id="intervalSection">
+                    <h2 id="cH2TabInterv">Tabela de Intervalos</h2>
+                    <div id="tabelaIntervalosResultado">Aguardando cálculo...</div>
+                </div>
             </section>
-        </div>
 
-    </main>
+            <!-- Painel: Teclado -->
+            <section id="panel-teclado" class="panel" role="tabpanel" aria-labelledby="tab-teclado" hidden>
+                <div id="tecladoVirtualSection">
+                    <h2>Teclado</h2>
+                    <p class="panel__hint">Toque nas teclas para ouvir. Em destaque, as notas da escala ativa.</p>
+                    <div id="tecladoVirtualContainer"></div>
+                </div>
+            </section>
 
-    <!-- Barra de abas (mobile) -->
-    <nav class="tabbar" aria-label="Atalhos">
-        <a href="#scaleCalcSection" class="tabbar__item"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></svg></span><span>Escala</span></a>
-        <a href="#fretboardContainer" class="tabbar__item"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 7v10M13 7v10M18 7v10"/></svg></span><span>Braço</span></a>
-        <a href="#chordVisualizerContainer" class="tabbar__item"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M15 4v16M20 4v16M3 9h19M3 14h19"/><circle cx="10" cy="11.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="16.5" r="1.6" fill="currentColor" stroke="none"/></svg></span><span>Acordes</span></a>
-        <button type="button" class="tabbar__item" data-popup="metronome"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3 18H6L9 3z"/><path d="M12 15 17 6"/><path d="M7.5 15h9"/></svg></span><span>Metrônomo</span></button>
-        <button type="button" class="tabbar__item" onclick="SidebarNav.toggle()"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span>Menu</span></button>
-    </nav>
+            <!-- Painel: Ciclo de quintas -->
+            <section id="panel-quintas" class="panel" role="tabpanel" aria-labelledby="tab-quintas" hidden>
+                <div id="circleOfFifthsContainer">
+                    <h2>Ciclo de Quintas</h2>
+                </div>
+            </section>
+
+            <!-- Painel: Recursos -->
+            <section id="panel-recursos" class="panel" role="tabpanel" aria-labelledby="tab-recursos" hidden>
+                <div class="resources-row">
+                    <div id="songsterrContainer" class="resource">
+                        <h2>Songsterr</h2>
+                    </div>
+                    <div id="cifraClubContainer" class="resource">
+                        <h2>Cifra Club</h2>
+                        <iframe id="cifraClubIframe" src="https://www.cifraclub.com.br/" title="Cifra Club"
+                            loading="lazy"></iframe>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
 </body>
 
 </html>
