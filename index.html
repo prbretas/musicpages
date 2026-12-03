@@ -246,6 +246,12 @@
                 <button type="button" id="tapTempoBtn" class="btn-ghost" onclick="tapTempo()" title="Toque no ritmo para medir o BPM">Tap tempo</button>
             </div>
 
+            <label class="metronome-volume">
+                <span>Volume do click</span>
+                <input type="range" id="clickVolume" min="0" max="100" value="80" aria-label="Volume do click" oninput="setClickVolume(this.value / 100)" />
+                <b id="clickVolumeValue">80%</b>
+            </label>
+
             <div class="metronome-presets">
                 <div class="preset-group">
                     <button class="preset-btn slow" onclick="setBPM(30)">Grave (20-40)</button>
