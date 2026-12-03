@@ -1046,6 +1046,21 @@ body:not(.dark) .scale-hero {
   content: "♩ ";
   color: var(--magenta);
 }
+.ex-br {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  vertical-align: 1px;
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+body:not(.dark) .ex-br { background: #dcfce7; color: #15803d; border-color: #86efac; }
 
 .scale-hero__circle {
   min-width: 0;
