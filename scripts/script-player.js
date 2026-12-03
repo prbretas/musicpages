@@ -1,0 +1,459 @@
+/**
+ * script-player.js
+ * Player de estudo (popup): toque uma música do YouTube ou um arquivo seu
+ * (MP3/WAV, fica só no navegador) com controle de velocidade sem mudar a
+ * afinação, loop A–B, volume da música, click de metrônomo por cima com
+ * volume próprio e BPM — detectado automaticamente para arquivos, digitado
+ * ou batido (tap) para YouTube.
+ *
+ * Sem build step, IIFE. Depende de FloatingPopup (popup) e AudioEngine (click).
+ */
+
+/* global document, window, FloatingPopup, AudioEngine, YT */
+
+var StudyPlayer = (function () {
+  'use strict';
+
+  var YT_RATES = [0.5, 0.75, 1, 1.25, 1.5];
+  var _popup = null;
+  var _root = null;
+  var _mode = 'youtube';         // 'youtube' | 'file'
+  var _yt = null;                // YT.Player
+  var _ytReady = false;
+  var _ytPending = null;         // videoId aguardando a API
+  var _audio = null;             // HTMLAudioElement (arquivo)
+  var _audioUrl = null;
+  var _rate = 1;
+  var _loopA = null;
+  var _loopB = null;
+  var _loopOn = false;
+  var _bpm = 0;
+  var _clickOn = false;
+  var _clickVol = 0.6;
+  var _musicVol = 0.9;
+  var _clickTimer = null;
+  var _clickNext = 0;            // tempo (ctx) do próximo click
+  var _clickBeat = 0;
+  var _uiTimer = null;
+  var _taps = [];
+  var _objectUrlName = '';
+
+  // ------------------------------------------------------------------
+  // Helpers
+  // ------------------------------------------------------------------
+  function $(sel) { return _root ? _root.querySelector(sel) : null; }
+  function _h(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function fmt(s) { if (!isFinite(s) || s < 0) s = 0; var m = Math.floor(s / 60); var r = Math.floor(s % 60); return m + ':' + (r < 10 ? '0' : '') + r; }
+
+  function parseYouTubeId(url) {
+    var u = String(url || '').trim();
+    var m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{11}$/.test(u)) return u;
+    return null;
+  }
+
+  // ------------------------------------------------------------------
+  // Transporte genérico (abstrai YouTube × arquivo)
+  // ------------------------------------------------------------------
+  function isPlaying() {
+    if (_mode === 'youtube') return !!(_yt && _ytReady && _yt.getPlayerState && _yt.getPlayerState() === 1);
+    return !!(_audio && !_audio.paused);
+  }
+  function current() {
+    if (_mode === 'youtube') return (_yt && _ytReady && _yt.getCurrentTime) ? _yt.getCurrentTime() : 0;
+    return _audio ? _audio.currentTime : 0;
+  }
+  function duration() {
+    if (_mode === 'youtube') return (_yt && _ytReady && _yt.getDuration) ? _yt.getDuration() : 0;
+    return (_audio && isFinite(_audio.duration)) ? _audio.duration : 0;
+  }
+  function seek(t) {
+    if (_mode === 'youtube') { if (_yt && _ytReady) _yt.seekTo(t, true); }
+    else if (_audio) _audio.currentTime = t;
+  }
+  function play() {
+    if (_mode === 'youtube') { if (_yt && _ytReady) _yt.playVideo(); }
+    else if (_audio) _audio.play().catch(function () {});
+  }
+  function pause() {
+    if (_mode === 'youtube') { if (_yt && _ytReady) _yt.pauseVideo(); }
+    else if (_audio) _audio.pause();
+  }
+  function setRate(r) {
+    _rate = r;
+    if (_mode === 'youtube') { if (_yt && _ytReady) _yt.setPlaybackRate(r); }
+    else if (_audio) { _audio.playbackRate = r; }
+    _paintRate();
+  }
+  function setMusicVol(v) {
+    _musicVol = v;
+    if (_yt && _ytReady) _yt.setVolume(Math.round(v * 100));
+    if (_audio) _audio.volume = v;
+  }
+
+  // ------------------------------------------------------------------
+  // YouTube
+  // ------------------------------------------------------------------
+  function _loadYTApi() {
+    if (window.YT && window.YT.Player) { _ytReady = _ytReady || false; _createYT(); return; }
+    if (document.getElementById('yt-iframe-api')) return;
+    var s = document.createElement('script');
+    s.id = 'yt-iframe-api';
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = function () { _status('Não foi possível carregar o YouTube (sem conexão ou bloqueado).'); };
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () { if (typeof prev === 'function') prev(); _createYT(); };
+    document.head.appendChild(s);
+  }
+
+  function _createYT() {
+    if (_yt) return;
+    var host = $('#spYt');
+    if (!host || !window.YT || !window.YT.Player) return;
+    _yt = new YT.Player(host, {
+      width: '100%', height: '100%',
+      videoId: _ytPending || '',
+      playerVars: { rel: 0, modestbranding: 1, playsinline: 1, controls: 1 },
+      events: {
+        onReady: function () {
+          _ytReady = true;
+          _yt.setVolume(Math.round(_musicVol * 100));
+          if (_ytPending) { _status('Vídeo carregado. Defina o BPM (digite ou bata o tempo) e ligue o click.'); }
+        },
+        onStateChange: function (e) {
+          if (e.data === 1) _onPlay(); else _onPauseLike();
+        },
+        onError: function () { _status('Esse vídeo não pode ser incorporado. Tente outro link.'); }
+      }
+    });
+  }
+
+  function loadYouTube(url) {
+    var id = parseYouTubeId(url);
+    if (!id) { _status('Cole um link do YouTube válido (youtube.com/watch?v=… ou youtu.be/…).'); return; }
+    _setMode('youtube');
+    _ytPending = id;
+    if (_yt && _ytReady) { _yt.loadVideoById(id); _status('Vídeo carregado. Defina o BPM (digite ou bata o tempo) e ligue o click.'); }
+    else _loadYTApi();
+    _resetLoop();
+    try { window.localStorage.setItem('musicpages-player-yt', url); } catch (e) { /* ignore */ }
+  }
+
+  // ------------------------------------------------------------------
+  // Arquivo local
+  // ------------------------------------------------------------------
+  function loadFile(file) {
+    if (!file) return;
+    _setMode('file');
+    if (_audioUrl) { URL.revokeObjectURL(_audioUrl); _audioUrl = null; }
+    if (!_audio) {
+      _audio = new Audio();
+      _audio.preload = 'auto';
+      try { _audio.preservesPitch = true; _audio.mozPreservesPitch = true; _audio.webkitPreservesPitch = true; } catch (e) { /* ignore */ }
+      _audio.addEventListener('play', _onPlay);
+      _audio.addEventListener('pause', _onPauseLike);
+      _audio.addEventListener('ended', _onPauseLike);
+    }
+    _audioUrl = URL.createObjectURL(file);
+    _objectUrlName = file.name;
+    _audio.src = _audioUrl;
+    _audio.volume = _musicVol;
+    _audio.playbackRate = _rate;
+    _resetLoop();
+    $('#spFileName').textContent = file.name;
+    _status('Analisando o BPM…');
+    _detectBpm(file).then(function (bpm) {
+      if (bpm) { setBpm(bpm); _status('BPM detectado: ' + bpm + '. Ajuste se precisar; o click acompanha a velocidade.'); }
+      else _status('Não consegui detectar o BPM — digite ou bata o tempo.');
+    }).catch(function () { _status('Não consegui analisar o arquivo — digite o BPM.'); });
+  }
+
+  /**
+   * Detecção de BPM: energia por janelas (onset) + autocorrelação entre
+   * 60 e 200 BPM. Aproximada, mas boa para a maioria das músicas com bateria.
+   */
+  function _detectBpm(file) {
+    return file.arrayBuffer().then(function (buf) {
+      var Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return 0;
+      var ac = new AC();
+      return ac.decodeAudioData(buf.slice(0)).then(function (decoded) {
+        var sr = decoded.sampleRate;
+        var ch = decoded.getChannelData(0);
+        var start = Math.floor(Math.min(decoded.duration, 30) * 0); // começa do início
+        var len = Math.min(ch.length, Math.floor(sr * 60));          // até 60 s
+        // Energia em janelas de ~11,6 ms
+        var hop = 512;
+        var frames = Math.floor((len - start) / hop);
+        var energy = new Float32Array(frames);
+        for (var f = 0; f < frames; f++) {
+          var s = 0, base = start + f * hop;
+          for (var i = 0; i < hop; i++) { var v = ch[base + i]; s += v * v; }
+          energy[f] = s;
+        }
+        // Onset = aumento de energia (half-wave rectified difference)
+        var onset = new Float32Array(frames);
+        for (var k = 1; k < frames; k++) onset[k] = Math.max(0, energy[k] - energy[k - 1]);
+        // Remove média
+        var mean = 0; for (var m = 0; m < frames; m++) mean += onset[m]; mean /= frames || 1;
+        for (var n = 0; n < frames; n++) onset[n] -= mean;
+        // Autocorrelação para lags entre 200 BPM e 60 BPM
+        var fps = sr / hop;
+        var minLag = Math.floor(fps * 60 / 200), maxLag = Math.ceil(fps * 60 / 60);
+        var best = 0, bestLag = 0;
+        for (var lag = minLag; lag <= maxLag; lag++) {
+          var acc = 0;
+          for (var t = 0; t + lag < frames; t++) acc += onset[t] * onset[t + lag];
+          // leve preferência por tempos "médios" (90–150) para evitar meio/dobro
+          var bpmLag = 60 * fps / lag;
+          var w = 1 - Math.abs(bpmLag - 120) / 240;
+          acc *= (0.7 + 0.3 * w);
+          if (acc > best) { best = acc; bestLag = lag; }
+        }
+        try { ac.close(); } catch (e) { /* ignore */ }
+        if (!bestLag) return 0;
+        var bpm = Math.round(60 * fps / bestLag);
+        return bpm;
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Click (metrônomo por cima da música)
+  // ------------------------------------------------------------------
+  function _ctx() { return (typeof AudioEngine !== 'undefined' && AudioEngine.getAudioContext) ? AudioEngine.getAudioContext() : null; }
+
+  function _clickSound(time, accent) {
+    var ctx = _ctx();
+    if (!ctx) return;
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = accent ? 1600 : 1100;
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, _clickVol * (accent ? 0.5 : 0.35)), time + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(time); osc.stop(time + 0.06);
+  }
+
+  function _clickLoop() {
+    var ctx = _ctx();
+    if (!ctx || !_clickOn || !_bpm) return;
+    var interval = 60 / (_bpm * _rate);
+    while (_clickNext < ctx.currentTime + 0.12) {
+      _clickSound(_clickNext, _clickBeat % 4 === 0);
+      _clickNext += interval;
+      _clickBeat++;
+    }
+    _clickTimer = window.setTimeout(_clickLoop, 40);
+  }
+
+  function _startClick(resync) {
+    var ctx = _ctx();
+    if (!ctx || !_bpm) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    window.clearTimeout(_clickTimer);
+    if (resync || !_clickNext || _clickNext < ctx.currentTime) { _clickNext = ctx.currentTime + 0.05; _clickBeat = 0; }
+    _clickLoop();
+  }
+
+  function _stopClick() { window.clearTimeout(_clickTimer); _clickTimer = null; }
+
+  function setClick(on) {
+    _clickOn = !!on;
+    var b = $('#spClick');
+    if (b) { b.setAttribute('aria-pressed', _clickOn ? 'true' : 'false'); b.classList.toggle('is-on', _clickOn); }
+    if (_clickOn && isPlaying()) _startClick(true); else _stopClick();
+  }
+
+  function syncClick() { if (_clickOn) _startClick(true); else { setClick(true); } }
+
+  function setBpm(v) {
+    _bpm = Math.max(0, Math.round(v || 0));
+    var inp = $('#spBpm'); if (inp && String(inp.value) !== String(_bpm)) inp.value = _bpm || '';
+    _paintRate();
+    if (_clickOn && isPlaying()) _startClick(false);
+  }
+
+  function tap() {
+    var now = performance.now();
+    if (_taps.length && now - _taps[_taps.length - 1] > 2000) _taps = [];
+    _taps.push(now);
+    if (_taps.length >= 3) {
+      var d = 0; for (var i = 1; i < _taps.length; i++) d += _taps[i] - _taps[i - 1];
+      d /= (_taps.length - 1);
+      setBpm(60000 / d);
+    }
+    if (_taps.length > 8) _taps.shift();
+    _startClick(true);
+  }
+
+  // ------------------------------------------------------------------
+  // Loop A–B e UI
+  // ------------------------------------------------------------------
+  function _resetLoop() { _loopA = null; _loopB = null; _loopOn = false; _paintLoop(); }
+
+  function _paintLoop() {
+    var a = $('#spA'), b = $('#spB'), l = $('#spLoop');
+    if (a) a.textContent = _loopA == null ? 'A' : 'A ' + fmt(_loopA);
+    if (b) b.textContent = _loopB == null ? 'B' : 'B ' + fmt(_loopB);
+    if (l) { l.setAttribute('aria-pressed', _loopOn ? 'true' : 'false'); l.classList.toggle('is-on', _loopOn); l.disabled = !(_loopA != null && _loopB != null); }
+  }
+
+  function _paintRate() {
+    var lbl = $('#spRateVal');
+    if (lbl) lbl.textContent = Math.round(_rate * 100) + '%' + (_bpm ? ' · ' + Math.round(_bpm * _rate) + ' BPM efetivo' : '');
+    var btns = _root ? _root.querySelectorAll('.sp-rate') : [];
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('segmented__btn--active', Number(btns[i].getAttribute('data-rate')) === _rate);
+  }
+
+  function _status(msg) { var s = $('#spStatus'); if (s) s.textContent = msg; }
+
+  function _onPlay() {
+    if (_clickOn) _startClick(true);
+    window.clearInterval(_uiTimer);
+    _uiTimer = window.setInterval(_tickUI, 100);
+    var p = $('#spPlay'); if (p) p.textContent = '❚❚ Pausar';
+  }
+  function _onPauseLike() {
+    _stopClick();
+    window.clearInterval(_uiTimer);
+    _tickUI();
+    var p = $('#spPlay'); if (p) p.textContent = '▶ Tocar';
+  }
+
+  function _tickUI() {
+    var t = current(), d = duration();
+    var tl = $('#spTime'); if (tl) tl.textContent = fmt(t) + ' / ' + fmt(d);
+    var bar = $('#spSeek'); if (bar && d) { bar.max = Math.floor(d); if (!bar.matches(':active')) bar.value = Math.floor(t); }
+    if (_loopOn && _loopA != null && _loopB != null && _loopB > _loopA && t >= _loopB - 0.05) {
+      seek(_loopA);
+      if (_clickOn) _startClick(true);
+    }
+  }
+
+  function _setMode(mode) {
+    _mode = mode;
+    var tabs = _root.querySelectorAll('.sp-tab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('segmented__btn--active', tabs[i].getAttribute('data-mode') === mode);
+    $('#spYtPane').hidden = mode !== 'youtube';
+    $('#spFilePane').hidden = mode !== 'file';
+    if (mode === 'youtube' && _audio && !_audio.paused) _audio.pause();
+    if (mode === 'file' && _yt && _ytReady) { try { _yt.pauseVideo(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function _build() {
+    _root = document.getElementById('playerContainer');
+    if (!_root) return;
+    _root.innerHTML =
+      '<div class="sp">' +
+      '  <div class="segmented sp-tabs">' +
+      '    <button type="button" class="segmented__btn sp-tab segmented__btn--active" data-mode="youtube">YouTube</button>' +
+      '    <button type="button" class="segmented__btn sp-tab" data-mode="file">Arquivo (MP3/WAV)</button>' +
+      '  </div>' +
+      '  <div id="spYtPane" class="sp-pane">' +
+      '    <div class="sp-row"><input id="spUrl" class="sp-input" type="url" placeholder="Cole o link do YouTube (youtube.com/watch?v=…)" aria-label="Link do YouTube"><button type="button" id="spLoadYt" class="btn-sm">Carregar</button></div>' +
+      '    <div class="sp-video"><div id="spYt"></div></div>' +
+      '    <p class="sp-note">O YouTube não deixa ler o áudio, então o BPM você digita ou bate no botão <b>Tap</b>. A velocidade muda sem alterar a afinação.</p>' +
+      '  </div>' +
+      '  <div id="spFilePane" class="sp-pane" hidden>' +
+      '    <div class="sp-row"><label class="btn-sm sp-file">Escolher arquivo<input id="spFile" type="file" accept="audio/*" hidden></label><span id="spFileName" class="sp-filename">Nenhum arquivo. Fica só no seu navegador — nada é enviado.</span></div>' +
+      '    <p class="sp-note">O BPM é detectado automaticamente (aproximado). A velocidade muda sem alterar a afinação.</p>' +
+      '  </div>' +
+      '  <div class="sp-transport">' +
+      '    <button type="button" id="spPlay" class="btn-sm sp-play">▶ Tocar</button>' +
+      '    <input id="spSeek" class="sp-seek" type="range" min="0" max="100" value="0" aria-label="Posição">' +
+      '    <span id="spTime" class="sp-time">0:00 / 0:00</span>' +
+      '  </div>' +
+      '  <div class="sp-grid">' +
+      '    <div class="sp-block"><div class="sp-block__t">Velocidade <span id="spRateVal" class="sp-muted">100%</span></div>' +
+      '      <div class="segmented">' + YT_RATES.map(function (r) { return '<button type="button" class="segmented__btn sp-rate' + (r === 1 ? ' segmented__btn--active' : '') + '" data-rate="' + r + '">' + (r * 100) + '%</button>'; }).join('') + '</div></div>' +
+      '    <div class="sp-block"><div class="sp-block__t">Trecho em loop</div>' +
+      '      <div class="sp-row"><button type="button" id="spA" class="btn-sm">A</button><button type="button" id="spB" class="btn-sm">B</button><button type="button" id="spLoop" class="btn-sm" aria-pressed="false" disabled>Repetir A–B</button><button type="button" id="spLoopClear" class="btn-xs btn-ghost">limpar</button></div>' +
+      '      <p class="sp-note">Toque <b>A</b> no início do trecho e <b>B</b> no fim; ligue "Repetir".</p></div>' +
+      '    <div class="sp-block"><div class="sp-block__t">Click (metrônomo por cima)</div>' +
+      '      <div class="sp-row"><label class="sp-lbl">BPM <input id="spBpm" class="sp-input sp-input--sm" type="number" min="30" max="300" placeholder="—"></label><button type="button" id="spTap" class="btn-sm">Tap</button><button type="button" id="spClick" class="btn-sm" aria-pressed="false">Click</button><button type="button" id="spSync" class="btn-xs btn-ghost" title="Alinha o click com o tempo 1 (aperte no tempo forte)">Sincronizar no 1</button></div>' +
+      '      <p class="sp-note">O click segue a velocidade: a 75% ele toca a 75% do BPM.</p></div>' +
+      '    <div class="sp-block"><div class="sp-block__t">Volumes</div>' +
+      '      <label class="sp-vol">Música <input id="spMusicVol" type="range" min="0" max="100" value="90"></label>' +
+      '      <label class="sp-vol">Click <input id="spClickVol" type="range" min="0" max="100" value="60"></label></div>' +
+      '  </div>' +
+      '  <p id="spStatus" class="sp-status" aria-live="polite">Cole um link do YouTube ou escolha um arquivo.</p>' +
+      '</div>';
+
+    // Tabs
+    var tabs = _root.querySelectorAll('.sp-tab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].addEventListener('click', function () { _setMode(this.getAttribute('data-mode')); });
+
+    $('#spLoadYt').addEventListener('click', function () { loadYouTube($('#spUrl').value); });
+    $('#spUrl').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadYouTube($('#spUrl').value); });
+    $('#spFile').addEventListener('change', function (e) { loadFile(e.target.files && e.target.files[0]); });
+
+    $('#spPlay').addEventListener('click', function () { if (isPlaying()) pause(); else play(); });
+    $('#spSeek').addEventListener('input', function (e) { seek(Number(e.target.value)); });
+
+    var rates = _root.querySelectorAll('.sp-rate');
+    for (var r = 0; r < rates.length; r++) rates[r].addEventListener('click', function () { setRate(Number(this.getAttribute('data-rate'))); if (_clickOn && isPlaying()) _startClick(false); });
+
+    $('#spA').addEventListener('click', function () { _loopA = current(); if (_loopB != null && _loopB <= _loopA) _loopB = null; _paintLoop(); });
+    $('#spB').addEventListener('click', function () { _loopB = current(); if (_loopA == null || _loopB <= _loopA) { _loopA = 0; } _paintLoop(); });
+    $('#spLoop').addEventListener('click', function () { _loopOn = !_loopOn; _paintLoop(); if (_loopOn && _loopA != null) seek(_loopA); });
+    $('#spLoopClear').addEventListener('click', _resetLoop);
+
+    $('#spBpm').addEventListener('input', function (e) { setBpm(Number(e.target.value)); });
+    $('#spTap').addEventListener('click', tap);
+    $('#spClick').addEventListener('click', function () { setClick(!_clickOn); });
+    $('#spSync').addEventListener('click', syncClick);
+
+    $('#spMusicVol').addEventListener('input', function (e) { setMusicVol(Number(e.target.value) / 100); });
+    $('#spClickVol').addEventListener('input', function (e) { _clickVol = Number(e.target.value) / 100; });
+
+    try {
+      var last = window.localStorage.getItem('musicpages-player-yt');
+      if (last) $('#spUrl').value = last;
+    } catch (e) { /* ignore */ }
+  }
+
+  function _registerPopup() {
+    if (typeof FloatingPopup === 'undefined' || !FloatingPopup.create) return;
+    _popup = FloatingPopup.create({
+      id: 'player-popup',
+      title: 'Player de estudo',
+      contentSelector: '#playerContainer',
+      menuItemSelector: '[data-popup="player"]',
+      size: { width: '560px', height: 'auto' },
+      onOpen: function () { if (_mode === 'youtube' && !_yt) _loadYTApi(); },
+      onClose: function () { pause(); _stopClick(); }
+    });
+    var items = document.querySelectorAll('[data-popup="player"]');
+    for (var i = 0; i < items.length; i++) {
+      items[i].addEventListener('click', function (e) {
+        e.preventDefault();
+        if (_popup.isOpen()) { if (FloatingPopup.ZIndexManager) FloatingPopup.ZIndexManager.bringToFront(_popup.getElement()); }
+        else _popup.open();
+      });
+    }
+  }
+
+  function init() {
+    _build();
+    _registerPopup();
+    document.addEventListener('visibilitychange', function () { if (document.hidden) _stopClick(); });
+  }
+
+  if (typeof document !== 'undefined') {
+    // Depois do script-floating-popup (que cria os outros popups no DOMContentLoaded)
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { window.setTimeout(init, 0); });
+    else window.setTimeout(init, 0);
+  }
+
+  return { init: init, loadYouTube: loadYouTube, loadFile: loadFile, parseYouTubeId: parseYouTubeId, setBpm: setBpm, setRate: setRate, setClick: setClick, tap: tap };
+}());
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = StudyPlayer;
+}

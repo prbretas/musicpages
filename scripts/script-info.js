@@ -126,6 +126,17 @@ var InfoGuide = (function () {
         '<p><strong>Subdivisão</strong> acrescenta cliques dentro de cada tempo (colcheias, tercinas, semicolcheias) — útil para estudar levadas e solos com precisão.</p>' +
         '<p class="info-tip">Estude devagar: comece num BPM em que você toca limpo e suba de 5 em 5. Os presets trazem os andamentos clássicos (Adagio, Allegro…).</p>'
     },
+    player: {
+      title: 'Player de estudo',
+      html:
+        '<p>Para aprender uma música de verdade você precisa ouvi-la devagar, repetir o trecho difícil e tocar junto com um pulso. O player faz as três coisas.</p>' +
+        '<ul>' +
+        '<li><strong>YouTube:</strong> cole o link. Velocidade de 50% a 150% sem mudar a afinação, loop A–B e volume. O YouTube não deixa ler o áudio, então o BPM você digita ou marca no <em>Tap</em>.</li>' +
+        '<li><strong>Arquivo (MP3/WAV):</strong> fica só no seu navegador. O BPM é detectado automaticamente (aproximado — confira com o Tap se soar fora).</li>' +
+        '<li><strong>Click:</strong> um metrônomo por cima da música, com volume próprio. Ele segue a velocidade: a 75% toca a 75% do BPM. Use "Sincronizar no 1" apertando no tempo forte para alinhar.</li>' +
+        '</ul>' +
+        '<p class="info-tip">Método: 1) descubra o BPM; 2) marque o trecho A–B do solo; 3) toque a 50–75% até sair limpo; 4) suba 5–10% por vez. Com a escala certa na página (veja "Base para praticar"), você enxerga as notas do solo no braço.</p>'
+    },
     'scale-structure': {
       title: 'Estruturas de escalas',
       html:
@@ -249,6 +260,7 @@ var InfoGuide = (function () {
       var topic = null;
       if (popups[i].querySelector('#metronomeContainer')) topic = 'metronome';
       if (popups[i].querySelector('#scaleStructureSection')) topic = 'scale-structure';
+      if (popups[i].querySelector('#playerContainer')) topic = 'player';
       if (!topic) continue;
       var closeBtn = head.querySelector('.popup-close-btn');
       var b = _button(topic, TOPICS[topic].title);
