@@ -218,7 +218,33 @@ var Layout = (function () {
   }
   function toggleSidebar() { setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed')); }
 
+  // Grupos do menu: fechados por padrão; o usuário abre o que quiser e fica lembrado
+  var GROUPS_KEY = 'musicpages-menu-groups';
+  function _initGroups() {
+    var state = {};
+    try { state = JSON.parse(window.localStorage.getItem(GROUPS_KEY) || '{}') || {}; } catch (e) { /* ignore */ }
+    var groups = document.querySelectorAll('.app-sidebar details[data-group]');
+    for (var i = 0; i < groups.length; i++) {
+      (function (d) {
+        var key = d.getAttribute('data-group');
+        if (state[key]) d.open = true;
+        d.addEventListener('toggle', function () {
+          state[key] = d.open;
+          try { window.localStorage.setItem(GROUPS_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+        });
+      }(groups[i]));
+    }
+    // Abre o grupo do item ativo quando se navega pelo menu/âncora
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('.app-sidebar a') : null;
+      if (!a) return;
+      var d = a.closest('details[data-group]');
+      if (d && !d.open) d.open = true;
+    }, true);
+  }
+
   function _initSidebar() {
+    _initGroups();
     var saved = false;
     try { saved = window.localStorage.getItem(SB_KEY) === '1'; } catch (e) { /* ignore */ }
     if (saved) document.body.classList.add('sidebar-collapsed');
