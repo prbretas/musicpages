@@ -940,6 +940,31 @@ var ChordVisualizer = (function () {
     { grau: 'VIIb', qualidade: '7' }, { grau: 'VII', qualidade: '7' }
   ];
 
+  var campoHarmonicoDuplaHarmonicaMaior = [
+    { grau: 'I', qualidade: 'Maj7' }, { grau: 'bII', qualidade: 'Maj7' },
+    { grau: 'iii', qualidade: 'm6' }, { grau: 'iv', qualidade: 'mMaj7' },
+    { grau: 'V', qualidade: '7b5' }, { grau: 'bVI+', qualidade: 'Maj7#5' },
+    { grau: 'vii', qualidade: 'sus2b5' }
+  ];
+  var campoHarmonicoMenorHungara = [
+    { grau: 'i', qualidade: 'mMaj7' }, { grau: 'II', qualidade: '7b5' },
+    { grau: 'bIII+', qualidade: 'Maj7#5' }, { grau: '#iv', qualidade: 'sus2b5' },
+    { grau: 'V', qualidade: 'Maj7' }, { grau: 'bVI', qualidade: 'Maj7' },
+    { grau: 'vii', qualidade: 'm6' }
+  ];
+  var campoHarmonicoFrigioDominante = [
+    { grau: 'I', qualidade: '7' }, { grau: 'bII', qualidade: 'Maj7' },
+    { grau: 'iiiº', qualidade: 'dim7' }, { grau: 'iv', qualidade: 'mMaj7' },
+    { grau: 'vº', qualidade: 'm7b5' }, { grau: 'bVI+', qualidade: 'Maj7#5' },
+    { grau: 'bvii', qualidade: 'm7' }
+  ];
+  var campoHarmonicoMaiorHarmonica = [
+    { grau: 'I', qualidade: 'Maj7' }, { grau: 'iiº', qualidade: 'm7b5' },
+    { grau: 'iii', qualidade: 'm7' }, { grau: 'iv', qualidade: 'mMaj7' },
+    { grau: 'V', qualidade: '7' }, { grau: 'bVI+', qualidade: 'Maj7#5' },
+    { grau: 'viiº', qualidade: 'dim7' }
+  ];
+
   // ------------------------------------------------------------------
   // Scale Type → Campo Harmônico mapping
   // ------------------------------------------------------------------
@@ -984,6 +1009,14 @@ var ChordVisualizer = (function () {
       case 'pentatonica_menor':
       case 'blues_menor':
         return campoHarmonicoPentaMenor;
+      case 'dupla_harmonica_maior':
+        return campoHarmonicoDuplaHarmonicaMaior;
+      case 'menor_hungara':
+        return campoHarmonicoMenorHungara;
+      case 'frigio_dominante':
+        return campoHarmonicoFrigioDominante;
+      case 'maior_harmonica':
+        return campoHarmonicoMaiorHarmonica;
       case 'diminuta_tom_e_semitom':
         return campoHarmonicoDiminutaTomSemitom;
       case 'diminuta_semitom_e_tom':

@@ -448,6 +448,68 @@ var ModesGuide = (function () {
       pratica: ['Toque {T}dim ou {T}m7(b5) e explore a escala devagar.', 'Resolva a b2 na tônica no final de cada frase.', 'Compare com a Hirajoshi de ' + '{HIRA}' + ': mesmas notas, outra "casa".']
     }
   };
+  SCALE_GUIDE.dupla_harmonica_maior = {
+      nome: 'Dupla Harmônica Maior (Bizantina)', familia: 'maior', steps: [0, 1, 4, 5, 7, 8, 11], formula: '1 b2 3 4 5 b6 7', chave: [1, 5], acorde: ' ou Maj7',
+      oque: 'A escala maior com a 2ª e a 6ª abaixadas. Fica com dois saltos de tom e meio (b2→3 e b6→7), e é isso que dá o som "oriental" imediato. Também chamada bizantina, árabe ou Hijaz Kar.',
+      origem: function (t, f) {
+        return [
+          { label: 'É ' + t + ' maior com b2 e b6', root: 0, steps: MODES[0].intervalos, nota: 'duas notas abaixadas' },
+          { label: 'Com b7 vira o frígio dominante de ' + t, root: 0, steps: [0, 1, 4, 5, 7, 8, 10], nota: 'a "prima" mais comum (flamenco)' },
+          { label: 'Seu 4º modo é a menor húngara de ' + nn(pc(t) + 5, f), root: 5, steps: [0, 2, 3, 6, 7, 8, 11], nota: 'mesmas notas, "casa" na 4ª' },
+          { label: 'Junta ' + t + ' maior harmônica e o frígio dominante', root: 0, steps: [0, 2, 4, 5, 7, 8, 11], nota: 'b6 da primeira, b2 da segunda' }
+        ];
+      },
+      porque: 'As duas tensões (b2 e b6) estão a um semitom da tônica e da 5ª: cada uma "cai" na nota do acorde {T}. Por isso a escala soa tensa e resolvida ao mesmo tempo — perfeita para solos sobre {T} maior com clima oriental.',
+      cor: 'Oriental, dramática, de deserto e de suspense épico.',
+      uso: 'Surf rock ("Misirlou"), metal, trilhas, música árabe, grega e bizantina; solos sobre {T} e {T}Maj7.',
+      pratica: ['Deixe {T} soando e toque b2 → 1 e b6 → 5: são as frases que definem a escala.', 'Compare com {T} frígio dominante trocando a 7ª: com 7ª maior é "bizantina", com b7 é "espanhola".', 'Ligue "Intervalos" no braço e localize os dois saltos de tom e meio (3 casas).']
+    };
+  SCALE_GUIDE.menor_hungara = {
+      nome: 'Menor Húngara (Dupla Harmônica Menor)', familia: 'menor', steps: [0, 2, 3, 6, 7, 8, 11], formula: '1 2 b3 #4 5 b6 7', chave: [3, 6], acorde: 'm ou m(Maj7)',
+      oque: 'A menor harmônica com a 4ª aumentada. Dois saltos de tom e meio (b3→#4 e b6→7) — a versão menor da dupla harmônica, também chamada cigana ou menor cigana.',
+      origem: function (t, f) {
+        return [
+          { label: 'É ' + t + ' menor harmônica com #4', root: 0, steps: [0, 2, 3, 5, 7, 8, 11], nota: 'só a 4ª muda' },
+          { label: 'É o 4º modo da dupla harmônica maior de ' + nn(pc(t) + 7, f), root: 7, steps: [0, 1, 4, 5, 7, 8, 11], nota: 'mesmas notas — a "irmã" maior' },
+          { label: 'Comparada com ' + t + ' menor natural', root: 0, steps: MODES[5].intervalos, nota: '#4 e 7ª maior' }
+        ];
+      },
+      porque: 'Atenção ao nome: "dupla harmônica menor" tem 3ª menor (b3), 2ª natural e #4 — não confundir com a dupla harmônica maior, que tem b2 e 3ª maior. As duas têm o mesmo par de saltos de tom e meio, só que em lugares diferentes.',
+      cor: 'Cigana, dramática, ornamentada; melancolia intensa com dança.',
+      uso: 'Música cigana e klezmer, Liszt e Brahms, metal sinfônico/neoclássico, jazz manouche; sobre {T}m e {T}m(Maj7).',
+      pratica: ['Toque {T}m e a frase #4 → 5 → b6 → 5: é o ornamento cigano típico.', 'Suba a escala devagar e sinta os dois saltos de 3 casas.', 'Troque para a dupla harmônica maior de ' + '{V}' + ': são as mesmas notas, outra tônica.']
+    };
+  SCALE_GUIDE.frigio_dominante = {
+      nome: 'Frígio Dominante (Espanhola)', familia: 'maior', steps: [0, 1, 4, 5, 7, 8, 10], formula: '1 b2 3 4 5 b6 b7', chave: [1, 2], acorde: '7',
+      oque: 'O modo frígio com a 3ª maior — ou o 5º modo da menor harmônica. Tem a b2 "espanhola" e o acorde de tônica dominante (7). Também chamada Hijaz, espanhola ou frígia maior.',
+      origem: function (t, f) {
+        return [
+          { label: 'É o 5º modo de ' + nn(pc(t) + 5, f) + ' menor harmônica', root: 5, steps: [0, 2, 3, 5, 7, 8, 11], nota: 'mesmas notas; aqui a "casa" é o V' },
+          { label: 'É ' + t + ' frígio com 3ª maior', root: 0, steps: MODES[2].intervalos, nota: 'só a 3ª muda' },
+          { label: 'Com 7ª maior vira a dupla harmônica maior de ' + t, root: 0, steps: [0, 1, 4, 5, 7, 8, 11], nota: 'a "prima" bizantina' }
+        ];
+      },
+      porque: 'É a escala natural sobre o acorde {T}7 quando ele resolve para ' + '{IV}' + 'm (V7 → im do tom menor). Por isso o flamenco e o klezmer vivem nela: a cadência andaluza (Am–G–F–E) termina no E frígio dominante.',
+      cor: 'Flamenco, Oriente Médio, calor e tensão; festiva e dramática ao mesmo tempo.',
+      uso: 'Flamenco, klezmer, música árabe e judaica, metal; sobre {T}7 e {T}7(b9), e na cadência andaluza.',
+      pratica: ['Toque {T}7 → {IV}m e improvise sobre o {T}7.', 'Toque a cadência andaluza em {IV} menor (im–bVII–bVI–V) e solte a escala no último acorde.', 'Compare com a dupla harmônica maior de {T}: só a 7ª muda.']
+    };
+  SCALE_GUIDE.maior_harmonica = {
+      nome: 'Maior Harmônica', familia: 'maior', steps: [0, 2, 4, 5, 7, 8, 11], formula: '1 2 3 4 5 b6 7', chave: [5], acorde: 'Maj7',
+      oque: 'A escala maior com a 6ª abaixada. É o "espelho" da menor harmônica: lá a 7ª sobe numa escala menor; aqui a 6ª desce numa escala maior.',
+      origem: function (t, f) {
+        return [
+          { label: 'É ' + t + ' maior com b6', root: 0, steps: MODES[0].intervalos, nota: 'só a 6ª muda' },
+          { label: 'Mesmas notas de ' + t + ' menor harmônica, exceto a 3ª', root: 0, steps: [0, 2, 3, 5, 7, 8, 11], nota: 'maior × menor harmônica' },
+          { label: 'Com b2 vira a dupla harmônica maior de ' + t, root: 0, steps: [0, 1, 4, 5, 7, 8, 11], nota: 'o próximo passo "oriental"' }
+        ];
+      },
+      porque: 'Explica os acordes "emprestados" mais usados no tom maior: {IV}m, bVI e o iiº — todos nascem da b6. Quando uma música em {T} maior passa por {IV}m, ela está usando a maior harmônica.',
+      cor: 'Maior com uma sombra: doce, nostálgica, com uma surpresa na b6.',
+      uso: 'Jazz e bossa (empréstimo modal), pop (cadência IVm → I), música clássica romântica; sobre {T}Maj7 e nos acordes {IV}m e bVI.',
+      pratica: ['Toque {T} → {IV} → {IV}m → {T} e use a escala nos dois últimos acordes.', 'Compare com {T} maior: só a 6ª muda — ouça a "sombra".', 'Compare com {T} menor harmônica: só a 3ª muda.']
+    };
+
   // Egípcia/Hirajoshi/Iwato: aliases do seletor
   SCALE_GUIDE.man_gong = SCALE_GUIDE.pentatonica_menor;
   SCALE_GUIDE.ritusen = SCALE_GUIDE.pentatonica_maior;

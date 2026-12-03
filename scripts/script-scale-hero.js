@@ -76,6 +76,34 @@ var ScaleHero = (function () {
       uso: 'Músicas flamencas, neoclassical metal, trilhas de filmes de suspense e música clássica barroca.',
       exemplos: { default: ['"Eruption" – Van Halen (trechos)', '"Paganini\'s 24th Caprice" (releituras de metal)'] }
     },
+    dupla_harmonica_maior: {
+      label: 'Dupla Harmônica Maior',
+      sonoridade: 'Oriental, dramática e cheia de tensão — dois saltos de tom e meio.',
+      sentimentos: 'Mistério, <strong>Oriente</strong>, deserto, suspense e épico.',
+      uso: 'Surf rock oriental, metal, trilhas de cinema, música árabe e bizantina; solos sobre acordes maiores com clima exótico.',
+      exemplos: { default: ['"Misirlou" – Dick Dale', '"Hava Nagila" (tradicional)', 'Temas de Nikolai Rimsky-Korsakov'] }
+    },
+    menor_hungara: {
+      label: 'Menor Húngara',
+      sonoridade: 'Menor cigana: tensa, ornamentada, com a 4ª aumentada.',
+      sentimentos: 'Melancolia intensa, <strong>cigano</strong>, dramaticidade, dança.',
+      uso: 'Música cigana e klezmer, Liszt e Brahms, metal sinfônico, jazz manouche.',
+      exemplos: { default: ['"Rapsódias Húngaras" – Liszt', '"Danças Húngaras" – Brahms', '"Miserlou" (variantes menores)'] }
+    },
+    frigio_dominante: {
+      label: 'Frígio Dominante',
+      sonoridade: 'Espanhola/árabe com 3ª maior: o frígio com "brilho" no acorde.',
+      sentimentos: '<strong>Flamenco</strong>, tensão, calor, Oriente Médio, celebração.',
+      uso: 'Flamenco, klezmer, música árabe e judaica, metal; sobre o acorde V7 de um tom menor.',
+      exemplos: { default: ['"Hava Nagila" (tradicional)', '"Entre Dos Aguas" – Paco de Lucía', '"Wherever I May Roam" – Metallica (trechos)'] }
+    },
+    maior_harmonica: {
+      label: 'Maior Harmônica',
+      sonoridade: 'Maior com a 6ª abaixada: brilho com uma sombra.',
+      sentimentos: 'Nostalgia, <strong>doçura com tensão</strong>, surpresa.',
+      uso: 'Jazz e bossa (empréstimo modal: IVm e bVI em tom maior), música clássica romântica.',
+      exemplos: { default: ['"Wave" – Tom Jobim (trechos)', 'Cadência IVm → I em canções pop'] }
+    },
     menor_melodica: {
       label: 'Menor Melódica',
       sonoridade: 'Fluida, sofisticada e híbrida.',

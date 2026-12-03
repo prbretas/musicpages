@@ -320,7 +320,11 @@ var ScaleCircle = (function () {
       { value: 'lidio', label: 'Lídio' },
       { value: 'mixolidio', label: 'Mixolídio' },
       { value: 'pentatonica_maior', label: 'Pentatônica Maior' },
-      { value: 'pentatonica_menor', label: 'Pentatônica Menor' }
+      { value: 'pentatonica_menor', label: 'Pentatônica Menor' },
+      { value: 'dupla_harmonica_maior', label: 'Dupla Harmônica Maior' },
+      { value: 'menor_hungara', label: 'Menor Húngara' },
+      { value: 'frigio_dominante', label: 'Frígio Dominante' },
+      { value: 'maior_harmonica', label: 'Maior Harmônica' }
     ];
 
     var scaleOptions = scaleTypes.map(function (s) {
@@ -346,7 +350,11 @@ var ScaleCircle = (function () {
       lidio: [2, 2, 2, 1, 2, 2, 1],
       mixolidio: [2, 2, 1, 2, 2, 1, 2],
       pentatonica_maior: [2, 2, 3, 2, 3],
-      pentatonica_menor: [3, 2, 2, 3, 2]
+      pentatonica_menor: [3, 2, 2, 3, 2],
+      dupla_harmonica_maior: [1, 3, 1, 2, 1, 3, 1],
+      menor_hungara: [2, 1, 3, 1, 1, 3, 1],
+      frigio_dominante: [1, 3, 1, 2, 1, 2, 2],
+      maior_harmonica: [2, 2, 1, 2, 1, 3, 1]
     };
 
     var intervals = structures[tipoEscala];

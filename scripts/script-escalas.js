@@ -58,6 +58,8 @@ const modeToRelativeMajorDegree = {
     'jonico': 0, 'maior': 0, 'eolio': 3, 'menor_natural': 3, 
     'dorico': 10, 'frigio': 8, 'lidio': 7, 'mixolidio': 5, 'locrio': 1, 
     'menor_harmonica': 3, 'menor_melodica': 3,
+    // Exóticas: base diatônica + alterações (ver calcularEscala)
+    'dupla_harmonica_maior': 0, 'maior_harmonica': 0, 'frigio_dominante': 8, 'menor_hungara': 3,
 };
 
 // Nomenclatura dos Graus
@@ -105,6 +107,11 @@ const estruturasEscalas = {
   diminuta_semitom_e_tom: [1, 2, 1, 2, 1, 2, 1, 2],
   cromatica: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   tons_inteiros: [2, 2, 2, 2, 2, 2],
+  // Escalas exóticas (família da dupla harmônica)
+  dupla_harmonica_maior: [1, 3, 1, 2, 1, 3, 1],
+  menor_hungara: [2, 1, 3, 1, 1, 3, 1],
+  frigio_dominante: [1, 3, 1, 2, 1, 2, 2],
+  maior_harmonica: [2, 2, 1, 2, 1, 3, 1],
 };
 
 // Definição das Qualidades de Acordes (MUITO IMPORTANTE para o CH)
@@ -112,6 +119,8 @@ const estruturasAcordes = {
   Maj: [4, 7], m: [3, 7], Maj7: [4, 7, 11], m7: [3, 7, 10], 7: [4, 7, 10],
   m7b5: [3, 6, 10], mMaj7: [3, 7, 11], "Maj7#5": [4, 8, 11], dim7: [3, 6, 9], 
   "7#5": [4, 8, 10], "7b9": [4, 7, 10, 1],
+  // Escalas exóticas
+  m6: [3, 7, 9], "6": [4, 7, 9], "7b5": [4, 6, 10], "Maj7b5": [4, 6, 11], b5: [4, 6], sus2b5: [2, 6],
 };
 
 // Campos Harmônicos (Inclusão de todos para evitar erros de referência)
@@ -195,6 +204,31 @@ const campoHarmonicoTonsInteiros = [
   { grau: "I", qualidade: "7#5" }, { grau: "II", qualidade: "7#5" }, 
   { grau: "III", qualidade: "7#5" }, { grau: "IV", qualidade: "7#5" }, 
   { grau: "V", qualidade: "7#5" }, { grau: "VI", qualidade: "7#5" },
+];
+// Campos harmônicos das escalas exóticas (tétrades por terças empilhadas)
+const campoHarmonicoDuplaHarmonicaMaior = [
+  { grau: "I", qualidade: "Maj7" }, { grau: "bII", qualidade: "Maj7" },
+  { grau: "iii", qualidade: "m6" }, { grau: "iv", qualidade: "mMaj7" },
+  { grau: "V", qualidade: "7b5" }, { grau: "bVI+", qualidade: "Maj7#5" },
+  { grau: "vii", qualidade: "sus2b5" },
+];
+const campoHarmonicoMenorHungara = [
+  { grau: "i", qualidade: "mMaj7" }, { grau: "II", qualidade: "7b5" },
+  { grau: "bIII+", qualidade: "Maj7#5" }, { grau: "#iv", qualidade: "sus2b5" },
+  { grau: "V", qualidade: "Maj7" }, { grau: "bVI", qualidade: "Maj7" },
+  { grau: "vii", qualidade: "m6" },
+];
+const campoHarmonicoFrigioDominante = [
+  { grau: "I", qualidade: "7" }, { grau: "bII", qualidade: "Maj7" },
+  { grau: "iiiº", qualidade: "dim7" }, { grau: "iv", qualidade: "mMaj7" },
+  { grau: "vº", qualidade: "m7b5" }, { grau: "bVI+", qualidade: "Maj7#5" },
+  { grau: "bvii", qualidade: "m7" },
+];
+const campoHarmonicoMaiorHarmonica = [
+  { grau: "I", qualidade: "Maj7" }, { grau: "iiº", qualidade: "m7b5" },
+  { grau: "iii", qualidade: "m7" }, { grau: "iv", qualidade: "mMaj7" },
+  { grau: "V", qualidade: "7" }, { grau: "bVI+", qualidade: "Maj7#5" },
+  { grau: "viiº", qualidade: "dim7" },
 ];
 const campoHarmonicoCromatico = [
   { grau: "I", qualidade: "7" }, { grau: "IIb", qualidade: "7" }, 
@@ -290,6 +324,20 @@ function raiseNoteDiatonic(noteName) {
     return notasCromaticas[newIndex];
 }
 
+/** Abaixa uma nota em um semitom mantendo o nome da letra (B → Bb, Bb → Bbb, B# → B). */
+function lowerNoteDiatonic(noteName) {
+    if (noteName.length > 1 && noteName.includes('#')) {
+        return noteName.replace('#', ''); // F# -> F
+    }
+    if (noteName.length > 1 && noteName.includes('b')) {
+        return noteName + 'b'; // Bb -> Bbb
+    }
+    if (noteName.length === 1) {
+        return noteName + 'b'; // B -> Bb
+    }
+    return notasCromaticas[(getChromaticIndex(noteName) + 11) % 12];
+}
+
 function getEnharmonicTonicName(tonicName) {
     const index = getChromaticIndex(tonicName);
     if (index === -1) return tonicName;
@@ -345,6 +393,7 @@ function nomeTriade(qualidade) {
   const mapa = {
     Maj7: "", m7: "m", "7": "", m7b5: "dim", mMaj7: "m", "Maj7#5": "aug",
     dim7: "dim", "7#5": "aug", "7b9": "",
+    "7b5": "b5", "Maj7b5": "b5", "6": "", m6: "m", sus2b5: "sus2b5",
   };
   return mapa.hasOwnProperty(qualidade) ? mapa[qualidade] : qualidade;
 }
@@ -354,7 +403,8 @@ function gerarCampoHarmonico(escalaNotas, tonicaIndex, tipoEscala) {
   let estruturaCH; 
   let escalaEstrutura; 
   let isDiatonicMode = modeToRelativeMajorDegree.hasOwnProperty(tipoEscala);
-  let isSymmetric = !isDiatonicMode || ['cromatica', 'tons_inteiros', 'diminuta_tom_e_semitom', 'diminuta_semitom_e_tom'].includes(tipoEscala);
+  const EXOTIC_7 = ['dupla_harmonica_maior', 'menor_hungara', 'frigio_dominante', 'maior_harmonica'];
+  let isSymmetric = (!isDiatonicMode && !EXOTIC_7.includes(tipoEscala)) || ['cromatica', 'tons_inteiros', 'diminuta_tom_e_semitom', 'diminuta_semitom_e_tom'].includes(tipoEscala);
 
   // Seleciona a estrutura do Campo Harmônico e os intervalos (lógica inalterada)
   switch (tipoEscala) {
@@ -374,6 +424,10 @@ function gerarCampoHarmonico(escalaNotas, tonicaIndex, tipoEscala) {
     case "egipcia": estruturaCH = campoHarmonicoPentaMaior; escalaEstrutura = estruturasEscalas["egipcia"]; cScaleName = "Egípcia"; break;
     case "hirajoshi": estruturaCH = campoHarmonicoPentaMaior; escalaEstrutura = estruturasEscalas["hirajoshi"]; cScaleName = "Hirajoshi (Japonesa)"; break;
     case "iwato": estruturaCH = campoHarmonicoPentaMaior; escalaEstrutura = estruturasEscalas["iwato"]; cScaleName = "Iwato (Japonesa)"; break;
+    case "dupla_harmonica_maior": estruturaCH = campoHarmonicoDuplaHarmonicaMaior; escalaEstrutura = estruturasEscalas["dupla_harmonica_maior"]; cScaleName = "Dupla Harmônica Maior"; break;
+    case "menor_hungara": estruturaCH = campoHarmonicoMenorHungara; escalaEstrutura = estruturasEscalas["menor_hungara"]; cScaleName = "Menor Húngara"; break;
+    case "frigio_dominante": estruturaCH = campoHarmonicoFrigioDominante; escalaEstrutura = estruturasEscalas["frigio_dominante"]; cScaleName = "Frígio Dominante"; break;
+    case "maior_harmonica": estruturaCH = campoHarmonicoMaiorHarmonica; escalaEstrutura = estruturasEscalas["maior_harmonica"]; cScaleName = "Maior Harmônica"; break;
     case "man_gong": estruturaCH = campoHarmonicoPentaMaior; escalaEstrutura = estruturasEscalas["man_gong"]; cScaleName = "Man Gong"; break;
     case "ritusen": estruturaCH = campoHarmonicoPentaMaior; escalaEstrutura = estruturasEscalas["ritusen"]; cScaleName = "Ritusen (Celta)"; break;
     case 'diminuta_tom_e_semitom': estruturaCH = campoHarmonicoDiminutaTomSemitom; escalaEstrutura = estruturasEscalas['diminuta_tom_e_semitom']; cScaleName = "Diminuta Tom/Semitom"; break;
@@ -391,7 +445,7 @@ function gerarCampoHarmonico(escalaNotas, tonicaIndex, tipoEscala) {
     const grau = estruturaCH[i];
     let acordeTonica;
 
-    if (isDiatonicMode || tipoEscala.includes('pentatonica') || ['egipcia', 'hirajoshi', 'iwato', 'man_gong', 'ritusen', 'blues_maior', 'blues_menor'].includes(tipoEscala)) {
+    if (isDiatonicMode || tipoEscala.includes('pentatonica') || ['egipcia', 'hirajoshi', 'iwato', 'man_gong', 'ritusen', 'blues_maior', 'blues_menor', 'dupla_harmonica_maior', 'menor_hungara', 'frigio_dominante', 'maior_harmonica'].includes(tipoEscala)) {
         acordeTonica = escalaNotas[i] || 'Nota-Invalida'; 
     } else {
         acordeTonica = notasCromaticas[currentIndex]; 
@@ -482,7 +536,7 @@ function renderCampoHarmonicoOutput(texto) {
   const linhas = String(texto).split("\n").filter((l) => l.trim() !== "");
   let html = '<ol class="harmonic-field">';
   linhas.forEach((linha) => {
-    const m = linha.match(/^([ivxIVX]+[º°]?|\d+)\s*-\s*([^(]+?)\s*\((.+)\)\s*$/);
+    const m = linha.match(/^([#b]?[ivxIVX]+[º°+]?|\d+)\s*-\s*([^(]+?)\s*\((.+)\)\s*$/);
     const notasOk = m && m[3].split(",").every((n) => /^[A-Ga-g][#b]{0,2}$/.test(n.trim()));
     if (m && notasOk) {
       const grau = m[1];
@@ -518,7 +572,8 @@ function calcularEscala() {
   let tonicaIndex = getChromaticIndex(tonicaInput);
   
   let isDiatonicMode = modeToRelativeMajorDegree.hasOwnProperty(tipoEscala);
-  let isSymmetric = !isDiatonicMode || ['cromatica', 'tons_inteiros', 'diminuta_tom_e_semitom', 'diminuta_semitom_e_tom'].includes(tipoEscala);
+  const EXOTIC_7 = ['dupla_harmonica_maior', 'menor_hungara', 'frigio_dominante', 'maior_harmonica'];
+  let isSymmetric = (!isDiatonicMode && !EXOTIC_7.includes(tipoEscala)) || ['cromatica', 'tons_inteiros', 'diminuta_tom_e_semitom', 'diminuta_semitom_e_tom'].includes(tipoEscala);
 
   if (tonicaIndex === -1 || !escalaEstrutura) {
     alert("Por favor, insira uma Tônica válida e selecione um Tipo de Escala.");
@@ -545,6 +600,10 @@ function calcularEscala() {
     case "egipcia": cScaleName = "Egípcia"; break;
     case "hirajoshi": cScaleName = "Hirajoshi (Japonesa)"; break;
     case "iwato": cScaleName = "Iwato (Japonesa)"; break;
+    case "dupla_harmonica_maior": cScaleName = "Dupla Harmônica Maior (Bizantina)"; break;
+    case "menor_hungara": cScaleName = "Menor Húngara"; break;
+    case "frigio_dominante": cScaleName = "Frígio Dominante"; break;
+    case "maior_harmonica": cScaleName = "Maior Harmônica"; break;
     case "man_gong": cScaleName = "Man Gong"; break;
     case "ritusen": cScaleName = "Ritusen (Celta)"; break;
     case "diminuta_tom_e_semitom": cScaleName = "Diminuta (T-S)"; break;
@@ -614,6 +673,22 @@ function calcularEscala() {
     
     if (tipoEscala === 'menor_melodica') {
         escalaNotas[5] = raiseNoteDiatonic(escalaNotas[5]);
+        escalaNotas[6] = raiseNoteDiatonic(escalaNotas[6]);
+    }
+
+    // Escalas exóticas: base diatônica + alterações com grafia correta
+    if (tipoEscala === 'dupla_harmonica_maior') {      // maior com b2 e b6
+        escalaNotas[1] = lowerNoteDiatonic(escalaNotas[1]);
+        escalaNotas[5] = lowerNoteDiatonic(escalaNotas[5]);
+    }
+    if (tipoEscala === 'maior_harmonica') {            // maior com b6
+        escalaNotas[5] = lowerNoteDiatonic(escalaNotas[5]);
+    }
+    if (tipoEscala === 'frigio_dominante') {           // frígio com 3ª maior
+        escalaNotas[2] = raiseNoteDiatonic(escalaNotas[2]);
+    }
+    if (tipoEscala === 'menor_hungara') {              // menor com #4 e 7ª maior
+        escalaNotas[3] = raiseNoteDiatonic(escalaNotas[3]);
         escalaNotas[6] = raiseNoteDiatonic(escalaNotas[6]);
     }
     
