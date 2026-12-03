@@ -4148,3 +4148,10 @@ body:not(.dark) .sp-block { background: #f8fafc; border-color: #e2e8f0; }
 /* Alça de redimensionar sempre no canto inferior direito */
 .floating-popup { position: fixed; }
 .popup-resize { inset: auto 2px 2px auto; }
+
+/* Popup: fundo e camada garantidos mesmo com estilos antigos em cache */
+.floating-popup {
+  background: var(--bg-2, #0f172a);
+  z-index: 1001;
+}
+body.dark .floating-popup { background: #1e293b; }
