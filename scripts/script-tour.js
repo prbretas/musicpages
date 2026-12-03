@@ -26,7 +26,7 @@ var Tour = (function () {
     { target: '#topbarEscala', title: 'Depois, a escala', pos: 'bottom',
       text: 'Maior, menor, modos gregos, pentatônicas, blues, bizantina… Troque aqui e veja todas as partes mudarem juntas.' },
     { target: '#scaleHeroText', title: 'A escala em uma olhada', pos: 'right',
-      text: 'Nome, notas, sonoridade, onde é usada e músicas de exemplo. O botão "Entender os modos / esta escala" abre a explicação completa — de onde ela vem e como usar.' },
+      text: 'Nome, notas, sonoridade, onde é usada e músicas de exemplo. Aqui também dá para trocar: clique na letra grande (tônica), no nome da escala ou numa nota para torná-la a tônica — o topo acompanha. "Entender os modos / esta escala" abre a explicação completa.' },
     { target: '#scaleNotesBox', title: 'Notas da escala', pos: 'right',
       text: 'Cada nota com seu grau e intervalo. Clique para ouvir; "Tocar escala" toca a sequência inteira.' },
     { target: '#harmonicFieldBox', title: 'Campo harmônico', pos: 'left',
