@@ -4350,3 +4350,12 @@ body:not(.dark) { scrollbar-color: rgba(71, 85, 105, 0.35) transparent; }
 /* Grupos fechados ocupam menos; animação suave do chevron */
 .sidebar-group__title { user-select: none; }
 .sidebar-group__title::after { transition: transform 0.2s ease; }
+
+/* Menu lateral com fundo sólido no desktop: nada "vaza" por trás dele */
+@media (min-width: 1100px) {
+  .app-sidebar {
+    background: var(--bg);
+    border-right: 1px solid var(--glass-border);
+  }
+  body:not(.dark) .app-sidebar { background: #f8fafc; }
+}
