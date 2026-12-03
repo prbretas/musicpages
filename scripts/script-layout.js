@@ -1,0 +1,233 @@
+/**
+ * script-layout.js
+ * A tela é do usuário:
+ *  - botão de minimizar (chevron) em cada seção/box — só o título fica;
+ *  - painel "Personalizar tela": mostrar/ocultar cada parte, modos prontos
+ *    (Tudo, Foco no instrumento, Teoria, Prática);
+ *  - tudo lembrado no navegador (localStorage).
+ *
+ * Sem build step, IIFE. Usa InfoGuide.openHTML para o painel (fallback: alert).
+ */
+
+/* global document, window, InfoGuide */
+
+var Layout = (function () {
+  'use strict';
+
+  var KEY = 'musicpages-layout';
+
+  /** Partes da tela que o usuário controla (ordem = ordem da página). */
+  var PARTS = [
+    { id: 'scaleCalcSection', nome: 'Escala (hero e círculo)', grupo: 'Teoria', fixed: true },
+    { id: 'scaleNotesBox', nome: 'Notas da escala', grupo: 'Teoria' },
+    { id: 'harmonicFieldBox', nome: 'Campo harmônico', grupo: 'Teoria' },
+    { id: 'intervalSection', nome: 'Tabela de intervalos', grupo: 'Teoria' },
+    { id: 'circleOfFifthsContainer', nome: 'Ciclo de quintas', grupo: 'Teoria' },
+    { id: 'fretboardContainer', nome: 'Braço do instrumento', grupo: 'Instrumento' },
+    { id: 'chordVisualizerContainer', nome: 'Acordes do campo', grupo: 'Instrumento' },
+    { id: 'chordLibrarySection', nome: 'Biblioteca de acordes', grupo: 'Instrumento' },
+    { id: 'tecladoVirtualSection', nome: 'Teclado', grupo: 'Instrumento' },
+    { id: 'backingSection', nome: 'Base para praticar', grupo: 'Prática' },
+    { id: 'exercisesSection', nome: 'Exercícios', grupo: 'Prática' },
+    { id: 'songsterrContainer', nome: 'Songsterr', grupo: 'Recursos' },
+    { id: 'cifraClubContainer', nome: 'Cifra Club', grupo: 'Recursos' }
+  ];
+
+  var PRESETS = [
+    { id: 'tudo', nome: 'Tudo', desc: 'Todas as partes visíveis', hidden: [] },
+    { id: 'foco', nome: 'Foco no instrumento', desc: 'Braço, acordes, teclado e base', hidden: ['intervalSection', 'circleOfFifthsContainer', 'chordLibrarySection', 'exercisesSection', 'songsterrContainer', 'cifraClubContainer'] },
+    { id: 'teoria', nome: 'Teoria', desc: 'Escala, intervalos, ciclo de quintas', hidden: ['chordLibrarySection', 'tecladoVirtualSection', 'backingSection', 'exercisesSection', 'songsterrContainer', 'cifraClubContainer'] },
+    { id: 'pratica', nome: 'Prática', desc: 'Base, exercícios, braço e teclado', hidden: ['scaleNotesBox', 'harmonicFieldBox', 'intervalSection', 'circleOfFifthsContainer', 'chordLibrarySection', 'songsterrContainer', 'cifraClubContainer'] }
+  ];
+
+  var _state = { collapsed: {}, hidden: {} };
+
+  function _load() {
+    try {
+      var d = JSON.parse(window.localStorage.getItem(KEY) || 'null');
+      if (d && typeof d === 'object') _state = { collapsed: d.collapsed || {}, hidden: d.hidden || {} };
+    } catch (e) { /* ignore */ }
+  }
+  function _save() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(_state)); } catch (e) { /* ignore */ }
+  }
+
+  function _el(id) { return document.getElementById(id); }
+  function _heading(el) {
+    // O h2 "dono" da parte: filho direto, ou o primeiro h2 que não pertença a outra parte
+    var hs = el.querySelectorAll('h2');
+    for (var i = 0; i < hs.length; i++) {
+      var owner = hs[i].closest('[id]');
+      if (owner === el) return hs[i];
+    }
+    return hs[0] || null;
+  }
+
+  // ------------------------------------------------------------------
+  // Minimizar / expandir
+  // ------------------------------------------------------------------
+  function _applyCollapsed(id) {
+    var el = _el(id);
+    if (!el) return;
+    var on = !!_state.collapsed[id];
+    el.classList.toggle('is-collapsed', on);
+    var btn = el.querySelector('.collapse-btn[data-collapse="' + id + '"]');
+    if (btn) {
+      btn.setAttribute('aria-expanded', on ? 'false' : 'true');
+      btn.title = on ? 'Expandir' : 'Minimizar';
+    }
+  }
+
+  function toggleCollapse(id) {
+    _state.collapsed[id] = !_state.collapsed[id];
+    _save();
+    _applyCollapsed(id);
+    // Instrumentos precisam remedir ao reaparecer
+    if (!_state.collapsed[id]) window.setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 50);
+  }
+
+  function _addCollapseButtons() {
+    PARTS.forEach(function (p) {
+      if (p.fixed) return;
+      var el = _el(p.id);
+      if (!el) return;
+      var h2 = _heading(el);
+      if (!h2 || h2.querySelector('.collapse-btn')) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'collapse-btn';
+      b.setAttribute('data-collapse', p.id);
+      b.setAttribute('aria-label', 'Minimizar ' + p.nome);
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleCollapse(p.id); });
+      h2.classList.add('has-collapse');
+      h2.appendChild(b);
+      _applyCollapsed(p.id);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Mostrar / ocultar
+  // ------------------------------------------------------------------
+  function _applyHidden() {
+    PARTS.forEach(function (p) {
+      var el = _el(p.id);
+      if (!el) return;
+      var hide = !!_state.hidden[p.id];
+      el.classList.toggle('is-hidden-part', hide);
+      // Link do menu fica apagado quando a parte está oculta
+      var links = document.querySelectorAll('.app-sidebar a[href="#' + p.id + '"], .tabbar a[href="#' + p.id + '"]');
+      for (var i = 0; i < links.length; i++) links[i].classList.toggle('is-dim', hide);
+    });
+    // Linha "Notas/Campo" some inteira se as duas estiverem ocultas
+    var flex = document.querySelector('.flex-output');
+    if (flex) flex.classList.toggle('is-hidden-part', !!(_state.hidden.scaleNotesBox && _state.hidden.harmonicFieldBox));
+    var hiddenCount = Object.keys(_state.hidden).filter(function (k) { return _state.hidden[k]; }).length;
+    var btn = document.querySelector('[data-layout-open]');
+    if (btn) btn.classList.toggle('has-hidden', hiddenCount > 0);
+    var badge = document.querySelector('.layout-badge');
+    if (badge) badge.textContent = hiddenCount ? String(hiddenCount) : '';
+  }
+
+  function setHidden(id, hide) {
+    _state.hidden[id] = !!hide;
+    _save();
+    _applyHidden();
+    if (!hide) window.setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 50);
+  }
+
+  function applyPreset(presetId) {
+    var p = null;
+    for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === presetId) p = PRESETS[i];
+    if (!p) return;
+    _state.hidden = {};
+    p.hidden.forEach(function (id) { _state.hidden[id] = true; });
+    _state.collapsed = {};
+    _save();
+    _applyHidden();
+    PARTS.forEach(function (part) { _applyCollapsed(part.id); });
+    _renderPanel();
+  }
+
+  // ------------------------------------------------------------------
+  // Painel "Personalizar tela"
+  // ------------------------------------------------------------------
+  function _panelHTML() {
+    var html = '<p>Escolha o que aparece na página. As partes ocultas somem da tela (e do menu ficam apagadas); as outras você pode minimizar pelo botão <span class="collapse-btn collapse-btn--demo" aria-hidden="true">⌄</span> ao lado de cada título.</p>';
+    html += '<div class="lay-presets">';
+    PRESETS.forEach(function (p) {
+      html += '<button type="button" class="chip lay-preset" data-preset="' + p.id + '" title="' + p.desc + '">' + p.nome + '</button>';
+    });
+    html += '</div>';
+    var groups = {};
+    PARTS.forEach(function (p) { (groups[p.grupo] = groups[p.grupo] || []).push(p); });
+    Object.keys(groups).forEach(function (g) {
+      html += '<h4 class="lay-group">' + g + '</h4><div class="lay-list">';
+      groups[g].forEach(function (p) {
+        var on = !_state.hidden[p.id];
+        html += '<label class="lay-item' + (p.fixed ? ' is-fixed' : '') + '">' +
+          '<input type="checkbox" data-part="' + p.id + '"' + (on ? ' checked' : '') + (p.fixed ? ' disabled' : '') + '>' +
+          '<span>' + p.nome + '</span>' + (p.fixed ? '<small>sempre visível</small>' : '') + '</label>';
+      });
+      html += '</div>';
+    });
+    html += '<p class="info-tip">Dica: minimize o que você consulta pouco e oculte o que não usa. O layout fica salvo neste navegador.</p>';
+    return html;
+  }
+
+  function _renderPanel() {
+    var body = document.querySelector('.info-modal__body .lay');
+    if (!body) return;
+    body.innerHTML = _panelHTML();
+    _wirePanel(body);
+  }
+
+  function _wirePanel(root) {
+    var boxes = root.querySelectorAll('input[data-part]');
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].addEventListener('change', function () { setHidden(this.getAttribute('data-part'), !this.checked); });
+    }
+    var presets = root.querySelectorAll('.lay-preset');
+    for (var j = 0; j < presets.length; j++) {
+      presets[j].addEventListener('click', function () { applyPreset(this.getAttribute('data-preset')); });
+    }
+  }
+
+  function openPanel() {
+    if (typeof InfoGuide === 'undefined' || !InfoGuide.openHTML) return;
+    InfoGuide.openHTML('Personalizar tela', '<div class="lay">' + _panelHTML() + '</div>', false);
+    var root = document.querySelector('.info-modal__body .lay');
+    if (root) _wirePanel(root);
+  }
+
+  function init() {
+    _load();
+    _addCollapseButtons();
+    _applyHidden();
+    var opens = document.querySelectorAll('[data-layout-open]');
+    for (var i = 0; i < opens.length; i++) opens[i].addEventListener('click', openPanel);
+    // Títulos que são reconstruídos mais tarde (ex.: ciclo de quintas)
+    window.setTimeout(_addCollapseButtons, 400);
+    window.setTimeout(_addCollapseButtons, 1600);
+    document.addEventListener('scale-changed', function () { window.setTimeout(_addCollapseButtons, 0); });
+    // Link do menu para uma parte oculta: mostra de novo antes de rolar
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('.app-sidebar a[href^="#"], .tabbar a[href^="#"]') : null;
+      if (!a) return;
+      var id = a.getAttribute('href').slice(1);
+      if (_state.hidden[id]) setHidden(id, false);
+      if (_state.collapsed[id]) toggleCollapse(id);
+    }, true);
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  }
+
+  return { init: init, openPanel: openPanel, toggleCollapse: toggleCollapse, setHidden: setHidden, applyPreset: applyPreset, PARTS: PARTS, PRESETS: PRESETS };
+}());
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = Layout;
+}

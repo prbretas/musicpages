@@ -52,6 +52,7 @@
     <script src="./scripts/script-onboarding.js" defer></script>
     <script src="./scripts/script-modes.js" defer></script>
     <script src="./scripts/script-player.js" defer></script>
+    <script src="./scripts/script-layout.js" defer></script>
     <script src="./scripts/script-popup-resize.js" defer></script>
     <script src="./scripts/script-backing.js" defer></script>
     <!-- Estatísticas de uso (GoatCounter, gratuito e sem cookies).
@@ -187,6 +188,7 @@
 
         <div class="sidebar-foot">
             <p class="sidebar-foot__hint">Escolha a tônica e a escala no topo. Tudo acompanha.</p>
+            <button type="button" class="btn-sm sidebar-foot__layout" data-layout-open><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg><span>Personalizar tela</span></button>
         </div>
     </nav>
 
@@ -348,13 +350,13 @@
 
             <div class="output-section">
                 <div class="flex-output">
-                    <div class="output-box card">
+                    <div class="output-box card" id="scaleNotesBox">
                         <h2>Notas da escala</h2>
                         <p class="box-hint">Clique numa nota para ouvir.</p>
                         <div id="escalaResultado">Aguardando cálculo...</div>
                     </div>
 
-                    <div class="output-box card">
+                    <div class="output-box card" id="harmonicFieldBox">
                         <h2>Campo harmônico</h2>
                         <p class="box-hint">Clique num acorde para ouvir e vê-lo no braço e no teclado.</p>
                         <div id="campoHarmonicoResultado">Aguardando cálculo...</div>

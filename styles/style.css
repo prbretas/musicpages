@@ -4158,3 +4158,65 @@ body.dark .floating-popup { background: #1e293b; }
 .sp-link { background: none; border: none; padding: 0; color: var(--violet); text-decoration: underline; cursor: pointer; font: inherit; }
 .sp-fav small { font-weight: 500; opacity: 0.75; margin-left: 4px; }
 .cifra-link-container { margin-bottom: 12px; }
+
+/* =========================================================
+   Tela personalizável: minimizar e ocultar partes
+   ========================================================= */
+h2.has-collapse { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.collapse-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.2s ease;
+  flex: 0 0 auto;
+}
+.collapse-btn:hover, .collapse-btn:focus-visible { background: var(--glass-2); color: var(--text); outline: none; }
+.collapse-btn svg { transition: transform 0.2s ease; }
+.collapse-btn[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.collapse-btn--demo { width: 20px; height: 20px; font-size: 14px; vertical-align: -4px; pointer-events: none; }
+
+/* Minimizado: só o título fica (botões do título continuam) */
+.is-collapsed > :not(h2):not(.play-bar) { display: none !important; }
+.is-collapsed > h2 { margin-bottom: 0; }
+.section.is-collapsed { padding-bottom: 14px; }
+.output-box.is-collapsed { padding-bottom: 14px; align-self: flex-start; }
+#fretboardContainer.is-collapsed { gap: 0; }
+
+/* Oculto pelo "Personalizar tela" */
+.is-hidden-part { display: none !important; }
+.app-sidebar a.is-dim, .tabbar a.is-dim { opacity: 0.45; }
+
+.sidebar-foot__layout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 4px 0;
+  width: calc(100% - 8px);
+  justify-content: center;
+}
+.sidebar-foot__layout.has-hidden { border-color: var(--violet); color: var(--text); }
+
+/* Painel */
+.lay-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+.lay-group { margin: 14px 0 6px; font-size: 0.8rem; color: var(--text-3); text-transform: none; }
+.lay-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.lay-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
+.lay-item input { width: 18px; height: 18px; accent-color: var(--violet); }
+.lay-item small { color: var(--text-3); font-size: 0.72rem; }
+.lay-item.is-fixed { opacity: 0.7; cursor: default; }
+@media (max-width: 520px) { .lay-list { grid-template-columns: 1fr; } }
+
+/* ---- Listas mais compactas no desktop (notas da escala / campo harmônico) ---- */
+.scale-notes__item,
+.harmonic-field__item { min-height: 38px; padding: 3px 10px; }
+.scale-notes { gap: 3px; }
+.harmonic-field { gap: 3px; }
