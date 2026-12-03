@@ -69,13 +69,13 @@ var ChordVisualizer = (function () {
     // First character is always the root letter (A-G)
     root = name.charAt(0);
 
-    // Check for sharp (#) or flat (b) modifier
-    if (name.length > 1 && (name.charAt(1) === '#' || name.charAt(1) === 'b')) {
-      root += name.charAt(1);
-      quality = name.slice(2);
-    } else {
-      quality = name.slice(1);
-    }
+    // Check for sharp (#), flat (b), double sharp (X / ##) or double flat (bb)
+    var rest = name.slice(1);
+    var acc = '';
+    if (/^(##|bb)/.test(rest)) acc = rest.slice(0, 2);
+    else if (/^[#bX]/.test(rest)) acc = rest.charAt(0);
+    root += acc;
+    quality = rest.slice(acc.length);
 
     return { root: root, quality: quality };
   }
@@ -108,7 +108,14 @@ var ChordVisualizer = (function () {
     'Gb': 'F#',
     'Ab': 'G#',
     'Bb': 'A#',
-    'Cb': 'B'
+    'Cb': 'B',
+    // Enarmônicos teóricos que aparecem em tonalidades com muitos acidentes
+    'E#': 'F',
+    'B#': 'C',
+    // Dobrado sustenido (X ou ##) e dobrado bemol (bb)
+    'CX': 'D', 'C##': 'D', 'DX': 'E', 'D##': 'E', 'EX': 'F#', 'E##': 'F#', 'FX': 'G', 'F##': 'G',
+    'GX': 'A', 'G##': 'A', 'AX': 'B', 'A##': 'B', 'BX': 'C#', 'B##': 'C#',
+    'Dbb': 'C', 'Ebb': 'D', 'Fbb': 'D#', 'Gbb': 'F', 'Abb': 'G', 'Bbb': 'A', 'Cbb': 'A#'
   };
 
   /**
@@ -466,6 +473,26 @@ var ChordVisualizer = (function () {
    *
    * Requirements: 6.2
    */
+  /**
+   * Formas móveis para acordes fora do banco estático. Usa ChordLibrary
+   * (script-chord-library.js) quando carregado; a grafia da qualidade é
+   * normalizada lá (Maj7, mMaj7, Maj7#5, 7#5, 7b9, dim7, aug…).
+   */
+  function _fallbackShapes(chordName) {
+    if (typeof ChordLibrary === 'undefined' || !ChordLibrary.movableShapes) return [];
+    var parsed = parseChordName(chordName);
+    var root = flatToSharp[parsed.root] || parsed.root;
+    var quality = parsed.quality;
+    if (quality === 'Maj' || quality === 'maj' || quality === 'M') quality = '';
+    var shapes = ChordLibrary.movableShapes(root, quality);
+    return shapes.map(function (sh) {
+      var copy = {};
+      for (var k in sh) if (Object.prototype.hasOwnProperty.call(sh, k)) copy[k] = sh[k];
+      copy.chordName = chordName;
+      return copy;
+    });
+  }
+
   var LocalChordDB = {
     /**
      * Returns chord shapes for the given chord name.
@@ -478,11 +505,13 @@ var ChordVisualizer = (function () {
     getChordShapes: function (chordName, tuning) {
       var normalized = normalizeChordName(chordName);
       var shapes = chordData[normalized];
-      if (!shapes) {
-        return [];
+      if (shapes && shapes.length) {
+        // Return a copy to prevent external mutation
+        return shapes.slice();
       }
-      // Return a copy to prevent external mutation
-      return shapes.slice();
+      // Sem posição fixa no banco (dim7, aug, mMaj7, 7#5, 7b9, sus…): gera
+      // formas móveis validadas a partir dos templates da biblioteca
+      return _fallbackShapes(chordName);
     },
 
     /**
@@ -493,7 +522,8 @@ var ChordVisualizer = (function () {
      */
     hasChord: function (chordName) {
       var normalized = normalizeChordName(chordName);
-      return !!(chordData[normalized] && chordData[normalized].length > 0);
+      if (chordData[normalized] && chordData[normalized].length > 0) return true;
+      return _fallbackShapes(chordName).length > 0;
     }
   };
 
