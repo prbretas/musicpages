@@ -3864,3 +3864,4 @@ body:not(.dark) .scale-hero__modes { background: #f5f3ff; border-color: #c4b5fd;
 .mg-table .mg-notes { flex-wrap: nowrap; }
 .mg-table .mg-note { min-width: 26px; height: 24px; padding: 0 5px; font-size: 0.76rem; }
 .mg-table .mg-carater { min-width: 150px; font-size: 0.8rem; }
+.mg-table-wrap + p { margin-top: 12px; }
