@@ -24,11 +24,54 @@ var ChordLibrary = (function () {
     { id: 'm7', label: 'm7' },
     { id: 'maj7', label: 'maj7' },
     { id: 'dim', label: 'dim' },
-    { id: 'm7b5', label: 'm7b5' }
+    { id: 'dim7', label: 'dim7' },
+    { id: 'm7b5', label: 'm7b5' },
+    { id: 'aug', label: 'aug' },
+    { id: 'sus2', label: 'sus2' },
+    { id: 'sus4', label: 'sus4' },
+    { id: '7sus4', label: '7sus4' },
+    { id: '6', label: '6' },
+    { id: 'm6', label: 'm6' },
+    { id: 'add9', label: 'add9' },
+    { id: '9', label: '9' },
+    { id: 'm9', label: 'm9' },
+    { id: 'maj9', label: 'maj9' },
+    { id: 'mmaj7', label: 'm(Maj7)' },
+    { id: '7b9', label: '7(b9)' },
+    { id: '7#5', label: '7(#5)' },
+    { id: 'maj7#5', label: 'maj7(#5)' }
   ];
   var TUNING = ['E', 'A', 'D', 'G', 'B', 'E'];
   var CHROMATIC = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  var INTERVALS = { '': [0, 4, 7], 'm': [0, 3, 7], '7': [0, 4, 7, 10], 'm7': [0, 3, 7, 10], 'maj7': [0, 4, 7, 11], 'dim': [0, 3, 6], 'm7b5': [0, 3, 6, 10] };
+  var INTERVALS = {
+    '': [0, 4, 7], 'm': [0, 3, 7], '7': [0, 4, 7, 10], 'm7': [0, 3, 7, 10], 'maj7': [0, 4, 7, 11],
+    'dim': [0, 3, 6], 'dim7': [0, 3, 6, 9], 'm7b5': [0, 3, 6, 10], 'aug': [0, 4, 8],
+    'sus2': [0, 2, 7], 'sus4': [0, 5, 7], '7sus4': [0, 5, 7, 10],
+    '6': [0, 4, 7, 9], 'm6': [0, 3, 7, 9], 'add9': [0, 4, 7, 14],
+    '9': [0, 4, 7, 10, 14], 'm9': [0, 3, 7, 10, 14], 'maj9': [0, 4, 7, 11, 14],
+    'mmaj7': [0, 3, 7, 11], '7b9': [0, 4, 7, 10, 13], '7#5': [0, 4, 8, 10], 'maj7#5': [0, 4, 8, 11]
+  };
+
+  /** Normaliza a grafia da qualidade vinda de outros módulos (Maj7, mMaj7, Maj7#5, +, °…). */
+  var TYPE_ALIASES = {
+    'maj': '', 'major': '', 'M': '', 'min': 'm', 'minor': 'm', '-': 'm',
+    'Maj7': 'maj7', 'M7': 'maj7', 'Δ7': 'maj7', 'Δ': 'maj7',
+    'mMaj7': 'mmaj7', 'mM7': 'mmaj7', 'm(Maj7)': 'mmaj7', 'minmaj7': 'mmaj7',
+    'Maj7#5': 'maj7#5', 'maj7(#5)': 'maj7#5', 'Maj7+5': 'maj7#5',
+    '7(#5)': '7#5', '7+5': '7#5', '7+': '7#5', 'aug7': '7#5',
+    '7(b9)': '7b9', '7-9': '7b9',
+    '+': 'aug', '#5': 'aug', '°': 'dim', 'o': 'dim', '°7': 'dim7', 'o7': 'dim7',
+    'ø': 'm7b5', 'ø7': 'm7b5', 'm7(b5)': 'm7b5', 'min7b5': 'm7b5',
+    'Maj9': 'maj9', 'M9': 'maj9', 'sus': 'sus4', '7sus': '7sus4'
+  };
+  function normalizeType(type) {
+    var t = String(type || '');
+    if (INTERVALS.hasOwnProperty(t)) return t;
+    if (TYPE_ALIASES.hasOwnProperty(t)) return TYPE_ALIASES[t];
+    var lower = t.toLowerCase();
+    if (INTERVALS.hasOwnProperty(lower)) return lower;
+    return t;
+  }
 
   var _root = 'all';
   var _type = 'all';
@@ -44,9 +87,22 @@ var ChordLibrary = (function () {
     return i === -1 ? '?' : CHROMATIC[(i + fret) % 12];
   }
 
+  /** Sufixo bonito do acorde (m(Maj7), 7(b9), maj7(#5)…). */
+  function typeLabel(type) {
+    for (var i = 0; i < TYPES.length; i++) {
+      if (TYPES[i].id === type) {
+        if (type === '') return '';
+        if (type === 'm') return 'm';
+        return TYPES[i].label;
+      }
+    }
+    return type;
+  }
+
   function chordNotes(root, type) {
     var r = CHROMATIC.indexOf(root);
-    return (INTERVALS[type] || INTERVALS['']).map(function (s) { return CHROMATIC[(r + s) % 12]; });
+    var t = normalizeType(type);
+    return (INTERVALS[t] || INTERVALS['']).map(function (s) { return CHROMATIC[(r + s) % 12]; });
   }
 
   function db() {
@@ -58,46 +114,73 @@ var ChordLibrary = (function () {
   // Cada template é relativo à casa f da fundamental na corda indicada
   // (6ª = forma de E, 5ª = forma de A, 4ª = forma de D). -1 = corda muda.
   // ------------------------------------------------------------------
+  // 'x' = corda muda. Os números são deslocamentos em relação à casa da
+  // fundamental (podem ser negativos, ex.: forma de C9 na 5ª corda).
+  var X = 'x';
   var TEMPLATES = {
-    '':     { 6: [0, 2, 2, 1, 0, 0],      5: [-1, 0, 2, 2, 2, 0],      4: [-1, -1, 0, 2, 3, 2] },
-    'm':    { 6: [0, 2, 2, 0, 0, 0],      5: [-1, 0, 2, 2, 1, 0],      4: [-1, -1, 0, 2, 3, 1] },
-    '7':    { 6: [0, 2, 0, 1, 0, 0],      5: [-1, 0, 2, 0, 2, 0],      4: [-1, -1, 0, 2, 1, 2] },
-    'm7':   { 6: [0, 2, 0, 0, 0, 0],      5: [-1, 0, 2, 0, 1, 0],      4: [-1, -1, 0, 2, 1, 1] },
-    'maj7': { 6: [0, -1, 1, 1, 0, -1],    5: [-1, 0, 2, 1, 2, 0],      4: [-1, -1, 0, 2, 2, 2] },
-    'dim':  { 6: [0, 1, 2, 0, -1, -1],    5: [-1, 0, 1, 2, 1, -1],     4: [-1, -1, 0, 1, 3, 1] },
-    'm7b5': { 5: [-1, 0, 1, 0, 1, -1],     4: [-1, -1, 0, 1, 1, 1] }
+    '':       { 6: [0, 2, 2, 1, 0, 0],    5: [X, 0, 2, 2, 2, 0],    4: [X, X, 0, 2, 3, 2] },
+    'm':      { 6: [0, 2, 2, 0, 0, 0],    5: [X, 0, 2, 2, 1, 0],    4: [X, X, 0, 2, 3, 1] },
+    '7':      { 6: [0, 2, 0, 1, 0, 0],    5: [X, 0, 2, 0, 2, 0],    4: [X, X, 0, 2, 1, 2] },
+    'm7':     { 6: [0, 2, 0, 0, 0, 0],    5: [X, 0, 2, 0, 1, 0],    4: [X, X, 0, 2, 1, 1] },
+    'maj7':   { 6: [0, X, 1, 1, 0, X],    5: [X, 0, 2, 1, 2, 0],    4: [X, X, 0, 2, 2, 2] },
+    'dim':    { 6: [0, 1, 2, 0, X, X],    5: [X, 0, 1, 2, 1, X],    4: [X, X, 0, 1, 3, 1] },
+    'dim7':   { 6: [0, X, -1, 0, -1, X], 5: [X, 0, 1, 2, 1, 2],    4: [X, X, 0, 1, 0, 1] },
+    'm7b5':   { 6: [0, X, 0, 0, -1, X],   5: [X, 0, 1, 0, 1, X],    4: [X, X, 0, 1, 1, 1] },
+    'aug':    { 6: [0, 3, 2, 1, 1, 0],    5: [X, 0, 3, 2, 2, X],    4: [X, X, 0, 3, 3, 2] },
+    'sus2':   { 6: [0, 2, 4, 4, 0, 0],    5: [X, 0, 2, 2, 0, 0],    4: [X, X, 0, 2, 3, 0] },
+    'sus4':   { 6: [0, 2, 2, 2, 0, 0],    5: [X, 0, 2, 2, 3, 0],    4: [X, X, 0, 2, 3, 3] },
+    '7sus4':  { 6: [0, 2, 0, 2, 0, 0],    5: [X, 0, 2, 0, 3, 0],    4: [X, X, 0, 2, 1, 3] },
+    '6':      { 6: [0, 2, 2, 1, 2, 0],    5: [X, 0, 2, 2, 2, 2],    4: [X, X, 0, 2, 0, 2] },
+    'm6':     { 6: [0, 2, 2, 0, 2, 0],    5: [X, 0, 2, 2, 1, 2],    4: [X, X, 0, 2, 0, 1] },
+    'add9':   { 6: [0, 2, 2, 1, 0, 2],    5: [X, 0, 2, 4, 2, 0] },
+    '9':      { 6: [0, 2, 0, 1, 0, 2],    5: [X, 0, -1, 0, 0, 0] },
+    'm9':     { 6: [0, 2, 0, 0, 0, 2],    5: [X, 0, -2, 0, 0, 0] },
+    'maj9':   { 6: [0, 2, 1, 1, 0, 2],    5: [X, 0, -1, 1, 0, 0] },
+    'mmaj7':  { 6: [0, 2, 1, 0, 0, 0],    5: [X, 0, 2, 1, 1, 0],    4: [X, X, 0, 2, 2, 1] },
+    '7b9':    { 6: [0, 2, 0, 1, 0, 1],    5: [X, 0, 2, 3, 2, 3] },
+    '7#5':    { 6: [0, X, 0, 1, 1, 0],    5: [X, 0, 3, 0, 2, X],    4: [X, X, 0, 3, 1, 2] },
+    'maj7#5': { 6: [0, X, 1, 1, 1, X],    5: [X, 0, 3, 1, 2, X],    4: [X, X, 0, 3, 2, 2] }
   };
 
   function movableShapes(root, type) {
+    type = normalizeType(type);
     var t = TEMPLATES[type];
     if (!t) return [];
     var rootPc = CHROMATIC.indexOf(root);
+    if (rootPc === -1) return [];
     var out = [];
     [6, 5, 4].forEach(function (str) {
       var tpl = t[str];
       if (!tpl) return;
       var openIdx = CHROMATIC.indexOf(TUNING[6 - str]);
       var f = (rootPc - openIdx + 12) % 12;
-      if (f === 0) f = 12; // posição aberta já vem do banco; aqui, a repetição uma oitava acima
-      var minTpl = Math.min.apply(null, tpl.filter(function (x) { return x >= 0; }));
-      if (f + minTpl < 1) return;
-      var frets = tpl.map(function (x) { return x < 0 ? -1 : f + x; });
+      var offsets = tpl.filter(function (x) { return x !== X; });
+      var minOff = Math.min.apply(null, offsets);
+      // Posição aberta (f = 0) só vale se nenhum dedo cair abaixo da pestana;
+      // senão, usa a repetição uma oitava acima
+      if (f === 0 && minOff < 0) f = 12;
+      if (f + minOff < 0) f += 12;
+      var frets = tpl.map(function (x) { return x === X ? -1 : f + x; });
       var maxF = Math.max.apply(null, frets);
       if (maxF > 15) return;
       // Pestana: do primeiro ao último dedo na casa f, desde que não cruze corda muda
       var zeroIdx = [];
       tpl.forEach(function (x, i) { if (x === 0) zeroIdx.push(i); });
       var hasBarre = false;
-      if (zeroIdx.length >= 2) {
+      if (zeroIdx.length >= 2 && f > 0) {
         hasBarre = true;
-        for (var z = zeroIdx[0]; z <= zeroIdx[zeroIdx.length - 1]; z++) if (tpl[z] < 0) hasBarre = false;
+        for (var z = zeroIdx[0]; z <= zeroIdx[zeroIdx.length - 1]; z++) if (tpl[z] === X) hasBarre = false;
       }
-      var fingers = frets.map(function (x) { return x < 0 ? 0 : (x === f ? 1 : Math.min(4, x - f + 1)); });
+      var lowest = Math.min.apply(null, frets.filter(function (x) { return x > 0; }));
+      var fingers = frets.map(function (x) {
+        if (x <= 0) return 0;
+        return Math.max(1, Math.min(4, x - lowest + 1));
+      });
       out.push({
         chordName: root + type,
         frets: frets,
         fingers: fingers,
-        startFret: Math.min.apply(null, frets.filter(function (x) { return x > 0; })),
+        startFret: isFinite(lowest) ? lowest : 1,
         barre: hasBarre ? { fret: f, fromString: zeroIdx[0], toString: zeroIdx[zeroIdx.length - 1] } : null,
         source: 'template'
       });
@@ -107,6 +190,7 @@ var ChordLibrary = (function () {
 
   /** Posições do banco + formas móveis, sem repetições, da mais grave para a mais aguda. */
   function allShapes(root, type) {
+    type = normalizeType(type);
     var name = root + type;
     var base = db() ? db().getChordShapes(name) : [];
     var seen = {};
@@ -206,7 +290,7 @@ var ChordLibrary = (function () {
     var head = document.createElement('div');
     head.className = 'chord-lib-card__head';
     var title = document.createElement('b');
-    title.textContent = pretty(root) + type;
+    title.textContent = pretty(root) + typeLabel(type);
     var sub = document.createElement('span');
     sub.textContent = notes.map(pretty).join(' ');
     head.appendChild(title);
@@ -353,7 +437,7 @@ var ChordLibrary = (function () {
     }
   }
 
-  return { init: init, render: render, chordNotes: chordNotes, renderDiagram: renderDiagram, movableShapes: movableShapes, allShapes: allShapes };
+  return { init: init, render: render, chordNotes: chordNotes, renderDiagram: renderDiagram, movableShapes: movableShapes, allShapes: allShapes, normalizeType: normalizeType, TYPES: TYPES, INTERVALS: INTERVALS };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {
