@@ -182,7 +182,28 @@ var KeyboardPlus = (function () {
     _chips = document.createElement('div');
     _chips.className = 'kb-chips';
 
+    // Sustain (pedal): a nota continua soando depois de soltar a tecla
+    var sus = document.createElement('button');
+    sus.type = 'button';
+    sus.className = 'btn-sm kb-sustain';
+    sus.setAttribute('aria-pressed', 'false');
+    sus.title = 'Sustain: as notas continuam soando depois de soltar (como o pedal do piano)';
+    sus.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16M6 18V8a6 6 0 0 1 12 0v10"/></svg><span>Sustain</span>';
+    try { window.MUSICPAGES_SUSTAIN = window.localStorage.getItem('musicpages-sustain') === '1'; } catch (e) { window.MUSICPAGES_SUSTAIN = false; }
+    function paintSus() {
+      sus.setAttribute('aria-pressed', window.MUSICPAGES_SUSTAIN ? 'true' : 'false');
+      sus.classList.toggle('is-on', !!window.MUSICPAGES_SUSTAIN);
+    }
+    sus.addEventListener('click', function () {
+      window.MUSICPAGES_SUSTAIN = !window.MUSICPAGES_SUSTAIN;
+      try { window.localStorage.setItem('musicpages-sustain', window.MUSICPAGES_SUSTAIN ? '1' : '0'); } catch (e) { /* ignore */ }
+      paintSus();
+      if (!window.MUSICPAGES_SUSTAIN && window.AudioEngine && window.AudioEngine.stopAllNotes) window.AudioEngine.stopAllNotes();
+    });
+    paintSus();
+
     _bar.appendChild(_chips);
+    _bar.appendChild(sus);
     _bar.appendChild(oct);
     _container.parentNode.insertBefore(_bar, _container);
   }

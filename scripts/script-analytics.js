@@ -79,6 +79,7 @@ var Analytics = (function () {
     chordVisualizerContainer: 'Acordes do campo',
     chordLibrarySection: 'Biblioteca de acordes',
     tecladoVirtualSection: 'Teclado',
+    backingSection: 'Base para praticar',
     exercisesSection: 'Exercícios',
     circleOfFifthsContainer: 'Ciclo de quintas'
   };
@@ -143,6 +144,9 @@ var Analytics = (function () {
       if (hit('[data-popup="scale-structure"]')) return event('estruturas/abrir', 'Estruturas de escalas abertas');
       if (hit('.play-btn')) return event('tela-cheia/' + (hit('.play-btn').getAttribute('data-play') || ''), 'Modo tela cheia');
       if (hit('.info-btn')) return event('guia/' + (hit('.info-btn').getAttribute('data-info') || ''), 'Guia "i" aberto');
+      if (hit('.bk-play')) return event('base/tocar', 'Base para praticar: tocar/parar');
+      if (hit('.bk-scale')) return event('base/trocar-escala', 'Base: escala escolhida');
+      if (hit('.kb-sustain')) return event('teclado/sustain', 'Sustain do teclado');
       if (hit('.ex-card')) return event('exercicios/iniciar', 'Exercício iniciado');
       if (hit('.ex-option')) { if (_once('ex-answer', 3000)) event('exercicios/responder', 'Exercício respondido'); return; }
       if (hit('.chord-lib-card')) return event('biblioteca/tocar', 'Acorde da biblioteca');

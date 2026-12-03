@@ -80,6 +80,8 @@ musicpages/
 │   ├── script-info.js          # Guia "i" (explicações de cada seção)
 │   ├── script-play-mode.js     # Tela cheia para tocar (celular/tablet)
 │   ├── script-analytics.js     # Estatísticas de uso (GoatCounter)
+│   ├── script-modes.js         # Guia dos modos gregos e das escalas
+│   ├── script-backing.js       # Base para praticar (progressões em loop + escalas que cabem)
 │   ├── script-scale-hero.js    # Hero da escala ativa
 │   ├── script-escalas.js       # Motor de escalas e campo harmônico
 │   ├── script-fretboard.js     # Renderização do fretboard
