@@ -36,13 +36,35 @@ var PopupResize = (function () {
     _save(all);
   }
 
+  /** Largura reservada do menu lateral no desktop (0 se recolhido ou no celular). */
+  function _sidebarW() {
+    if (!(window.matchMedia && window.matchMedia('(min-width: 1100px)').matches)) return 0;
+    if (document.body.classList.contains('sidebar-collapsed')) return 0;
+    var sb = document.querySelector('.app-sidebar');
+    return sb ? Math.round(sb.getBoundingClientRect().width) : 0;
+  }
+
+  /** Popups nunca ficam sobre o menu: se soltos ali, são empurrados para a direita. */
+  function keepOffSidebar(popup) {
+    if (!popup || popup.style.display === 'none') return;
+    var sw = _sidebarW();
+    if (!sw) return;
+    var r = popup.getBoundingClientRect();
+    var minLeft = sw + 8;
+    if (r.left < minLeft) {
+      var maxLeft = Math.max(minLeft, window.innerWidth - r.width - 8);
+      popup.style.left = Math.min(minLeft, maxLeft) + 'px';
+    }
+  }
+
   function _maxW() { return Math.floor(window.innerWidth * 0.96); }
   function _maxH() { return Math.floor(window.innerHeight * 0.92); }
 
   function _clampGeom(g) {
     var w = Math.min(Math.max(g.width || MIN_W, MIN_W), _maxW());
     var h = Math.min(Math.max(g.height || MIN_H, MIN_H), _maxH());
-    var left = Math.min(Math.max(g.left || 0, 0), window.innerWidth - Math.min(w, 120));
+    var minLeft = _sidebarW() ? _sidebarW() + 8 : 0;
+    var left = Math.min(Math.max(g.left || 0, minLeft), window.innerWidth - Math.min(w, 120));
     var top = Math.min(Math.max(g.top || 0, 0), window.innerHeight - 48);
     return { left: left, top: top, width: w, height: h };
   }
@@ -115,7 +137,7 @@ var PopupResize = (function () {
       header.addEventListener('pointerup', function (e) {
         var moved = downAt && (Math.abs(e.clientX - downAt.x) > 4 || Math.abs(e.clientY - downAt.y) > 4);
         downAt = null;
-        if (moved) window.setTimeout(function () { _remember(popup); }, 0);
+        window.setTimeout(function () { keepOffSidebar(popup); if (moved) _remember(popup); }, 0);
       });
     }
 
@@ -124,7 +146,7 @@ var PopupResize = (function () {
       var wasHidden = popup.style.display === 'none';
       var mo = new MutationObserver(function () {
         var hidden = popup.style.display === 'none';
-        if (wasHidden && !hidden) _restore(popup);
+        if (wasHidden && !hidden) { _restore(popup); window.setTimeout(function () { keepOffSidebar(popup); }, 30); }
         wasHidden = hidden;
       });
       mo.observe(popup, { attributes: true, attributeFilter: ['style'] });
@@ -151,6 +173,13 @@ var PopupResize = (function () {
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(_scan).observe(document.body, { childList: true });
     }
+    // Menu reaberto: popups que estavam na área dele são empurrados
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        var popups = document.querySelectorAll('.floating-popup');
+        for (var i = 0; i < popups.length; i++) keepOffSidebar(popups[i]);
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
     window.addEventListener('resize', function () {
       // Mantém os popups abertos dentro da tela ao redimensionar a janela
       var popups = document.querySelectorAll('.floating-popup.is-sized');
@@ -167,7 +196,7 @@ var PopupResize = (function () {
     else window.setTimeout(init, 0);
   }
 
-  return { init: init };
+  return { init: init, keepOffSidebar: keepOffSidebar };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {
