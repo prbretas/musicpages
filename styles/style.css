@@ -4470,7 +4470,10 @@ body:not(.dark) .trail__kicker { color: var(--violet); }
   .trail { padding: 16px 14px 14px; }
   .trail__name { font-size: 1.02rem; }
   .trail__text { font-size: 0.9rem; }
-   Controle no topo com mais ênfase + hero que também controla
+}
+
+/* =====================================================================
+   Controle no topo com mais ênfase + notas do hero clicáveis
    ===================================================================== */
 .key-label {
   font-size: 0.72rem;
@@ -4496,103 +4499,12 @@ body:not(.dark) .trail__kicker { color: var(--violet); }
 .key-select--scale { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.18); font-weight: 700; }
 .key-select--tonic { border-color: var(--tonic); box-shadow: var(--tonic-glow); font-weight: 800; color: var(--tonic); }
 
-/* Hero: letra grande é um botão */
-.scale-hero__tonica--btn {
-  background: none;
-  border: none;
-  padding: 0 0 0 0;
-  margin: 0;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 6px;
-  position: relative;
-  transform: none;
-  transition: filter 0.15s ease;
-}
-.scale-hero__tonica--btn:hover, .scale-hero__tonica--btn:focus-visible, .scale-hero__tonica--btn:active { background: none; border: none; filter: brightness(1.15); outline: none; transform: none; box-shadow: none; }
-.scale-hero__tonica--btn:focus-visible .scale-hero__caret { box-shadow: var(--tonic-glow); }
-.scale-hero__caret {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-bottom: 8px;
-  border-radius: 999px;
-  background: var(--tonic-soft);
-  color: var(--tonic);
-  transition: background 0.15s ease;
-}
-.scale-hero__tonica--btn[aria-expanded="true"] .scale-hero__caret { background: var(--tonic); color: #1a1020; }
-
-/* Popover das 12 tônicas */
-.scale-hero__headline { position: relative; flex-wrap: wrap; }
-.hero-pick {
-  position: absolute;
-  left: 0;
-  top: 100%;
-  z-index: 30;
-  margin-top: 8px;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-  padding: 10px;
-  width: min(420px, 100%);
-  background: var(--bg-2);
-  border: 1px solid var(--glass-border-strong);
-  border-radius: 14px;
-  box-shadow: 0 18px 44px rgba(0,0,0,0.45);
-}
-body:not(.dark) .hero-pick { background: #ffffff; box-shadow: 0 18px 44px rgba(15,23,42,0.22); }
-.hero-pick__btn {
-  height: 42px;
-  padding: 0 6px;
-  border-radius: 10px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-2);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.95rem;
-  transform: none;
-}
-.hero-pick__btn--sharp { font-size: 0.78rem; color: var(--text-2); }
-.hero-pick__btn:hover, .hero-pick__btn:focus-visible { background: var(--glass-3); color: var(--text); transform: none; outline: none; }
-.hero-pick__btn.is-on, .hero-pick__btn.is-on:hover { background: var(--tonic); border-color: transparent; color: #1a1020; }
-.hero-pick__hint { grid-column: 1 / -1; margin: 4px 2px 0; font-size: 0.78rem; color: var(--text-3); }
-
-/* Nome da escala: seletor com a tipografia do hero */
-.scale-hero__select-wrap { position: relative; display: inline-flex; align-items: center; max-width: 100%; }
-.scale-hero__scale-name--btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 8px 2px 0;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: color 0.15s ease;
-}
-.scale-hero__select-wrap:hover .scale-hero__scale-name--btn { color: var(--violet-soft, #c084fc); }
-.scale-hero__caret-sm { flex: 0 0 auto; color: var(--violet); opacity: 0.9; }
-.scale-hero__select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 16px; /* evita zoom no iOS */
-}
-.scale-hero__select:focus-visible + .scale-hero__scale-name--btn { outline: 2px solid var(--violet); outline-offset: 2px; }
-
 /* Chips de nota clicáveis */
 .note-chip--btn { cursor: pointer; transform: none; transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
 .note-chip--btn:not(.note-chip--tonic):hover,
 .note-chip--btn:not(.note-chip--tonic):focus-visible { background: var(--glass-3); border-color: var(--tonic); color: var(--text); transform: translateY(-1px); outline: none; }
 .note-chip--btn.note-chip--tonic, .note-chip--btn.note-chip--tonic:hover { cursor: default; box-shadow: var(--tonic-glow); background: var(--tonic); border-color: transparent; color: #1a1020; transform: none; }
-.scale-hero__notes-hint { margin: -20px 0 24px; font-size: 0.78rem; color: var(--text-3); }
+.scale-hero__text .scale-hero__notes-hint { margin: -20px 0 24px; font-size: 0.78rem; color: var(--text-3); }
 @media (max-width: 760px) {
   .scale-hero__notes-hint { margin: -4px 0 14px; }
-  .hero-pick { grid-template-columns: repeat(4, 1fr); width: 100%; }
-  .scale-hero__caret { width: 26px; height: 26px; margin-bottom: 6px; }
 }
