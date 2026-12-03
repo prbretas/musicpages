@@ -79,6 +79,7 @@ musicpages/
 │   ├── script-exercises.js     # Exercícios de treino auditivo
 │   ├── script-info.js          # Guia "i" (explicações de cada seção)
 │   ├── script-tour.js          # Tour guiado pela tela (primeiros passos)
+│   ├── script-trails.js        # Trilhas de estudo (montam a tela e guiam passo a passo)
 │   ├── script-play-mode.js     # Tela cheia para tocar (celular/tablet)
 │   ├── script-analytics.js     # Estatísticas de uso (GoatCounter)
 │   ├── script-modes.js         # Guia dos modos gregos e das escalas

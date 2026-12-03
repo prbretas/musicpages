@@ -42,11 +42,18 @@ var Layout = (function () {
 
   var _state = { collapsed: {}, hidden: {} };
 
+  /** Partes que começam ocultas na primeira visita (são extensas; o menu ou "Personalizar tela" ligam). */
+  var DEFAULT_HIDDEN = ['backingSection', 'chordLibrarySection'];
+
   function _load() {
-    try {
-      var d = JSON.parse(window.localStorage.getItem(KEY) || 'null');
-      if (d && typeof d === 'object') _state = { collapsed: d.collapsed || {}, hidden: d.hidden || {} };
-    } catch (e) { /* ignore */ }
+    var d = null;
+    try { d = JSON.parse(window.localStorage.getItem(KEY) || 'null'); } catch (e) { /* ignore */ }
+    if (d && typeof d === 'object') {
+      _state = { collapsed: d.collapsed || {}, hidden: d.hidden || {} };
+    } else {
+      _state = { collapsed: {}, hidden: {} };
+      DEFAULT_HIDDEN.forEach(function (id) { _state.hidden[id] = true; });
+    }
   }
   function _save() {
     try { window.localStorage.setItem(KEY, JSON.stringify(_state)); } catch (e) { /* ignore */ }
