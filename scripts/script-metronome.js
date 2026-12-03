@@ -46,6 +46,25 @@ function ensureAudioContext() {
  * @param {number} time - tempo (s) no relógio do AudioContext
  * @param {string} kind - 'accent' | 'beat' | 'sub'
  */
+/** Volume do click (0–1), salvo no navegador. */
+let clickVolume = (function () {
+    try { const v = parseFloat(window.localStorage.getItem('musicpages-click-volume')); return isNaN(v) ? 0.8 : Math.min(1, Math.max(0, v)); } catch (e) { return 0.8; }
+}());
+
+function setClickVolume(v) {
+    clickVolume = Math.min(1, Math.max(0, parseFloat(v) || 0));
+    try { window.localStorage.setItem('musicpages-click-volume', String(clickVolume)); } catch (e) { /* ignore */ }
+    const out = document.getElementById('clickVolumeValue');
+    if (out) out.textContent = Math.round(clickVolume * 100) + '%';
+    const slider = document.getElementById('clickVolume');
+    if (slider && Number(slider.value) !== Math.round(clickVolume * 100)) slider.value = Math.round(clickVolume * 100);
+}
+
+/** Está tocando? (usado pela "Base para praticar") */
+function isMetronomePlaying() {
+    return isPlaying;
+}
+
 function scheduleClick(time, kind) {
     const osc = audioCtx.createOscillator();
     const gainNode = audioCtx.createGain();
@@ -54,7 +73,7 @@ function scheduleClick(time, kind) {
 
     osc.type = kind === 'sub' ? 'triangle' : 'sine';
     const freq = kind === 'accent' ? 1320 : (kind === 'beat' ? 880 : 660);
-    const vol = kind === 'accent' ? 1 : (kind === 'beat' ? 0.8 : 0.35);
+    const vol = (kind === 'accent' ? 1 : (kind === 'beat' ? 0.8 : 0.35)) * Math.max(0.0001, clickVolume);
     osc.frequency.setValueAtTime(freq, time);
 
     gainNode.gain.setValueAtTime(vol, time);
@@ -170,6 +189,10 @@ function setBPM(bpm) {
     if (bpmInput) bpmInput.value = tempoBPM;
     updateMetronomeDisplay();
     // Tocando: o scheduler usa tempoBPM no próximo tick — nada a reiniciar.
+    // Avisa outros módulos (ex.: Base para praticar) para seguirem o mesmo BPM
+    if (typeof document !== 'undefined' && typeof CustomEvent !== 'undefined') {
+        document.dispatchEvent(new CustomEvent('bpm-changed', { detail: { bpm: tempoBPM, source: 'metronome' } }));
+    }
 }
 
 /** Soma/subtrai no BPM (ex.: ±5). */
@@ -274,6 +297,7 @@ function startStopMetronome() {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+    setClickVolume(clickVolume); // reflete o volume salvo no slider
     const slider = document.getElementById('bpmSlider');
     if (slider) {
         slider.addEventListener('input', function () { setBPM(slider.value); });
