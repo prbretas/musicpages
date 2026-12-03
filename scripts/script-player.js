@@ -161,6 +161,13 @@ var StudyPlayer = (function () {
     _audio.playbackRate = _rate;
     _resetLoop();
     $('#spFileName').textContent = file.name;
+    $('#spFileMeta').textContent = Math.round(file.size / 1024 / 1024 * 10) / 10 + ' MB';
+    $('#spDrop').hidden = true;
+    $('#spFileCard').hidden = false;
+    _audio.addEventListener('loadedmetadata', function onMeta() {
+      _audio.removeEventListener('loadedmetadata', onMeta);
+      _paintFileMeta();
+    });
     var known = _recallBpm();
     if (known) { setBpm(known); _status('BPM lembrado para este arquivo: ' + known + '.'); return; }
     _status('Analisando o BPM…');
@@ -272,6 +279,7 @@ var StudyPlayer = (function () {
     _paintRate();
     if (_clickOn && isPlaying()) _startClick(false);
     _rememberBpm();
+    if (_mode === 'file') _paintFileMeta();
   }
 
   function tap() {
@@ -342,6 +350,15 @@ var StudyPlayer = (function () {
     var k = _bpmKey();
     if (!k) return 0;
     return _loadBpms()[k] || 0;
+  }
+
+  function _paintFileMeta() {
+    var m = $('#spFileMeta');
+    if (!m || !_audio) return;
+    var parts = [];
+    if (isFinite(_audio.duration)) parts.push(fmt(_audio.duration));
+    if (_bpm) parts.push(_bpm + ' BPM');
+    m.textContent = parts.join(' \u00B7 ');
   }
 
   function _loadFavs() { try { return JSON.parse(window.localStorage.getItem('musicpages-player-favs') || '{}') || {}; } catch (e) { return {}; } }
@@ -482,8 +499,18 @@ var StudyPlayer = (function () {
       '    <p class="sp-note">O YouTube não deixa ler o áudio, então o BPM você digita ou bate no botão <b>Tap</b>. A velocidade muda sem alterar a afinação.</p>' +
       '  </div>' +
       '  <div id="spFilePane" class="sp-pane" hidden>' +
-      '    <div class="sp-row"><label class="btn-sm sp-file">Escolher arquivo<input id="spFile" type="file" accept="audio/*" hidden></label><span id="spFileName" class="sp-filename">Nenhum arquivo. Fica só no seu navegador — nada é enviado.</span></div>' +
-      '    <p class="sp-note">O BPM é detectado automaticamente (aproximado). A velocidade muda sem alterar a afinação.</p>' +
+      '    <div id="spDrop" class="sp-drop" role="button" tabindex="0" aria-label="Escolher ou soltar um arquivo de áudio">' +
+      '      <svg class="sp-drop__icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>' +
+      '      <div class="sp-drop__text"><b>Arraste a música para cá</b><span>ou</span></div>' +
+      '      <span class="btn-sm sp-drop__btn">Escolher arquivo (MP3, WAV, M4A…)</span>' +
+      '      <small class="sp-drop__hint">O arquivo fica só no seu navegador — nada é enviado. O BPM é detectado automaticamente.</small>' +
+      '      <input id="spFile" type="file" accept="audio/*" hidden>' +
+      '    </div>' +
+      '    <div id="spFileCard" class="sp-filecard" hidden>' +
+      '      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l12-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' +
+      '      <div class="sp-filecard__body"><b id="spFileName"></b><span id="spFileMeta" class="sp-muted"></span></div>' +
+      '      <button type="button" id="spFileChange" class="btn-xs btn-ghost">Trocar</button>' +
+      '    </div>' +
       '  </div>' +
       '  <div class="sp-transport">' +
       '    <button type="button" id="spPlay" class="btn-sm sp-play">▶ Tocar</button>' +
@@ -512,7 +539,19 @@ var StudyPlayer = (function () {
     $('#spLoadYt').addEventListener('click', function () { loadYouTube($('#spUrl').value); });
     $('#spFav').addEventListener('click', saveFavorite);
     $('#spUrl').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadYouTube($('#spUrl').value); });
-    $('#spFile').addEventListener('change', function (e) { loadFile(e.target.files && e.target.files[0]); });
+    $('#spFile').addEventListener('change', function (e) { loadFile(e.target.files && e.target.files[0]); e.target.value = ''; });
+    var drop = $('#spDrop');
+    drop.addEventListener('click', function () { $('#spFile').click(); });
+    drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#spFile').click(); } });
+    ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); }); });
+    drop.addEventListener('drop', function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f) return;
+      if (!/^audio\//.test(f.type) && !/\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(f.name)) { _status('Esse arquivo não parece ser de áudio (MP3, WAV, M4A, OGG, FLAC).'); return; }
+      loadFile(f);
+    });
+    $('#spFileChange').addEventListener('click', function () { $('#spFile').click(); });
 
     $('#spPlay').addEventListener('click', function () { if (isPlaying()) pause(); else play(); });
     $('#spSeek').addEventListener('input', function (e) { seek(Number(e.target.value)); });
