@@ -4313,3 +4313,40 @@ h2.has-collapse { display: flex; align-items: center; gap: 10px; flex-wrap: wrap
   body.sidebar-collapsed { padding-left: 0; }
   body.sidebar-collapsed .topbar { padding-left: 12px; }
 }
+
+/* =========================================================
+   Menu lateral: botão de recolher e barras de rolagem discretas
+   ========================================================= */
+.sidebar-collapse { padding: 0; }
+.sidebar-collapse svg { width: 16px; height: 16px; flex: 0 0 auto; }
+
+/* Barras de rolagem finas (página, menu, blocos) */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.35);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: rgba(148, 163, 184, 0.6); }
+body:not(.dark) { scrollbar-color: rgba(71, 85, 105, 0.35) transparent; }
+
+/* Menu: a barra só aparece ao passar o mouse */
+.app-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
+}
+.app-sidebar:hover { scrollbar-color: rgba(148, 163, 184, 0.35) transparent; }
+.app-sidebar::-webkit-scrollbar { width: 8px; }
+.app-sidebar::-webkit-scrollbar-thumb { background-color: transparent; }
+.app-sidebar:hover::-webkit-scrollbar-thumb { background-color: rgba(148, 163, 184, 0.35); }
+
+/* Grupos fechados ocupam menos; animação suave do chevron */
+.sidebar-group__title { user-select: none; }
+.sidebar-group__title::after { transition: transform 0.2s ease; }
