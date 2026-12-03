@@ -78,6 +78,7 @@ musicpages/
 │   ├── script-chord-library.js # Biblioteca de acordes
 │   ├── script-exercises.js     # Exercícios de treino auditivo
 │   ├── script-info.js          # Guia "i" (explicações de cada seção)
+│   ├── script-tour.js          # Tour guiado pela tela (primeiros passos)
 │   ├── script-play-mode.js     # Tela cheia para tocar (celular/tablet)
 │   ├── script-analytics.js     # Estatísticas de uso (GoatCounter)
 │   ├── script-modes.js         # Guia dos modos gregos e das escalas

@@ -62,7 +62,14 @@ var Onboarding = (function () {
     btn.className = 'btn-sm welcome__dismiss';
     btn.textContent = 'Entendi';
     btn.addEventListener('click', dismiss);
+    var tour = document.createElement('button');
+    tour.type = 'button';
+    tour.className = 'btn-sm welcome__tour';
+    tour.setAttribute('data-tour-start', '');
+    tour.textContent = 'Fazer o tour (2 min)';
+    tour.addEventListener('click', function () { dismiss(); });
     foot.appendChild(tip);
+    foot.appendChild(tour);
     foot.appendChild(btn);
 
     box.appendChild(head);

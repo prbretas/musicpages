@@ -4254,7 +4254,8 @@ h2.has-collapse { display: flex; align-items: center; gap: 10px; flex-wrap: wrap
 .is-hidden-part { display: none !important; }
 .app-sidebar a.is-dim, .tabbar a.is-dim { opacity: 0.45; }
 
-.sidebar-foot__layout {
+.sidebar-foot__layout,
+.sidebar-foot__tour {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -4358,4 +4359,42 @@ body:not(.dark) { scrollbar-color: rgba(71, 85, 105, 0.35) transparent; }
     border-right: 1px solid var(--glass-border);
   }
   body:not(.dark) .app-sidebar { background: #f8fafc; }
+}
+
+/* =====================================================================
+   Tour guiado (script-tour.js)
+   ===================================================================== */
+.tour { display: none; }
+.tour.is-on { display: block; }
+.tour__backdrop { position: fixed; inset: 0; z-index: 9000; }
+.tour__spot {
+  position: fixed; z-index: 9001; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.72), 0 0 0 2px var(--accent, #38bdf8);
+  transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease;
+}
+body:not(.dark) .tour__spot { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.55), 0 0 0 2px var(--accent, #0284c7); }
+.tour-target { position: relative; z-index: 9002; }
+.tour__box {
+  position: fixed; z-index: 9003; width: 380px; max-width: calc(100vw - 24px);
+  background: var(--bg-elev, #0f172a); color: var(--text, #e2e8f0);
+  border: 1px solid var(--glass-border, rgba(255,255,255,.12)); border-radius: 14px;
+  padding: 14px 16px 12px; box-shadow: 0 18px 48px rgba(0,0,0,.45);
+  transition: left .25s ease, top .25s ease;
+}
+body:not(.dark) .tour__box { background: #fff; color: #0f172a; box-shadow: 0 18px 48px rgba(15,23,42,.25); }
+.tour__step { font-size: .72rem; opacity: .65; margin-bottom: 4px; }
+.tour__title { margin: 0 0 6px; font-size: 1.05rem; line-height: 1.25; }
+.tour__text { margin: 0 0 12px; font-size: .9rem; line-height: 1.5; opacity: .92; }
+.tour__nav { display: flex; align-items: center; gap: 8px; }
+.tour__spacer { flex: 1; }
+.tour__prev:disabled { opacity: .4; cursor: default; }
+.tour__next { font-weight: 700; }
+body.tour-open { overflow-x: hidden; }
+.welcome__tour { font-weight: 700; margin-left: auto; background: var(--violet); border-color: var(--violet); color: #fff; }
+.welcome__tour:hover { filter: brightness(1.1); }
+.welcome__foot { flex-wrap: wrap; }
+.sidebar-foot__tour { margin-top: 6px; opacity: .85; }
+@media (max-width: 640px) {
+  .tour__box { left: 12px !important; right: 12px; width: auto !important; max-width: none; }
+  .tour__text { font-size: .86rem; }
 }
