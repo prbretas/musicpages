@@ -395,7 +395,7 @@ var CircleOfFifths = (function () {
   function highlightActiveKey(tonica, tipoEscala) {
     if (!_svgElement || !tonica) return;
     var sharpToFlat = { 'C#': 'Db', 'D#': 'Eb', 'G#': 'Ab', 'A#': 'Bb' };
-    var minorTypes = ['menor_natural', 'menor_harmonica', 'menor_melodica', 'eolio', 'dorico', 'frigio', 'locrio', 'pentatonica_menor', 'blues_menor'];
+    var minorTypes = ['menor_natural', 'menor_harmonica', 'menor_melodica', 'eolio', 'dorico', 'frigio', 'locrio', 'pentatonica_menor', 'blues_menor', 'menor_hungara'];
     var isMinor = minorTypes.indexOf(tipoEscala) !== -1;
     var keyName;
     if (isMinor) {
