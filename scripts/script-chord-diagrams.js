@@ -1850,11 +1850,15 @@ var ChordVisualizer = (function () {
       }
     }
 
-    // Clear previous content (keep the h2 title if present)
+    // Clear previous content (keep the h2 title and the collapse button, if present)
     var title = container.querySelector('h2');
+    var collapseBtn = container.querySelector(':scope > .collapse-btn');
     container.innerHTML = '';
     if (title) {
       container.appendChild(title);
+    }
+    if (collapseBtn) {
+      container.appendChild(collapseBtn);
     }
 
     // Offline indicator (Requirement 6.3)

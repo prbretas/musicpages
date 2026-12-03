@@ -4508,3 +4508,29 @@ body:not(.dark) .trail__kicker { color: var(--violet); }
 @media (max-width: 760px) {
   .scale-hero__notes-hint { margin: -4px 0 14px; }
 }
+
+/* =====================================================================
+   Topo: o controle principal da tonalidade ganha moldura
+   ===================================================================== */
+@media (min-width: 1100px) {
+  .key-picker {
+    flex: 0 1 auto;
+    padding: 4px 12px 4px 12px;
+    border-radius: 999px;
+    background: rgba(147, 51, 234, 0.10);
+    border: 1px solid rgba(147, 51, 234, 0.35);
+    gap: 10px;
+  }
+  body:not(.dark) .key-picker { background: rgba(147, 51, 234, 0.07); }
+  .key-label { font-size: 0.8rem; color: var(--text-2); }
+  .key-strip { background: var(--bg); }
+  body:not(.dark) .key-strip { background: #e2e8f0; }
+  .key-strip__btn--active,
+  .key-strip__btn--active:hover { transform: scale(1.12); font-size: 1rem; }
+}
+
+/* Deslizar no braço (script-fret-glide.js) */
+.fret-glide { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; }
+.fret-glide.is-on { background: var(--violet); border-color: var(--violet); color: #fff; }
+#fretboard.is-glide .note-cell-fret { touch-action: none; }
+#fretboard .note-cell-fret.is-gliding { outline: 2px solid #fff; outline-offset: 1px; }
