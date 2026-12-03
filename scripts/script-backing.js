@@ -58,6 +58,32 @@ var Backing = (function () {
   var _bpm = 90;
   var _beatsPerChord = 4;
   var _lastNotes = [];
+  var _withMetronome = false;
+  var _bpmInput = null;
+  var _bpmLabel = null;
+  var _syncing = false;
+
+  /** Ajusta o BPM da base e, se pedido, o do metrônomo (mesmo valor). */
+  function _setBpm(v, pushToMetronome) {
+    _bpm = Math.min(220, Math.max(40, Math.round(v) || 90));
+    if (_bpmInput && Number(_bpmInput.value) !== _bpm) _bpmInput.value = _bpm;
+    if (_bpmLabel) _bpmLabel.textContent = String(_bpm);
+    _save();
+    if (pushToMetronome && typeof window.setBPM === 'function' && !_syncing) {
+      _syncing = true;
+      try { window.setBPM(_bpm); } catch (e) { /* ignore */ }
+      _syncing = false;
+    }
+  }
+
+  /** Liga/desliga o metrônomo acompanhando a base. */
+  function _syncMetronome(on) {
+    if (typeof window.startStopMetronome !== 'function' || typeof window.isMetronomePlaying !== 'function') return;
+    if (typeof window.setBPM === 'function') { _syncing = true; try { window.setBPM(_bpm); } catch (e) { /* ignore */ } _syncing = false; }
+    var playing = window.isMetronomePlaying();
+    if (on && !playing) window.startStopMetronome();
+    if (!on && playing) window.startStopMetronome();
+  }
 
   // ------------------------------------------------------------------
   // Teoria
@@ -194,6 +220,9 @@ var Backing = (function () {
     _container.classList.add('is-playing');
     var btn = _container.querySelector('.bk-play');
     if (btn) btn.textContent = '■ Parar';
+    // O metrônomo passa a usar o BPM da base; se "junto" estiver ligado, começa com ela
+    if (typeof window.setBPM === 'function') { _syncing = true; try { window.setBPM(_bpm); } catch (e) { /* ignore */ } _syncing = false; }
+    if (_withMetronome) _syncMetronome(true);
     _tick();
   }
 
@@ -206,6 +235,7 @@ var Backing = (function () {
     var cards = _container.querySelectorAll('.bk-slot.is-now');
     for (var i = 0; i < cards.length; i++) cards[i].classList.remove('is-now');
     if (typeof AudioEngine !== 'undefined' && AudioEngine.stopAllNotes) AudioEngine.stopAllNotes();
+    if (_withMetronome) _syncMetronome(false);
   }
 
   // ------------------------------------------------------------------
@@ -296,13 +326,13 @@ var Backing = (function () {
   }
 
   function _save() {
-    try { window.localStorage.setItem('musicpages-backing', JSON.stringify({ slots: _slots, bpm: _bpm, beats: _beatsPerChord })); } catch (e) { /* ignore */ }
+    try { window.localStorage.setItem('musicpages-backing', JSON.stringify({ slots: _slots, bpm: _bpm, beats: _beatsPerChord, metro: _withMetronome })); } catch (e) { /* ignore */ }
   }
 
   function _load() {
     try {
       var d = JSON.parse(window.localStorage.getItem('musicpages-backing') || 'null');
-      if (d && Array.isArray(d.slots)) { _slots = d.slots.slice(0, 16); _bpm = d.bpm || 90; _beatsPerChord = d.beats || 4; }
+      if (d && Array.isArray(d.slots)) { _slots = d.slots.slice(0, 16); _bpm = d.bpm || 90; _beatsPerChord = d.beats || 4; _withMetronome = !!d.metro; }
     } catch (e) { /* ignore */ }
   }
 
@@ -376,11 +406,28 @@ var Backing = (function () {
     var bpmWrap = _h('label', 'bk-ctl');
     bpmWrap.appendChild(_h('span', '', 'BPM'));
     var bpm = document.createElement('input');
-    bpm.type = 'range'; bpm.min = 50; bpm.max = 180; bpm.value = _bpm; bpm.className = 'bk-range';
+    bpm.type = 'range'; bpm.min = 40; bpm.max = 220; bpm.value = _bpm; bpm.className = 'bk-range';
     var bpmVal = _h('b', '', String(_bpm));
-    bpm.addEventListener('input', function () { _bpm = Number(bpm.value); bpmVal.textContent = String(_bpm); _save(); });
+    bpm.addEventListener('input', function () { _setBpm(Number(bpm.value), true); });
     bpmWrap.appendChild(bpm); bpmWrap.appendChild(bpmVal);
     tr.appendChild(bpmWrap);
+    _bpmInput = bpm; _bpmLabel = bpmVal;
+
+    // Metrônomo junto: o click do metrônomo toca em sincronia com a base
+    var metro = _h('button', 'btn-sm bk-metro', '');
+    metro.type = 'button';
+    metro.setAttribute('aria-pressed', _withMetronome ? 'true' : 'false');
+    metro.classList.toggle('is-on', _withMetronome);
+    metro.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l3 18H6L9 3z"/><path d="M12 15 17 6"/></svg><span>Metrônomo junto</span>';
+    metro.title = 'Liga o click do metrônomo (mesmo BPM) junto com a base';
+    metro.addEventListener('click', function () {
+      _withMetronome = !_withMetronome;
+      metro.setAttribute('aria-pressed', _withMetronome ? 'true' : 'false');
+      metro.classList.toggle('is-on', _withMetronome);
+      _save();
+      if (_playing) _syncMetronome(_withMetronome);
+    });
+    tr.appendChild(metro);
 
     var beats = _h('div', 'segmented bk-beats');
     [2, 4, 8].forEach(function (n) {
@@ -452,6 +499,12 @@ var Backing = (function () {
     });
     window.setTimeout(function () { _collectField(); _renderFieldChips(); }, 400);
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
+    // Metrônomo mudou de BPM: a base acompanha (sem devolver o evento)
+    document.addEventListener('bpm-changed', function (e) {
+      if (_syncing) return;
+      var v = e.detail && e.detail.bpm;
+      if (v) _setBpm(v, false);
+    });
   }
 
   if (typeof document !== 'undefined') {
