@@ -16,7 +16,7 @@ var PopupResize = (function () {
   'use strict';
 
   var MIN_W = 300, MIN_H = 220;
-  var KEY = 'musicpages-popup-geom';
+  var KEY = 'musicpages-popup-geom-v2'; // v2: descarta geometrias salvas por versões com CSS quebrado
 
   function _isMobile() {
     return window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
@@ -61,6 +61,12 @@ var PopupResize = (function () {
     var all = _load();
     var g = all[popup.id];
     if (!g) return;
+    // Geometria suspeita (canto 0,0 ou menor que o mínimo): ignora e apaga
+    if (!(g.width >= MIN_W && g.height >= MIN_H && g.left >= 0 && g.top >= 0 && (g.left > 0 || g.top > 0))) {
+      delete all[popup.id];
+      _save(all);
+      return;
+    }
     // Espera o FloatingPopup centralizar (ele faz isso no open) e então aplica
     window.setTimeout(function () { _apply(popup, _clampGeom(g)); }, 0);
   }
@@ -104,7 +110,13 @@ var PopupResize = (function () {
     // Ao soltar o cabeçalho depois de arrastar, lembra a posição
     var header = popup.querySelector('.popup-header');
     if (header) {
-      header.addEventListener('pointerup', function () { window.setTimeout(function () { _remember(popup); }, 0); });
+      var downAt = null;
+      header.addEventListener('pointerdown', function (e) { downAt = { x: e.clientX, y: e.clientY }; });
+      header.addEventListener('pointerup', function (e) {
+        var moved = downAt && (Math.abs(e.clientX - downAt.x) > 4 || Math.abs(e.clientY - downAt.y) > 4);
+        downAt = null;
+        if (moved) window.setTimeout(function () { _remember(popup); }, 0);
+      });
     }
 
     // Restaura quando o popup aparece (o FloatingPopup alterna style.display)
