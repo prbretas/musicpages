@@ -200,8 +200,46 @@ var Layout = (function () {
     if (root) _wirePanel(root);
   }
 
+  // ------------------------------------------------------------------
+  // Menu lateral recolhível (desktop)
+  // ------------------------------------------------------------------
+  var SB_KEY = 'musicpages-sidebar-collapsed';
+  function _isDesktop() { return window.matchMedia && window.matchMedia('(min-width: 1100px)').matches; }
+
+  function setSidebarCollapsed(on) {
+    document.body.classList.toggle('sidebar-collapsed', !!on);
+    try { window.localStorage.setItem(SB_KEY, on ? '1' : '0'); } catch (e) { /* ignore */ }
+    var t = document.getElementById('sidebarToggle');
+    if (t && _isDesktop()) {
+      t.setAttribute('aria-expanded', on ? 'false' : 'true');
+      t.title = on ? 'Abrir menu' : 'Recolher menu';
+    }
+    window.setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 280);
+  }
+  function toggleSidebar() { setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed')); }
+
+  function _initSidebar() {
+    var saved = false;
+    try { saved = window.localStorage.getItem(SB_KEY) === '1'; } catch (e) { /* ignore */ }
+    if (saved) document.body.classList.add('sidebar-collapsed');
+    var col = document.querySelector('[data-sidebar-collapse]');
+    if (col) col.addEventListener('click', function () { setSidebarCollapsed(true); });
+    // No desktop, o botão ☰ do topo abre o menu recolhido (no celular, continua abrindo a gaveta)
+    var t = document.getElementById('sidebarToggle');
+    if (t) {
+      t.addEventListener('click', function (e) {
+        if (!_isDesktop()) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        toggleSidebar();
+      }, true);
+      if (_isDesktop()) t.setAttribute('aria-expanded', saved ? 'false' : 'true');
+    }
+  }
+
   function init() {
     _load();
+    _initSidebar();
     _addCollapseButtons();
     _applyHidden();
     var opens = document.querySelectorAll('[data-layout-open]');
@@ -225,7 +263,7 @@ var Layout = (function () {
     else init();
   }
 
-  return { init: init, openPanel: openPanel, toggleCollapse: toggleCollapse, setHidden: setHidden, applyPreset: applyPreset, PARTS: PARTS, PRESETS: PRESETS };
+  return { init: init, toggleSidebar: toggleSidebar, setSidebarCollapsed: setSidebarCollapsed, openPanel: openPanel, toggleCollapse: toggleCollapse, setHidden: setHidden, applyPreset: applyPreset, PARTS: PARTS, PRESETS: PRESETS };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {
