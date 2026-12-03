@@ -31,6 +31,7 @@ var StudyPlayer = (function () {
   var _clickOn = false;
   var _musicVol = 0.9;
   var _syncingBpm = false;
+  var _currentFile = null;
   var _uiTimer = null;
   var _taps = [];
   var _objectUrlName = '';
@@ -120,6 +121,10 @@ var StudyPlayer = (function () {
         },
         onStateChange: function (e) {
           if (e.data === 1) _onPlay(); else _onPauseLike();
+          try {
+            var vd = _yt.getVideoData && _yt.getVideoData();
+            if (vd && vd.video_id && vd.title) _touchHistory(vd.video_id, { title: vd.title });
+          } catch (err) { /* ignore */ }
         },
         onError: function () { _status('Esse vídeo não pode ser incorporado. Tente outro link.'); }
       }
@@ -133,6 +138,7 @@ var StudyPlayer = (function () {
     _ytPending = id;
     var remembered = _recallBpm();
     if (remembered) setBpm(remembered);
+    _touchHistory(id, { bpm: remembered || 0 });
     if (_yt && _ytReady) { _yt.loadVideoById(id); _status(remembered ? 'Vídeo carregado. BPM lembrado: ' + remembered + '.' : 'Vídeo carregado. Defina o BPM (digite ou bata o tempo) e ligue o click.'); }
     else _loadYTApi();
     _resetLoop();
@@ -142,9 +148,12 @@ var StudyPlayer = (function () {
   // ------------------------------------------------------------------
   // Arquivo local
   // ------------------------------------------------------------------
-  function loadFile(file) {
+  function loadFile(file, fromStore) {
     if (!file) return;
     _setMode('file');
+    _currentFile = file;
+    var keep = $('#spKeep');
+    if (keep && fromStore) keep.checked = true; // já está guardado
     if (_audioUrl) { URL.revokeObjectURL(_audioUrl); _audioUrl = null; }
     if (!_audio) {
       _audio = new Audio();
@@ -169,12 +178,13 @@ var StudyPlayer = (function () {
       _paintFileMeta();
     });
     var known = _recallBpm();
-    if (known) { setBpm(known); _status('BPM lembrado para este arquivo: ' + known + '.'); return; }
+    if (known) { setBpm(known); _status('BPM lembrado para este arquivo: ' + known + '.'); _maybeKeep(file); return; }
     _status('Analisando o BPM…');
     _detectBpm(file).then(function (bpm) {
       if (bpm) { setBpm(bpm); _status('BPM detectado: ' + bpm + '. Ajuste se precisar; o click acompanha a velocidade.'); }
       else _status('Não consegui detectar o BPM — digite ou bata o tempo.');
-    }).catch(function () { _status('Não consegui analisar o arquivo — digite o BPM.'); });
+      _maybeKeep(file);
+    }).catch(function () { _status('Não consegui analisar o arquivo — digite o BPM.'); _maybeKeep(file); });
   }
 
   /**
@@ -296,6 +306,166 @@ var StudyPlayer = (function () {
   }
 
   // ------------------------------------------------------------------
+  // Histórico do YouTube (últimos 20) e arquivos guardados (IndexedDB)
+  // ------------------------------------------------------------------
+  var HIST_KEY = 'musicpages-player-history';
+  function _loadHist() { try { return JSON.parse(window.localStorage.getItem(HIST_KEY) || '[]') || []; } catch (e) { return []; } }
+  function _saveHist(h) { try { window.localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0, 20))); } catch (e) { /* ignore */ } }
+
+  function _touchHistory(id, extra) {
+    if (!id) return;
+    var h = _loadHist().filter(function (x) { return x.id !== id; });
+    var prev = _loadHist().filter(function (x) { return x.id === id; })[0] || {};
+    var item = { id: id, url: 'https://www.youtube.com/watch?v=' + id, title: prev.title || '', bpm: prev.bpm || 0, at: Date.now() };
+    if (extra) { if (extra.title) item.title = extra.title; if (extra.bpm) item.bpm = extra.bpm; }
+    h.unshift(item);
+    _saveHist(h);
+    _renderHistory();
+  }
+
+  function _ago(ts) {
+    var d = (Date.now() - ts) / 60000;
+    if (d < 60) return 'há ' + Math.max(1, Math.round(d)) + ' min';
+    if (d < 1440) return 'há ' + Math.round(d / 60) + ' h';
+    return 'há ' + Math.round(d / 1440) + ' d';
+  }
+
+  function _renderHistory() {
+    var box = $('#spHistory');
+    if (!box) return;
+    var h = _loadHist();
+    box.innerHTML = '';
+    if (!h.length) { box.hidden = true; return; }
+    box.hidden = false;
+    var head = _h('div', 'sp-block__t', 'Recentes <span class="sp-muted">(' + h.length + ')</span>');
+    var clear = _h('button', 'btn-xs btn-ghost', 'limpar');
+    clear.type = 'button';
+    clear.addEventListener('click', function () { _saveHist([]); _renderHistory(); });
+    head.appendChild(clear);
+    box.appendChild(head);
+    var list = _h('div', 'sp-hist');
+    h.forEach(function (it) {
+      var row = _h('button', 'sp-hist__item', '');
+      row.type = 'button';
+      row.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>' +
+        '<span class="sp-hist__title"></span><span class="sp-hist__meta"></span>';
+      row.querySelector('.sp-hist__title').textContent = it.title || it.url.replace('https://www.', '');
+      row.querySelector('.sp-hist__meta').textContent = (it.bpm ? it.bpm + ' BPM · ' : '') + _ago(it.at);
+      row.title = it.url;
+      row.addEventListener('click', function () { $('#spUrl').value = it.url; loadYouTube(it.url); if (it.bpm) setBpm(it.bpm); });
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+  }
+
+  // --- Arquivos guardados no navegador (IndexedDB) ---
+  var DB_NAME = 'musicpages-player', DB_STORE = 'files';
+  function _db() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) return reject(new Error('sem IndexedDB'));
+      var req = window.indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function () { var db = req.result; if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: 'name' }); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+  function _dbAll() {
+    return _db().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(DB_STORE, 'readonly'); var st = tx.objectStore(DB_STORE); var out = [];
+        var cur = st.openCursor();
+        cur.onsuccess = function () { var c = cur.result; if (c) { var v = c.value; out.push({ name: v.name, size: v.size, type: v.type, bpm: v.bpm || 0, at: v.at || 0 }); c.continue(); } else resolve(out); };
+        cur.onerror = function () { reject(cur.error); };
+      });
+    });
+  }
+  function _dbGet(name) {
+    return _db().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var req = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(name);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+  function _dbPut(rec) {
+    return _db().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var req = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(rec);
+        req.onsuccess = function () { resolve(true); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+  function _dbDel(name) {
+    return _db().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var req = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).delete(name);
+        req.onsuccess = function () { resolve(true); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+
+  function saveCurrentFile(file) {
+    if (!file) return Promise.resolve(false);
+    var rec = { name: file.name, size: file.size, type: file.type, blob: file, bpm: _bpm || 0, at: Date.now() };
+    return _dbPut(rec).then(function () {
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
+      _renderSavedFiles();
+      return true;
+    }).catch(function () { _status('Não consegui guardar o arquivo neste navegador (sem espaço ou modo privado).'); return false; });
+  }
+
+  /** Guarda o arquivo no navegador se a opção estiver marcada. */
+  function _maybeKeep(file) {
+    var keep = $('#spKeep');
+    if (keep && keep.checked && file) saveCurrentFile(file);
+  }
+
+  function _fmtSize(b) { return b > 1048576 ? (Math.round(b / 104857.6) / 10) + ' MB' : Math.round(b / 1024) + ' KB'; }
+
+  function _renderSavedFiles() {
+    var box = $('#spSaved');
+    if (!box) return;
+    _dbAll().then(function (items) {
+      box.innerHTML = '';
+      if (!items.length) { box.hidden = true; return; }
+      box.hidden = false;
+      items.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+      var total = items.reduce(function (acc, it) { return acc + (it.size || 0); }, 0);
+      var head = _h('div', 'sp-block__t', 'Arquivos guardados <span class="sp-muted">(' + items.length + ' · ' + _fmtSize(total) + ' neste navegador)</span>');
+      box.appendChild(head);
+      var list = _h('div', 'sp-hist');
+      items.forEach(function (it) {
+        var wrap = _h('div', 'sp-hist__wrap');
+        var row = _h('button', 'sp-hist__item', '');
+        row.type = 'button';
+        row.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l12-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' +
+          '<span class="sp-hist__title"></span><span class="sp-hist__meta"></span>';
+        row.querySelector('.sp-hist__title').textContent = it.name;
+        row.querySelector('.sp-hist__meta').textContent = (it.bpm ? it.bpm + ' BPM · ' : '') + _fmtSize(it.size) + (it.at ? ' · ' + _ago(it.at) : '');
+        row.addEventListener('click', function () {
+          _dbGet(it.name).then(function (rec) {
+            if (!rec || !rec.blob) { _status('Arquivo não encontrado no navegador.'); return; }
+            var f = rec.blob;
+            if (!(f instanceof File)) { try { f = new File([rec.blob], rec.name, { type: rec.type || 'audio/mpeg' }); } catch (e) { f = rec.blob; f.name = rec.name; } }
+            loadFile(f, true);
+            if (rec.bpm) setBpm(rec.bpm);
+          });
+        });
+        var x = _h('button', 'sp-fav__rm', '\u00D7');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Remover ' + it.name + ' do navegador');
+        x.addEventListener('click', function (e) { e.stopPropagation(); _dbDel(it.name).then(_renderSavedFiles); });
+        wrap.appendChild(row); wrap.appendChild(x);
+        list.appendChild(wrap);
+      });
+      box.appendChild(list);
+    }).catch(function () { box.hidden = true; });
+  }
+
+  // ------------------------------------------------------------------
   // Bases sugeridas por escala (busca no YouTube + favoritos salvos)
   // ------------------------------------------------------------------
   var EN_SCALE = {
@@ -337,6 +507,14 @@ var StudyPlayer = (function () {
     if (!k || !_bpm) return;
     var all = _loadBpms(); all[k] = _bpm;
     try { window.localStorage.setItem('musicpages-player-bpm', JSON.stringify(all)); } catch (e) { /* ignore */ }
+    if (_mode === 'file' && _objectUrlName) {
+      _dbGet(_objectUrlName).then(function (rec) { if (rec && rec.bpm !== _bpm) { rec.bpm = _bpm; _dbPut(rec).then(_renderSavedFiles); } }).catch(function () {});
+    }
+    if (_mode === 'youtube' && _ytPending) {
+      var hist = _loadHist(), hc = false;
+      hist.forEach(function (it) { if (it.id === _ytPending && it.bpm !== _bpm) { it.bpm = _bpm; hc = true; } });
+      if (hc) { _saveHist(hist); _renderHistory(); }
+    }
     // Favorito desta escala com o mesmo vídeo: guarda o BPM nele também
     if (_mode === 'youtube' && _ytPending) {
       var favs = _loadFavs(), changed = false;
@@ -493,6 +671,7 @@ var StudyPlayer = (function () {
       '    <button type="button" class="segmented__btn sp-tab" data-mode="file">Arquivo (MP3/WAV)</button>' +
       '  </div>' +
       '  <div id="spYtPane" class="sp-pane">' +
+      '    <div id="spHistory" class="sp-block sp-suggest" hidden></div>' +
       '    <div id="spSuggest" class="sp-block sp-suggest"></div>' +
       '    <div class="sp-row"><input id="spUrl" class="sp-input" type="url" placeholder="Cole o link do YouTube (youtube.com/watch?v=…)" aria-label="Link do YouTube"><button type="button" id="spLoadYt" class="btn-sm">Carregar</button><button type="button" id="spFav" class="btn-sm btn-ghost" title="Salvar este vídeo como base para a escala selecionada">\u2605 Salvar</button></div>' +
       '    <div class="sp-video"><div id="spYt"></div></div>' +
@@ -506,11 +685,13 @@ var StudyPlayer = (function () {
       '      <small class="sp-drop__hint">O arquivo fica só no seu navegador — nada é enviado. O BPM é detectado automaticamente.</small>' +
       '      <input id="spFile" type="file" accept="audio/*" hidden>' +
       '    </div>' +
+      '    <div id="spSaved" class="sp-block sp-suggest" hidden></div>' +
       '    <div id="spFileCard" class="sp-filecard" hidden>' +
       '      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l12-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' +
       '      <div class="sp-filecard__body"><b id="spFileName"></b><span id="spFileMeta" class="sp-muted"></span></div>' +
       '      <button type="button" id="spFileChange" class="btn-xs btn-ghost">Trocar</button>' +
       '    </div>' +
+      '    <label class="sp-keep"><input id="spKeep" type="checkbox" checked> Guardar neste navegador para abrir de novo depois (fica só no seu computador; remova quando quiser)</label>' +
       '  </div>' +
       '  <div class="sp-transport">' +
       '    <button type="button" id="spPlay" class="btn-sm sp-play">▶ Tocar</button>' +
@@ -552,6 +733,11 @@ var StudyPlayer = (function () {
       loadFile(f);
     });
     $('#spFileChange').addEventListener('click', function () { $('#spFile').click(); });
+    $('#spKeep').addEventListener('change', function (e) {
+      if (!_currentFile) return;
+      if (e.target.checked) saveCurrentFile(_currentFile);
+      else _dbDel(_currentFile.name).then(_renderSavedFiles).catch(function () {});
+    });
 
     $('#spPlay').addEventListener('click', function () { if (isPlaying()) pause(); else play(); });
     $('#spSeek').addEventListener('input', function (e) { seek(Number(e.target.value)); });
@@ -606,6 +792,8 @@ var StudyPlayer = (function () {
     if (ts && ts.value) _scale.tonica = ts.value;
     if (tt && tt.value) _scale.tipo = tt.value;
     _renderSuggestions();
+    _renderHistory();
+    _renderSavedFiles();
     document.addEventListener('scale-changed', function (e) {
       var d = e.detail || {};
       if (d.tonica) _scale.tonica = d.tonica;
