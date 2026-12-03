@@ -239,6 +239,47 @@ var ScaleHero = (function () {
     }
   };
 
+
+  // ------------------------------------------------------------------
+  // Exemplos brasileiros (MPB, bossa, samba, choro, forró, rock nacional).
+  // Aparecem primeiro, com a etiqueta BR. Por tônica quando a tonalidade
+  // é a mais tocada; 'default' vale para qualquer tônica.
+  // ------------------------------------------------------------------
+  var BR_EXEMPLOS = {
+    maior: {
+      'F':  ['"Garota de Ipanema" – Tom Jobim', '"Carinhoso" – Pixinguinha'],
+      'D':  ['"Wave" – Tom Jobim', '"Samba de Verão" – Marcos Valle'],
+      'C':  ['"Aquarela" – Toquinho', '"Trem das Onze" – Adoniran Barbosa'],
+      'G':  ['"Eduardo e Mônica" – Legião Urbana', '"País Tropical" – Jorge Ben Jor'],
+      'A':  ['"Evidências" – Chitãozinho & Xororó', '"Como É Grande o Meu Amor por Você" – Roberto Carlos'],
+      'E':  ['"Pro Dia Nascer Feliz" – Barão Vermelho', '"Tempo Perdido" – Legião Urbana'],
+      'default': ['"Garota de Ipanema" – Tom Jobim', '"Aquarela" – Toquinho', '"Carinhoso" – Pixinguinha', '"Eduardo e Mônica" – Legião Urbana']
+    },
+    jonico: { 'default': ['"Garota de Ipanema" – Tom Jobim', '"Aquarela" – Toquinho'] },
+    menor_natural: {
+      'D':  ['"Chega de Saudade" (1ª parte) – Jobim & Vinicius', '"Construção" – Chico Buarque'],
+      'A':  ['"O Que Será (À Flor da Pele)" – Chico Buarque', '"Tico-Tico no Fubá" – Zequinha de Abreu'],
+      'E':  ['"Que País É Este" – Legião Urbana', '"Exagerado" – Cazuza'],
+      'default': ['"Chega de Saudade" (1ª parte) – Jobim & Vinicius', '"O Que Será" – Chico Buarque', '"Que País É Este" – Legião Urbana', '"Cálice" – Chico Buarque & Gilberto Gil']
+    },
+    eolio: { 'default': ['"Chega de Saudade" (1ª parte) – Jobim & Vinicius', '"Que País É Este" – Legião Urbana'] },
+    menor_harmonica: { 'default': ['"Tico-Tico no Fubá" – Zequinha de Abreu (choro)', '"Chega de Saudade" – cadência A7 → Dm', '"Odeon" – Ernesto Nazareth (trechos)'] },
+    menor_melodica: { 'default': ['"Insensatez" – Tom Jobim (trechos)', '"Retrato em Branco e Preto" – Jobim & Chico (trechos)'] },
+    dorico: { 'default': ['"Mas Que Nada" – Jorge Ben Jor (vamp Am7–D7)', '"Berimbau" – Baden Powell & Vinicius', '"Upa, Neguinho" – Edu Lobo (trechos)'] },
+    frigio: { 'default': ['"Frevo Mulher" – Zé Ramalho (E frígio: Em–F)', '"Chão de Giz" – Zé Ramalho (trechos)', 'Capoeira e maracatu (melodias com 2ª menor)'] },
+    lidio: { 'default': ['"Bebê" – Hermeto Pascoal (trechos)', 'Baião com 4ª aumentada (lídio b7) – Luiz Gonzaga (trechos)'] },
+    mixolidio: { 'default': ['"Asa Branca" – Luiz Gonzaga (sabor mixolídio do baião)', '"Baião" – Luiz Gonzaga', '"Xote das Meninas" – Luiz Gonzaga (trechos)', 'Forró nordestino em geral (baião, xote)'] },
+    locrio: { 'default': ['Raro na música brasileira — aparece em passagens de jazz e MPB instrumental'] },
+    pentatonica_maior: { 'default': ['"Trem Bala" – Ana Vilela (melodia)', '"Asa Branca" – melodia (trechos)', 'Toadas e cantigas de roda'] },
+    pentatonica_menor: { 'default': ['"Blues da Piedade" – Cazuza', '"Rock das Aranhas" – Raul Seixas', '"Pelados em Santos" – Mamonas Assassinas (solos)'] },
+    blues_maior: { 'default': ['"Rock das Aranhas" – Raul Seixas', '"Maluco Beleza" – Raul Seixas (trechos)'] },
+    blues_menor: { 'default': ['"Blues da Piedade" – Cazuza', '"Lanterna dos Afogados" – Paralamas (solos)', 'Blues nacional: Blues Etílicos, Celso Blues Boy'] },
+    tons_inteiros: { 'default': ['"Chovendo na Roseira" – Tom Jobim (trechos)', 'Introduções e transições em Hermeto Pascoal'] },
+    cromatica: { 'default': ['"Brasileirinho" – Waldir Azevedo (passagens cromáticas)', '"Apanhei-te, Cavaquinho" – Ernesto Nazareth'] },
+    diminuta_tom_e_semitom: { 'default': ['Passagens de choro e samba-jazz (dominantes alteradas)'] },
+    diminuta_semitom_e_tom: { 'default': ['Dominantes em choro e bossa (ex.: "Desafinado" – Jobim, trechos)'] }
+  };
+
   // Nomes de exibição das tônicas
   var TONICA_LABELS = {
     'C': 'C', 'C#': 'C# / Db', 'D': 'D', 'D#': 'D# / Eb',
@@ -262,7 +303,16 @@ var ScaleHero = (function () {
 
     var data = SCALE_DATA[tipoEscala] || SCALE_DATA['maior'];
     var tonicaLabel = TONICA_LABELS[tonica] || tonica;
-    var exemplos = (data.exemplos && (data.exemplos[tonica] || data.exemplos['default'])) || [];
+    // As listas por tônica usam a grafia com bemol para A#/D#/G# ("Bb", "Eb", "Ab")
+    var FLAT_KEY = { 'A#': 'Bb', 'D#': 'Eb', 'G#': 'Ab', 'C#': 'Db', 'F#': 'Gb' };
+    function pick(map) {
+      if (!map) return [];
+      return map[tonica] || map[FLAT_KEY[tonica]] || map['default'] || [];
+    }
+    var exemplos = pick(data.exemplos);
+    var brList = pick(BR_EXEMPLOS[tipoEscala]);
+    // Brasileiras primeiro (com etiqueta), depois as internacionais
+    exemplos = brList.map(function (ex) { return '<span class="ex-br" title="Música brasileira">BR</span>' + ex; }).concat(exemplos);
     var scaleNotes = notes || _lastNotes || [];
 
     var exemplosHTML = exemplos.map(function (ex) {
