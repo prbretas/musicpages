@@ -200,7 +200,37 @@ var ModesGuide = (function () {
     html += '</tbody></table></div>' +
       '<p class="mg-brilho">Do mais "claro" ao mais "escuro": Lídio → Jônio → Mixolídio → Dórico → Eólio → Frígio → Lócrio. Cada passo abaixa uma nota em um semitom.</p>';
 
-    // 5) Como praticar
+    // 5) Mesma tônica, outros climas (modos paralelos) — "E menor" não diz
+    //    qual: eólio, dórico ou frígio, cada um de uma tonalidade-mãe
+    html += '<h4>Quero ' + esc(ctx.tonica) + ' em outro clima — modos com a mesma tônica</h4>' +
+      '<p>"' + esc(ctx.tonica) + ' maior" ou "' + esc(ctx.tonica) + ' menor" ainda não diz qual modo: há três de cada tipo, e cada um vem de uma tonalidade-mãe diferente. ' +
+      'Só uma nota muda entre eles (em rosa).</p>' +
+      '<div class="mg-table-wrap"><table class="mg-table"><thead><tr><th>Tipo</th><th>Modo</th><th>Notas</th><th>Vem de</th><th>Clima</th><th></th></tr></thead><tbody>';
+    var t0 = pc(ctx.tonica);
+    var order = [3, 0, 4, 1, 5, 2, 6]; // lídio, jônio, mixo, dórico, eólio, frígio, lócrio (do mais claro ao mais escuro)
+    order.forEach(function (mi) {
+      var d = MODES[mi];
+      var parentRoot = (t0 - [0, 2, 4, 5, 7, 9, 11][mi] + 12) % 12;
+      var parentNm = pretty(noteName(parentRoot, ctx.flat));
+      var relMinor = pretty(noteName(parentRoot + 9, ctx.flat));
+      var notes = d.intervalos.map(function (iv) { return pretty(noteName(t0 + iv, ctx.flat)); });
+      var ci = d.caracteristica != null ? d.caracteristica - 1 : null;
+      var tipo = d.familia === 'maior' ? 'maior' : d.familia === 'menor' ? 'menor' : 'diminuto';
+      html += '<tr class="' + (mi === ctx.modeIdx ? 'is-current' : '') + '">' +
+        '<td class="mg-grau">' + tipo + '</td>' +
+        '<td class="mg-modo"><strong>' + esc(ctx.tonica + ' ' + d.nome) + '</strong><small>' + d.formula + '</small></td>' +
+        '<td>' + _notesRow(notes, ci) + '</td>' +
+        '<td class="mg-modo"><strong>' + esc(parentNm) + ' maior</strong><small>= ' + esc(relMinor) + ' menor · ' + d.grau + 'º grau</small></td>' +
+        '<td class="mg-carater">' + esc(d.cor.split('.')[0]) + '.</td>' +
+        '<td><button type="button" class="btn-xs mg-play" data-root="' + t0 + '" data-mode="' + d.id + '" aria-label="Ouvir ' + esc(ctx.tonica + ' ' + d.nome) + '">▶</button></td>' +
+        '</tr>';
+    });
+    html += '</tbody></table></div>' +
+      '<p class="mg-brilho">Exemplo: "E menor" pode ser E eólio (de G maior), E dórico (de D maior) ou E frígio (de C maior). ' +
+      'Tocar ' + esc(ctx.tonica) + ' menor "normal" é tocar ' + esc(ctx.tonica) + ' eólio — dois nomes para a mesma coisa. ' +
+      'E não precisa "pensar na mãe" para tocar: a tonalidade-mãe explica o parentesco e ajuda a achar os shapes no braço; quem define o que se ouve é o acorde que está soando.</p>';
+
+    // 6) Como praticar
     html += '<h4>Como ouvir o modo de verdade</h4>' +
       '<ol>' +
       '<li>Toque (ou deixe soando) o acorde <strong>' + esc(ctx.tonica + m.acorde) + '</strong> — ele fixa ' + esc(ctx.tonica) + ' como casa.</li>' +
