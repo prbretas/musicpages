@@ -29,11 +29,8 @@ var StudyPlayer = (function () {
   var _loopOn = false;
   var _bpm = 0;
   var _clickOn = false;
-  var _clickVol = 0.6;
   var _musicVol = 0.9;
-  var _clickTimer = null;
-  var _clickNext = 0;            // tempo (ctx) do próximo click
-  var _clickBeat = 0;
+  var _syncingBpm = false;
   var _uiTimer = null;
   var _taps = [];
   var _objectUrlName = '';
@@ -134,7 +131,9 @@ var StudyPlayer = (function () {
     if (!id) { _status('Cole um link do YouTube válido (youtube.com/watch?v=… ou youtu.be/…).'); return; }
     _setMode('youtube');
     _ytPending = id;
-    if (_yt && _ytReady) { _yt.loadVideoById(id); _status('Vídeo carregado. Defina o BPM (digite ou bata o tempo) e ligue o click.'); }
+    var remembered = _recallBpm();
+    if (remembered) setBpm(remembered);
+    if (_yt && _ytReady) { _yt.loadVideoById(id); _status(remembered ? 'Vídeo carregado. BPM lembrado: ' + remembered + '.' : 'Vídeo carregado. Defina o BPM (digite ou bata o tempo) e ligue o click.'); }
     else _loadYTApi();
     _resetLoop();
     try { window.localStorage.setItem('musicpages-player-yt', url); } catch (e) { /* ignore */ }
@@ -162,6 +161,8 @@ var StudyPlayer = (function () {
     _audio.playbackRate = _rate;
     _resetLoop();
     $('#spFileName').textContent = file.name;
+    var known = _recallBpm();
+    if (known) { setBpm(known); _status('BPM lembrado para este arquivo: ' + known + '.'); return; }
     _status('Analisando o BPM…');
     _detectBpm(file).then(function (bpm) {
       if (bpm) { setBpm(bpm); _status('BPM detectado: ' + bpm + '. Ajuste se precisar; o click acompanha a velocidade.'); }
@@ -221,61 +222,56 @@ var StudyPlayer = (function () {
   }
 
   // ------------------------------------------------------------------
-  // Click (metrônomo por cima da música)
+  // Click = o metrônomo da página (um só click, com compasso/subdivisão/volume
+  // configuráveis lá). O player só liga/desliga e mantém o BPM efetivo.
   // ------------------------------------------------------------------
-  function _ctx() { return (typeof AudioEngine !== 'undefined' && AudioEngine.getAudioContext) ? AudioEngine.getAudioContext() : null; }
-
-  function _clickSound(time, accent) {
-    var ctx = _ctx();
-    if (!ctx) return;
-    var osc = ctx.createOscillator();
-    var g = ctx.createGain();
-    osc.type = 'square';
-    osc.frequency.value = accent ? 1600 : 1100;
-    g.gain.setValueAtTime(0.0001, time);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, _clickVol * (accent ? 0.5 : 0.35)), time + 0.002);
-    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(time); osc.stop(time + 0.06);
+  function _metroAvailable() {
+    return typeof window.startStopMetronome === 'function' && typeof window.isMetronomePlaying === 'function' && typeof window.setBPM === 'function';
   }
+  function _effectiveBpm() { return Math.round(_bpm * _rate); }
 
-  function _clickLoop() {
-    var ctx = _ctx();
-    if (!ctx || !_clickOn || !_bpm) return;
-    var interval = 60 / (_bpm * _rate);
-    while (_clickNext < ctx.currentTime + 0.12) {
-      _clickSound(_clickNext, _clickBeat % 4 === 0);
-      _clickNext += interval;
-      _clickBeat++;
-    }
-    _clickTimer = window.setTimeout(_clickLoop, 40);
-  }
-
+  /** Liga o metrônomo no BPM efetivo (reinicia para alinhar no tempo 1 se resync). */
   function _startClick(resync) {
-    var ctx = _ctx();
-    if (!ctx || !_bpm) return;
-    if (ctx.state === 'suspended') ctx.resume();
-    window.clearTimeout(_clickTimer);
-    if (resync || !_clickNext || _clickNext < ctx.currentTime) { _clickNext = ctx.currentTime + 0.05; _clickBeat = 0; }
-    _clickLoop();
+    if (!_metroAvailable() || !_bpm) return;
+    _syncingBpm = true;
+    try { window.setBPM(_effectiveBpm()); } catch (e) { /* ignore */ }
+    _syncingBpm = false;
+    if (window.isMetronomePlaying()) {
+      if (resync) { window.startStopMetronome(); window.startStopMetronome(); }
+    } else {
+      window.startStopMetronome();
+    }
   }
 
-  function _stopClick() { window.clearTimeout(_clickTimer); _clickTimer = null; }
+  function _stopClick() {
+    if (_metroAvailable() && window.isMetronomePlaying()) window.startStopMetronome();
+  }
 
   function setClick(on) {
     _clickOn = !!on;
     var b = $('#spClick');
     if (b) { b.setAttribute('aria-pressed', _clickOn ? 'true' : 'false'); b.classList.toggle('is-on', _clickOn); }
-    if (_clickOn && isPlaying()) _startClick(true); else _stopClick();
+    if (_clickOn) {
+      if (!_bpm) { _status('Defina o BPM (digite ou use o Tap) para ligar o click.'); _clickOn = false; if (b) { b.setAttribute('aria-pressed', 'false'); b.classList.remove('is-on'); } return; }
+      if (isPlaying()) _startClick(true);
+    } else {
+      _stopClick();
+    }
   }
 
-  function syncClick() { if (_clickOn) _startClick(true); else { setClick(true); } }
+  function syncClick() { if (_clickOn) _startClick(true); else setClick(true); }
+
+  function openMetronome() {
+    var item = document.querySelector('[data-popup="metronome"]');
+    if (item) item.click();
+  }
 
   function setBpm(v) {
     _bpm = Math.max(0, Math.round(v || 0));
     var inp = $('#spBpm'); if (inp && String(inp.value) !== String(_bpm)) inp.value = _bpm || '';
     _paintRate();
     if (_clickOn && isPlaying()) _startClick(false);
+    _rememberBpm();
   }
 
   function tap() {
@@ -288,7 +284,7 @@ var StudyPlayer = (function () {
       setBpm(60000 / d);
     }
     if (_taps.length > 8) _taps.shift();
-    _startClick(true);
+    if (_clickOn && isPlaying()) _startClick(true);
   }
 
   // ------------------------------------------------------------------
@@ -322,6 +318,32 @@ var StudyPlayer = (function () {
     return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(_query(style));
   }
 
+  // BPM lembrado por vídeo (id) e por arquivo (nome)
+  function _bpmKey() {
+    if (_mode === 'youtube') return _ytPending ? 'yt:' + _ytPending : null;
+    return _objectUrlName ? 'file:' + _objectUrlName : null;
+  }
+  function _loadBpms() { try { return JSON.parse(window.localStorage.getItem('musicpages-player-bpm') || '{}') || {}; } catch (e) { return {}; } }
+  function _rememberBpm() {
+    var k = _bpmKey();
+    if (!k || !_bpm) return;
+    var all = _loadBpms(); all[k] = _bpm;
+    try { window.localStorage.setItem('musicpages-player-bpm', JSON.stringify(all)); } catch (e) { /* ignore */ }
+    // Favorito desta escala com o mesmo vídeo: guarda o BPM nele também
+    if (_mode === 'youtube' && _ytPending) {
+      var favs = _loadFavs(), changed = false;
+      Object.keys(favs).forEach(function (sk) {
+        favs[sk].forEach(function (f) { if (f.id === _ytPending && f.bpm !== _bpm) { f.bpm = _bpm; changed = true; } });
+      });
+      if (changed) _saveFavs(favs);
+    }
+  }
+  function _recallBpm() {
+    var k = _bpmKey();
+    if (!k) return 0;
+    return _loadBpms()[k] || 0;
+  }
+
   function _loadFavs() { try { return JSON.parse(window.localStorage.getItem('musicpages-player-favs') || '{}') || {}; } catch (e) { return {}; } }
   function _saveFavs(f) { try { window.localStorage.setItem('musicpages-player-favs', JSON.stringify(f)); } catch (e) { /* ignore */ } }
 
@@ -334,7 +356,7 @@ var StudyPlayer = (function () {
     var favs = _loadFavs();
     var key = _scaleKey();
     favs[key] = (favs[key] || []).filter(function (f) { return f.id !== id; });
-    favs[key].unshift({ id: id, name: (name || '').trim() || ('Base ' + (favs[key].length + 1)), url: 'https://www.youtube.com/watch?v=' + id });
+    favs[key].unshift({ id: id, name: (name || '').trim() || ('Base ' + (favs[key].length + 1)), url: 'https://www.youtube.com/watch?v=' + id, bpm: _bpm || 0 });
     favs[key] = favs[key].slice(0, 12);
     _saveFavs(favs);
     _renderSuggestions();
@@ -353,10 +375,10 @@ var StudyPlayer = (function () {
     if (favs.length) {
       var fr = _h('div', 'sp-row sp-favs');
       favs.forEach(function (f) {
-        var b = _h('button', 'chip sp-fav', '\u2605 ' + f.name);
+        var b = _h('button', 'chip sp-fav', '\u2605 ' + f.name + (f.bpm ? ' <small>' + f.bpm + ' BPM</small>' : ''));
         b.type = 'button';
-        b.title = f.url;
-        b.addEventListener('click', function () { $('#spUrl').value = f.url; loadYouTube(f.url); });
+        b.title = f.url + (f.bpm ? ' \u00B7 ' + f.bpm + ' BPM' : '');
+        b.addEventListener('click', function () { $('#spUrl').value = f.url; loadYouTube(f.url); if (f.bpm) setBpm(f.bpm); });
         var x = _h('button', 'sp-fav__rm', '\u00D7');
         x.type = 'button';
         x.setAttribute('aria-label', 'Remover ' + f.name);
@@ -417,7 +439,7 @@ var StudyPlayer = (function () {
     var p = $('#spPlay'); if (p) p.textContent = '❚❚ Pausar';
   }
   function _onPauseLike() {
-    _stopClick();
+    if (_clickOn) _stopClick();
     window.clearInterval(_uiTimer);
     _tickUI();
     var p = $('#spPlay'); if (p) p.textContent = '▶ Tocar';
@@ -475,11 +497,10 @@ var StudyPlayer = (function () {
       '      <div class="sp-row"><button type="button" id="spA" class="btn-sm">A</button><button type="button" id="spB" class="btn-sm">B</button><button type="button" id="spLoop" class="btn-sm" aria-pressed="false" disabled>Repetir A–B</button><button type="button" id="spLoopClear" class="btn-xs btn-ghost">limpar</button></div>' +
       '      <p class="sp-note">Toque <b>A</b> no início do trecho e <b>B</b> no fim; ligue "Repetir".</p></div>' +
       '    <div class="sp-block"><div class="sp-block__t">Click (metrônomo por cima)</div>' +
-      '      <div class="sp-row"><label class="sp-lbl">BPM <input id="spBpm" class="sp-input sp-input--sm" type="number" min="30" max="300" placeholder="—"></label><button type="button" id="spTap" class="btn-sm">Tap</button><button type="button" id="spClick" class="btn-sm" aria-pressed="false">Click</button><button type="button" id="spSync" class="btn-xs btn-ghost" title="Alinha o click com o tempo 1 (aperte no tempo forte)">Sincronizar no 1</button></div>' +
-      '      <p class="sp-note">O click segue a velocidade: a 75% ele toca a 75% do BPM.</p></div>' +
-      '    <div class="sp-block"><div class="sp-block__t">Volumes</div>' +
-      '      <label class="sp-vol">Música <input id="spMusicVol" type="range" min="0" max="100" value="90"></label>' +
-      '      <label class="sp-vol">Click <input id="spClickVol" type="range" min="0" max="100" value="60"></label></div>' +
+      '      <div class="sp-row"><label class="sp-lbl">BPM <input id="spBpm" class="sp-input sp-input--sm" type="number" min="30" max="300" placeholder="—"></label><button type="button" id="spTap" class="btn-sm">Tap</button><button type="button" id="spClick" class="btn-sm" aria-pressed="false">Click</button><button type="button" id="spSync" class="btn-xs btn-ghost" title="Reinicia o click no tempo 1 (aperte no tempo forte)">Sincronizar no 1</button></div>' +
+      '      <p class="sp-note">O click é o metrônomo da página, no BPM efetivo (a 75% toca a 75% do BPM). Compasso, subdivisão (colcheias, tercinas…) e volume: <button type="button" id="spOpenMetro" class="sp-link">abrir metrônomo</button>.</p></div>' +
+      '    <div class="sp-block"><div class="sp-block__t">Volume da música</div>' +
+      '      <label class="sp-vol">Música <input id="spMusicVol" type="range" min="0" max="100" value="90"></label></div>' +
       '  </div>' +
       '  <p id="spStatus" class="sp-status" aria-live="polite">Cole um link do YouTube ou escolha um arquivo.</p>' +
       '</div>';
@@ -510,7 +531,7 @@ var StudyPlayer = (function () {
     $('#spSync').addEventListener('click', syncClick);
 
     $('#spMusicVol').addEventListener('input', function (e) { setMusicVol(Number(e.target.value) / 100); });
-    $('#spClickVol').addEventListener('input', function (e) { _clickVol = Number(e.target.value) / 100; });
+    $('#spOpenMetro').addEventListener('click', openMetronome);
 
     try {
       var last = window.localStorage.getItem('musicpages-player-yt');
@@ -561,7 +582,7 @@ var StudyPlayer = (function () {
     else window.setTimeout(init, 0);
   }
 
-  return { init: init, saveFavorite: saveFavorite, searchQuery: _query, loadYouTube: loadYouTube, loadFile: loadFile, parseYouTubeId: parseYouTubeId, setBpm: setBpm, setRate: setRate, setClick: setClick, tap: tap };
+  return { init: init, openMetronome: openMetronome, saveFavorite: saveFavorite, searchQuery: _query, loadYouTube: loadYouTube, loadFile: loadFile, parseYouTubeId: parseYouTubeId, setBpm: setBpm, setRate: setRate, setClick: setClick, tap: tap };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {
