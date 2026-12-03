@@ -99,6 +99,18 @@ var InfoGuide = (function () {
         '<p>As teclas em azul pertencem à escala ativa; a tônica fica em âmbar. Escolha um acorde nos chips para ver as notas dele nas teclas — a fundamental em vermelho.</p>' +
         '<p><strong>Oitava:</strong> a mesma nota repete a cada 12 teclas, mais aguda. Use − e + para deslocar o teclado e ouvir a escala em outra região.</p>'
     },
+    backingSection: {
+      title: 'Base para praticar',
+      html:
+        '<p>Improvisar é escolher notas que combinam com o acorde que está soando. Esta seção faz a parte do "acorde soando": você monta uma <strong>sequência de acordes</strong> e ela toca em loop, para você tocar por cima no braço ou no teclado.</p>' +
+        '<ul>' +
+        '<li><strong>Progressões prontas</strong>: as mais usadas (I–IV–V, ii–V–I, blues, cadência andaluza…), sempre na tônica escolhida no topo.</li>' +
+        '<li><strong>Acordes da escala</strong>: um clique adiciona o acorde do campo harmônico à base.</li>' +
+        '<li><strong>Montar acorde</strong>: qualquer fundamental e tipo (7, m7, sus4, 7(b9), power chord…).</li>' +
+        '</ul>' +
+        '<p><strong>Escalas que cabem:</strong> para o acorde selecionado, a lista mostra as escalas com a mesma fundamental que contêm todas as notas dele. Cada uma dá um clima diferente sobre o mesmo acorde — sobre E7, por exemplo, cabem E mixolídio (rock/blues), E frígio dominante (espanhol) e E blues. Clique numa escala e toda a página muda para ela: braço, teclado, tabela.</p>' +
+        '<p class="info-tip">É assim que os músicos "trocam de escala" no meio da música: o acorde muda, e a escala que cabe muda junto. Teste a mesma base com duas escalas e ouça a diferença.</p>'
+    },
     exercisesSection: {
       title: 'Exercícios de treino auditivo',
       html:

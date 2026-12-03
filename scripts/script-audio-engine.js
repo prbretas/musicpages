@@ -301,7 +301,11 @@ var AudioEngine = (function () {
     document.addEventListener('fullscreenchange', stopAllNotes);
   }
 
-  function stopNote(midiNote) {
+  /**
+   * Solta uma nota sustentada. releaseOverride (s) permite um decaimento
+   * mais longo — é o "pedal de sustain" do teclado.
+   */
+  function stopNote(midiNote, releaseOverride) {
     var ctx = getAudioContext();
     if (!ctx || !_activeNotes[midiNote]) {
       return;
@@ -309,12 +313,13 @@ var AudioEngine = (function () {
 
     var active = _activeNotes[midiNote];
     if (active.safety) clearTimeout(active.safety);
+    var rel = (typeof releaseOverride === 'number' && releaseOverride > 0) ? releaseOverride : active.release;
     var now = ctx.currentTime;
     active.gain.gain.cancelScheduledValues(now);
     active.gain.gain.setValueAtTime(Math.max(0.0001, active.gain.gain.value || 0.0001), now);
-    active.gain.gain.exponentialRampToValueAtTime(0.0001, now + active.release);
+    active.gain.gain.exponentialRampToValueAtTime(0.0001, now + rel);
     var list = active.oscs || [active.osc];
-    for (var i = 0; i < list.length; i++) list[i].stop(now + active.release + 0.05);
+    for (var i = 0; i < list.length; i++) list[i].stop(now + rel + 0.05);
     delete _activeNotes[midiNote];
   }
 

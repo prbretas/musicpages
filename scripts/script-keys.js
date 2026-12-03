@@ -189,7 +189,8 @@ function gerarTecladoVirtual(tonicaInput, escalaNotas) {
     if (!key) return;
     const midi = parseInt(key.getAttribute('data-midi'), 10);
     if (!isNaN(midi) && window.AudioEngine && window.AudioEngine.stopNote) {
-      window.AudioEngine.stopNote(midi);
+      // Sustain ligado: a nota continua soando e decai devagar (pedal)
+      window.AudioEngine.stopNote(midi, window.MUSICPAGES_SUSTAIN ? 3.5 : undefined);
     }
     key.classList.remove('pressed');
   }

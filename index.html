@@ -51,6 +51,7 @@
     <script src="./scripts/script-play-mode.js" defer></script>
     <script src="./scripts/script-onboarding.js" defer></script>
     <script src="./scripts/script-modes.js" defer></script>
+    <script src="./scripts/script-backing.js" defer></script>
     <!-- Estatísticas de uso (GoatCounter, gratuito e sem cookies).
          Troque "musicpages" pelo código do seu site em goatcounter.com;
          deixe vazio ('') para desligar. -->
@@ -161,6 +162,7 @@
                 <details open>
                     <summary class="sidebar-group__title">Prática</summary>
                     <ul class="sidebar-group__links">
+                        <li><a href="#backingSection"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16l14-8z"/></svg></span><span>Base para praticar</span></a></li>
                         <li><a href="#exercisesSection"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span><span>Exercícios</span></a></li>
                         <li><a href="#metronomeContainer" data-popup="metronome"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3 18H6L9 3z"/><path d="M12 15 17 6"/><path d="M7.5 15h9"/></svg></span><span>Metrônomo</span></a></li>
                     </ul>
@@ -395,6 +397,12 @@
         </section>
 
         <!-- ===== Exercícios ===== -->
+        <section id="backingSection" class="section card">
+            <h2>Base para praticar</h2>
+            <p class="section__hint">Monte uma sequência de acordes, toque em loop e improvise por cima no braço ou no teclado. Para cada acorde, veja as escalas que cabem — clique numa para trocar a escala da página.</p>
+            <div id="backingContainer"></div>
+        </section>
+
         <section id="exercisesSection" class="section card">
             <h2>Exercícios</h2>
             <p class="section__hint">Treino auditivo: você ouve e responde. Escolha um exercício e um nível para começar.</p>
