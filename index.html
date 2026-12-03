@@ -38,6 +38,7 @@
     <script defer src="scripts/script-chord-diagrams.js"></script>
     <script defer src="scripts/script-chord-expander.js"></script>
     <script src="./scripts/script-scale-hero.js" defer></script>
+    <script src="./scripts/script-hero-controls.js" defer></script>
 
     <script src="./scripts/script-floating-popup.js" defer></script>
     <script src="./scripts/script-sidebar.js" defer></script>
@@ -88,7 +89,9 @@
 
         <div class="key-picker" role="group" aria-label="Tonalidade ativa">
             <!-- 12 pílulas de tônica (desktop) — sincronizadas com #topbarTonica -->
+            <span class="key-label key-label--tonic" aria-hidden="true">Tônica</span>
             <div id="keyStrip" class="key-strip" role="radiogroup" aria-label="Tônica"></div>
+            <span class="key-label key-label--scale" aria-hidden="true">Escala</span>
 
             <div class="topbar-selectors">
                 <label for="topbarTonica" class="sr-only">Tônica</label>

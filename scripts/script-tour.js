@@ -26,7 +26,7 @@ var Tour = (function () {
     { target: '#topbarEscala', title: 'Depois, a escala', pos: 'bottom',
       text: 'Maior, menor, modos gregos, pentatônicas, blues, bizantina… Troque aqui e veja todas as partes mudarem juntas.' },
     { target: '#scaleHeroText', title: 'A escala em uma olhada', pos: 'right',
-      text: 'Nome, notas, sonoridade, onde é usada e músicas de exemplo. O botão "Entender os modos / esta escala" abre a explicação completa — de onde ela vem e como usar.' },
+      text: 'Nome, notas, sonoridade, onde é usada e músicas de exemplo. Aqui também dá para trocar: clique na letra grande (tônica), no nome da escala ou numa nota para torná-la a tônica — o topo acompanha. "Entender os modos / esta escala" abre a explicação completa.' },
     { target: '#scaleNotesBox', title: 'Notas da escala', pos: 'right',
       text: 'Cada nota com seu grau e intervalo. Clique para ouvir; "Tocar escala" toca a sequência inteira.' },
     { target: '#harmonicFieldBox', title: 'Campo harmônico', pos: 'left',
@@ -38,7 +38,7 @@ var Tour = (function () {
     { target: '#chordVisualizerContainer', title: 'Acordes do campo', pos: 'top',
       text: 'Diagramas dos acordes da escala, com várias posições (setas). Clique para ouvir em arpejo e depois o acorde inteiro.' },
     { target: '#chordLibrarySection', title: 'Biblioteca de acordes', pos: 'top',
-      text: 'Qualquer fundamental × 24 tipos de acorde, com o nome das notas nas bolinhas. Minimize esta parte se não usar — o botão ⌄ ao lado do título.' },
+      text: 'Qualquer fundamental × 24 tipos de acorde, com o nome das notas nas bolinhas. Minimize esta parte se não usar — o botão — no canto do bloco, como numa janela.' },
     { target: '#tecladoVirtualSection', title: 'Teclado', pos: 'top',
       text: 'A escala e os acordes no piano. Multitoque, deslize (glissando), oitavas − / + e o pedal Sustain. É o jeito mais claro de enxergar a teoria.' },
     { target: '#backingSection', title: 'Base para praticar', pos: 'top',
@@ -58,7 +58,7 @@ var Tour = (function () {
     { target: '#scaleCalcSection .info-btn, #intervalSection .info-btn', title: 'Botão "i" — o professor de bolso', pos: 'bottom', any: true,
       text: 'Ao lado de cada título há um "i": explica o conceito, como ler e como usar aquela parte. Em dúvida, clique nele.' },
     { target: '[data-layout-open]', title: 'A tela é sua', pos: 'right',
-      text: 'Minimize partes pelo ⌄ ao lado dos títulos ou escolha aqui o que aparece (modos Foco, Teoria, Prática). O menu também recolhe pelo «. Tudo fica lembrado.' }
+      text: 'Minimize partes pelo botão — no canto de cada bloco ou escolha aqui o que aparece (modos Foco, Teoria, Prática). O menu também recolhe pelo «. Tudo fica lembrado.' }
   ];
 
   var _i = -1;
