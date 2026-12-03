@@ -84,6 +84,7 @@ musicpages/
 │   ├── script-modes.js         # Guia dos modos gregos e das escalas
 │   ├── script-backing.js       # Base para praticar (progressões em loop + escalas que cabem)
 │   ├── script-scale-hero.js    # Hero da escala ativa
+│   ├── script-hero-controls.js # Hero também troca tônica/escala (sincronizado com o topo)
 │   ├── script-escalas.js       # Motor de escalas e campo harmônico
 │   ├── script-fretboard.js     # Renderização do fretboard
 │   ├── script-metronome.js     # Metrônomo digital
