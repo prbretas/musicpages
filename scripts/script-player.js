@@ -292,6 +292,104 @@ var StudyPlayer = (function () {
   }
 
   // ------------------------------------------------------------------
+  // Bases sugeridas por escala (busca no YouTube + favoritos salvos)
+  // ------------------------------------------------------------------
+  var EN_SCALE = {
+    maior: 'major', jonico: 'major', menor_natural: 'minor', eolio: 'minor', menor_harmonica: 'harmonic minor', menor_melodica: 'melodic minor',
+    dorico: 'dorian', frigio: 'phrygian', lidio: 'lydian', mixolidio: 'mixolydian', locrio: 'locrian',
+    pentatonica_maior: 'major pentatonic', pentatonica_menor: 'minor pentatonic', blues_maior: 'major blues', blues_menor: 'blues',
+    diminuta_tom_e_semitom: 'diminished', diminuta_semitom_e_tom: 'half-whole diminished', tons_inteiros: 'whole tone', cromatica: 'chromatic',
+    egipcia: 'suspended pentatonic', hirajoshi: 'hirajoshi', iwato: 'iwato', man_gong: 'minor pentatonic', ritusen: 'major pentatonic',
+    dupla_harmonica_maior: 'double harmonic', menor_hungara: 'hungarian minor', frigio_dominante: 'phrygian dominant', maior_harmonica: 'harmonic major'
+  };
+  // Grafia mais comum nos títulos de backing tracks
+  var EN_ROOT = { 'C#': 'C#', 'D#': 'Eb', 'F#': 'F#', 'G#': 'Ab', 'A#': 'Bb' };
+  var STYLES = [['', 'Qualquer estilo'], ['rock', 'Rock'], ['blues', 'Blues'], ['jazz', 'Jazz'], ['metal', 'Metal'], ['funk', 'Funk'], ['ballad', 'Balada'], ['slow', 'Lento']];
+  var _scale = { tonica: 'C', tipo: 'maior' };
+
+  function _scaleKey() { return _scale.tonica + '|' + _scale.tipo; }
+  function _scaleLabelPt() {
+    var sel = document.getElementById('tipoEscala');
+    var opt = sel && sel.querySelector('option[value="' + _scale.tipo + '"]');
+    return _scale.tonica.replace('#', '\u266F') + ' ' + (opt ? opt.textContent : _scale.tipo);
+  }
+  function _query(style) {
+    var root = EN_ROOT[_scale.tonica] || _scale.tonica;
+    var sc = EN_SCALE[_scale.tipo] || _scale.tipo.replace(/_/g, ' ');
+    return (root + ' ' + sc + ' ' + (style ? style + ' ' : '') + 'backing track').replace(/\s+/g, ' ').trim();
+  }
+  function _searchUrl(style) {
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(_query(style));
+  }
+
+  function _loadFavs() { try { return JSON.parse(window.localStorage.getItem('musicpages-player-favs') || '{}') || {}; } catch (e) { return {}; } }
+  function _saveFavs(f) { try { window.localStorage.setItem('musicpages-player-favs', JSON.stringify(f)); } catch (e) { /* ignore */ } }
+
+  function saveFavorite() {
+    var url = $('#spUrl').value;
+    var id = parseYouTubeId(url);
+    if (!id) { _status('Carregue um vídeo do YouTube primeiro para salvá-lo como base.'); return; }
+    var name = window.prompt('Nome para esta base (' + _scaleLabelPt() + '):', '');
+    if (name === null) return;
+    var favs = _loadFavs();
+    var key = _scaleKey();
+    favs[key] = (favs[key] || []).filter(function (f) { return f.id !== id; });
+    favs[key].unshift({ id: id, name: (name || '').trim() || ('Base ' + (favs[key].length + 1)), url: 'https://www.youtube.com/watch?v=' + id });
+    favs[key] = favs[key].slice(0, 12);
+    _saveFavs(favs);
+    _renderSuggestions();
+    _status('Base salva para ' + _scaleLabelPt() + '. Ela aparece sempre que essa escala estiver selecionada.');
+  }
+
+  function _renderSuggestions() {
+    var box = $('#spSuggest');
+    if (!box) return;
+    box.innerHTML = '';
+    var head = _h('div', 'sp-block__t', 'Bases para <b>' + _scaleLabelPt() + '</b> <span class="sp-muted">(escala selecionada no topo)</span>');
+    box.appendChild(head);
+
+    // Favoritos
+    var favs = _loadFavs()[_scaleKey()] || [];
+    if (favs.length) {
+      var fr = _h('div', 'sp-row sp-favs');
+      favs.forEach(function (f) {
+        var b = _h('button', 'chip sp-fav', '\u2605 ' + f.name);
+        b.type = 'button';
+        b.title = f.url;
+        b.addEventListener('click', function () { $('#spUrl').value = f.url; loadYouTube(f.url); });
+        var x = _h('button', 'sp-fav__rm', '\u00D7');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Remover ' + f.name);
+        x.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var all = _loadFavs();
+          all[_scaleKey()] = (all[_scaleKey()] || []).filter(function (g) { return g.id !== f.id; });
+          _saveFavs(all);
+          _renderSuggestions();
+        });
+        var wrap = _h('span', 'sp-fav-wrap');
+        wrap.appendChild(b); wrap.appendChild(x);
+        fr.appendChild(wrap);
+      });
+      box.appendChild(fr);
+    }
+
+    // Buscas prontas no YouTube
+    var row = _h('div', 'sp-row');
+    row.appendChild(_h('span', 'sp-note', 'Buscar no YouTube:'));
+    STYLES.forEach(function (st) {
+      var a = _h('a', 'chip sp-search', st[1]);
+      a.href = _searchUrl(st[0]);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.title = _query(st[0]);
+      row.appendChild(a);
+    });
+    box.appendChild(row);
+    box.appendChild(_h('p', 'sp-note', 'Abre a busca numa aba nova; copie o link do vídeo que gostar, cole acima e clique em \u2605 Salvar — da próxima vez ele aparece aqui.'));
+  }
+
+  // ------------------------------------------------------------------
   // Loop A–B e UI
   // ------------------------------------------------------------------
   function _resetLoop() { _loopA = null; _loopB = null; _loopOn = false; _paintLoop(); }
@@ -356,7 +454,8 @@ var StudyPlayer = (function () {
       '    <button type="button" class="segmented__btn sp-tab" data-mode="file">Arquivo (MP3/WAV)</button>' +
       '  </div>' +
       '  <div id="spYtPane" class="sp-pane">' +
-      '    <div class="sp-row"><input id="spUrl" class="sp-input" type="url" placeholder="Cole o link do YouTube (youtube.com/watch?v=…)" aria-label="Link do YouTube"><button type="button" id="spLoadYt" class="btn-sm">Carregar</button></div>' +
+      '    <div id="spSuggest" class="sp-block sp-suggest"></div>' +
+      '    <div class="sp-row"><input id="spUrl" class="sp-input" type="url" placeholder="Cole o link do YouTube (youtube.com/watch?v=…)" aria-label="Link do YouTube"><button type="button" id="spLoadYt" class="btn-sm">Carregar</button><button type="button" id="spFav" class="btn-sm btn-ghost" title="Salvar este vídeo como base para a escala selecionada">\u2605 Salvar</button></div>' +
       '    <div class="sp-video"><div id="spYt"></div></div>' +
       '    <p class="sp-note">O YouTube não deixa ler o áudio, então o BPM você digita ou bate no botão <b>Tap</b>. A velocidade muda sem alterar a afinação.</p>' +
       '  </div>' +
@@ -390,6 +489,7 @@ var StudyPlayer = (function () {
     for (var i = 0; i < tabs.length; i++) tabs[i].addEventListener('click', function () { _setMode(this.getAttribute('data-mode')); });
 
     $('#spLoadYt').addEventListener('click', function () { loadYouTube($('#spUrl').value); });
+    $('#spFav').addEventListener('click', saveFavorite);
     $('#spUrl').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadYouTube($('#spUrl').value); });
     $('#spFile').addEventListener('change', function (e) { loadFile(e.target.files && e.target.files[0]); });
 
@@ -442,6 +542,16 @@ var StudyPlayer = (function () {
   function init() {
     _build();
     _registerPopup();
+    var ts = document.getElementById('tonica'), tt = document.getElementById('tipoEscala');
+    if (ts && ts.value) _scale.tonica = ts.value;
+    if (tt && tt.value) _scale.tipo = tt.value;
+    _renderSuggestions();
+    document.addEventListener('scale-changed', function (e) {
+      var d = e.detail || {};
+      if (d.tonica) _scale.tonica = d.tonica;
+      if (d.tipoEscala) _scale.tipo = d.tipoEscala;
+      _renderSuggestions();
+    });
     document.addEventListener('visibilitychange', function () { if (document.hidden) _stopClick(); });
   }
 
@@ -451,7 +561,7 @@ var StudyPlayer = (function () {
     else window.setTimeout(init, 0);
   }
 
-  return { init: init, loadYouTube: loadYouTube, loadFile: loadFile, parseYouTubeId: parseYouTubeId, setBpm: setBpm, setRate: setRate, setClick: setClick, tap: tap };
+  return { init: init, saveFavorite: saveFavorite, searchQuery: _query, loadYouTube: loadYouTube, loadFile: loadFile, parseYouTubeId: parseYouTubeId, setBpm: setBpm, setRate: setRate, setClick: setClick, tap: tap };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {
