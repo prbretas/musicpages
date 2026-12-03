@@ -51,6 +51,8 @@
     <script src="./scripts/script-play-mode.js" defer></script>
     <script src="./scripts/script-onboarding.js" defer></script>
     <script src="./scripts/script-modes.js" defer></script>
+    <script src="./scripts/script-player.js" defer></script>
+    <script src="./scripts/script-popup-resize.js" defer></script>
     <script src="./scripts/script-backing.js" defer></script>
     <!-- Estatísticas de uso (GoatCounter, gratuito e sem cookies).
          Troque "musicpages" pelo código do seu site em goatcounter.com;
@@ -164,6 +166,7 @@
                     <ul class="sidebar-group__links">
                         <li><a href="#backingSection"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16l14-8z"/></svg></span><span>Base para praticar</span></a></li>
                         <li><a href="#exercisesSection"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span><span>Exercícios</span></a></li>
+                        <li><a href="#playerContainer" data-popup="player"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg></span><span>Player de estudo</span></a></li>
                         <li><a href="#metronomeContainer" data-popup="metronome"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3 18H6L9 3z"/><path d="M12 15 17 6"/><path d="M7.5 15h9"/></svg></span><span>Metrônomo</span></a></li>
                     </ul>
                 </details>
@@ -189,6 +192,9 @@
 
     <!-- ============================= Conteúdo ============================= -->
     <main class="container" id="appMain">
+
+        <!-- Player de estudo: fonte do popup (movido pelo script-player.js) -->
+        <div id="playerContainer" class="popup-source-hidden"></div>
 
         <!-- Metrônomo: fonte do popup (movido para o popup pelo script-floating-popup.js) -->
         <div id="metronomeContainer" class="metronome-group popup-source-hidden">

@@ -138,6 +138,9 @@ var Analytics = (function () {
       if (hit('#playScaleBtn')) return event('escala/tocar', 'Tocar escala');
       if (hit('#startStopButton')) return event('metronomo/iniciar', 'Metrônomo iniciado/parado');
       if (hit('[data-popup="metronome"]')) return event('metronomo/abrir', 'Metrônomo aberto');
+      if (hit('[data-popup="player"]')) return event('player/abrir', 'Player de estudo aberto');
+      if (hit('#spLoadYt')) return event('player/youtube', 'Player: YouTube carregado');
+      if (hit('.sp-file')) return event('player/arquivo', 'Player: arquivo escolhido');
       if (hit('[data-popup="scale-structure"]')) return event('estruturas/abrir', 'Estruturas de escalas abertas');
       if (hit('.play-btn')) return event('tela-cheia/' + (hit('.play-btn').getAttribute('data-play') || ''), 'Modo tela cheia');
       if (hit('.info-btn')) return event('guia/' + (hit('.info-btn').getAttribute('data-info') || ''), 'Guia "i" aberto');
