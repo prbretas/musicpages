@@ -74,7 +74,8 @@ var Layout = (function () {
     var btn = el.querySelector('.collapse-btn[data-collapse="' + id + '"]');
     if (btn) {
       btn.setAttribute('aria-expanded', on ? 'false' : 'true');
-      btn.title = on ? 'Expandir' : 'Minimizar';
+      btn.title = on ? 'Restaurar' : 'Minimizar';
+      btn.innerHTML = on ? ICON_MAX : ICON_MIN;
     }
   }
 
@@ -86,22 +87,39 @@ var Layout = (function () {
     if (!_state.collapsed[id]) window.setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 50);
   }
 
+  var ICON_MIN = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+  var ICON_MAX = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
+
+  /** Botão estilo "janela": no canto superior direito de cada bloco. */
   function _addCollapseButtons() {
     PARTS.forEach(function (p) {
       if (p.fixed) return;
       var el = _el(p.id);
-      if (!el) return;
+      if (!el || el.querySelector(':scope > .collapse-btn')) return;
       var h2 = _heading(el);
-      if (!h2 || h2.querySelector('.collapse-btn')) return;
+      if (!h2) return;
+      // O cabeçalho (ou o invólucro dele, ex.: .box-head) fica visível quando minimizado
+      var keep = h2;
+      while (keep.parentNode && keep.parentNode !== el) keep = keep.parentNode;
+      keep.classList.add('collapse-keep');
+      h2.classList.add('has-collapse');
+      el.classList.add('collapsible');
+
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'collapse-btn';
       b.setAttribute('data-collapse', p.id);
       b.setAttribute('aria-label', 'Minimizar ' + p.nome);
-      b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+      b.innerHTML = ICON_MIN;
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleCollapse(p.id); });
-      h2.classList.add('has-collapse');
-      h2.appendChild(b);
+      el.appendChild(b);
+
+      // Minimizado: clicar no título também restaura
+      h2.addEventListener('click', function (e) {
+        if (!el.classList.contains('is-collapsed')) return;
+        if (e.target.closest('button, a, select, input')) return;
+        toggleCollapse(p.id);
+      });
       _applyCollapsed(p.id);
     });
   }
@@ -153,7 +171,7 @@ var Layout = (function () {
   // Painel "Personalizar tela"
   // ------------------------------------------------------------------
   function _panelHTML() {
-    var html = '<p>Escolha o que aparece na página. As partes ocultas somem da tela (e do menu ficam apagadas); as outras você pode minimizar pelo botão <span class="collapse-btn collapse-btn--demo" aria-hidden="true">⌄</span> ao lado de cada título.</p>';
+    var html = '<p>Escolha o que aparece na página. As partes ocultas somem da tela (e do menu ficam apagadas); as outras você pode minimizar pelo botão <span class="collapse-btn collapse-btn--demo" aria-hidden="true">—</span> no canto de cada bloco (como numa janela); clique no título para restaurar.</p>';
     html += '<div class="lay-presets">';
     PRESETS.forEach(function (p) {
       html += '<button type="button" class="chip lay-preset" data-preset="' + p.id + '" title="' + p.desc + '">' + p.nome + '</button>';

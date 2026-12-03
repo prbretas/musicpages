@@ -38,7 +38,7 @@ var Tour = (function () {
     { target: '#chordVisualizerContainer', title: 'Acordes do campo', pos: 'top',
       text: 'Diagramas dos acordes da escala, com várias posições (setas). Clique para ouvir em arpejo e depois o acorde inteiro.' },
     { target: '#chordLibrarySection', title: 'Biblioteca de acordes', pos: 'top',
-      text: 'Qualquer fundamental × 24 tipos de acorde, com o nome das notas nas bolinhas. Minimize esta parte se não usar — o botão ⌄ ao lado do título.' },
+      text: 'Qualquer fundamental × 24 tipos de acorde, com o nome das notas nas bolinhas. Minimize esta parte se não usar — o botão — no canto do bloco, como numa janela.' },
     { target: '#tecladoVirtualSection', title: 'Teclado', pos: 'top',
       text: 'A escala e os acordes no piano. Multitoque, deslize (glissando), oitavas − / + e o pedal Sustain. É o jeito mais claro de enxergar a teoria.' },
     { target: '#backingSection', title: 'Base para praticar', pos: 'top',
@@ -55,7 +55,7 @@ var Tour = (function () {
     { target: '#scaleCalcSection .info-btn, #intervalSection .info-btn', title: 'Botão "i" — o professor de bolso', pos: 'bottom', any: true,
       text: 'Ao lado de cada título há um "i": explica o conceito, como ler e como usar aquela parte. Em dúvida, clique nele.' },
     { target: '[data-layout-open]', title: 'A tela é sua', pos: 'right',
-      text: 'Minimize partes pelo ⌄ ao lado dos títulos ou escolha aqui o que aparece (modos Foco, Teoria, Prática). O menu também recolhe pelo «. Tudo fica lembrado.' }
+      text: 'Minimize partes pelo botão — no canto de cada bloco ou escolha aqui o que aparece (modos Foco, Teoria, Prática). O menu também recolhe pelo «. Tudo fica lembrado.' }
   ];
 
   var _i = -1;

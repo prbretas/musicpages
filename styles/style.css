@@ -4223,9 +4223,18 @@ body:not(.dark) .sp-filecard { background: #f8fafc; border-color: #e2e8f0; }
    ========================================================= */
 h2.has-collapse { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
+/* Bloco minimizável: botão no canto superior direito, estilo janela */
+.collapsible { position: relative; }
+.collapsible > .collapse-keep,
+.collapsible > h2.has-collapse { padding-right: 40px; }
+.collapsible > .box-head.collapse-keep > h2 { padding-right: 0; }
+
 .collapse-btn {
-  width: 26px;
-  height: 26px;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border-radius: 8px;
   border: 1px solid var(--glass-border);
@@ -4235,20 +4244,34 @@ h2.has-collapse { display: flex; align-items: center; gap: 10px; flex-wrap: wrap
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.2s ease;
-  flex: 0 0 auto;
+  transition: background 0.15s ease, color 0.15s ease;
+  z-index: 2;
 }
 .collapse-btn:hover, .collapse-btn:focus-visible { background: var(--glass-2); color: var(--text); outline: none; }
-.collapse-btn svg { transition: transform 0.2s ease; }
-.collapse-btn[aria-expanded="false"] svg { transform: rotate(-90deg); }
-.collapse-btn--demo { width: 20px; height: 20px; font-size: 14px; vertical-align: -4px; pointer-events: none; }
+.section--instrument > .collapse-btn { top: 0; right: 0; }
+.collapse-btn--demo { position: static; width: 20px; height: 20px; font-size: 14px; vertical-align: -4px; pointer-events: none; }
 
-/* Minimizado: só o título fica (botões do título continuam) */
-.is-collapsed > :not(h2):not(.play-bar) { display: none !important; }
-.is-collapsed > h2 { margin-bottom: 0; }
+/* Minimizado: só o cabeçalho fica (título, "i", tela cheia) */
+.is-collapsed > :not(.collapse-keep):not(.play-bar):not(.collapse-btn) { display: none !important; }
+.is-collapsed > .box-head.collapse-keep > :not(h2) { display: none !important; }
+.is-collapsed > .collapse-keep, .is-collapsed > h2 { margin-bottom: 0; }
+.is-collapsed > .collapse-keep h2 { cursor: pointer; }
 .section.is-collapsed { padding-bottom: 14px; }
 .output-box.is-collapsed { padding-bottom: 14px; align-self: flex-start; }
-#fretboardContainer.is-collapsed { gap: 0; }
+#fretboardContainer.is-collapsed { gap: 0; display: block; }
+/* Braço e teclado não têm card quando abertos; minimizados viram um bloco como os outros */
+#fretboardContainer.is-collapsed,
+.section--instrument.is-collapsed {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 18px 16px 14px;
+  box-shadow: var(--shadow-card);
+}
+.section--instrument.is-collapsed > .collapse-btn { top: 12px; right: 12px; }
+.section--instrument.is-collapsed > h2 { margin-bottom: 0; padding-left: 0; }
+.is-collapsed > .collapse-keep h2,
+.is-collapsed > h2 { font-size: 1.2rem; }
 
 /* Oculto pelo "Personalizar tela" */
 .is-hidden-part { display: none !important; }
