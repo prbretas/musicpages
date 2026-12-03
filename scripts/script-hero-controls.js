@@ -43,6 +43,47 @@ var HeroControls = (function () {
     if (typeof window.Analytics !== 'undefined' && window.Analytics.event) { try { window.Analytics.event('hero-tonic'); } catch (e) { /* ignore */ } }
   }
 
+
+  // ------------------------------------------------------------------
+  // Modo relativo: clicar numa nota do hero mantém as mesmas notas e
+  // muda para o modo que começa nela (C maior → G = V → G mixolídio;
+  // C dórico = notas de Bb maior → G = VI → G eólio).
+  // ------------------------------------------------------------------
+  var MODE_ORDER = ['jonico', 'dorico', 'frigio', 'lidio', 'mixolidio', 'eolio', 'locrio'];
+  var MODE_INDEX = { maior: 0, jonico: 0, dorico: 1, frigio: 2, lidio: 3, mixolidio: 4, eolio: 5, menor_natural: 5, locrio: 6 };
+
+  /** Dado o tipo atual e a posição (0-based) da nota clicada na escala, devolve o tipo relativo (ou null = transpor). */
+  function relativeType(tipo, idx) {
+    if (MODE_INDEX.hasOwnProperty(tipo)) {
+      var m = (MODE_INDEX[tipo] + idx) % 7;
+      var diatonicGroup = (tipo === 'maior' || tipo === 'menor_natural');
+      if (m === 0) return diatonicGroup ? 'maior' : 'jonico';
+      if (m === 5) return diatonicGroup ? 'menor_natural' : 'eolio';
+      return MODE_ORDER[m];
+    }
+    // Pentatônicas e blues: relativa maior ↔ menor (mesmas notas)
+    if (tipo === 'pentatonica_maior' && idx === 4) return 'pentatonica_menor';
+    if (tipo === 'pentatonica_menor' && idx === 1) return 'pentatonica_maior';
+    if (tipo === 'blues_maior' && idx === 5) return 'blues_menor';
+    if (tipo === 'blues_menor' && idx === 1) return 'blues_maior';
+    return null;
+  }
+
+  function _typeLabel(value) {
+    var sel = _topScale();
+    var o = sel ? sel.querySelector('option[value="' + value + '"]') : null;
+    return o ? o.textContent.replace(/\s*\(.*\)$/, '') : value;
+  }
+
+  /** Nova tônica mantendo as mesmas notas quando dá (modo relativo); senão transpõe. */
+  function setTonicRelative(value, idx) {
+    var tSel = _topTonic(), sSel = _topScale();
+    if (!tSel || !sSel) return;
+    var rel = relativeType(sSel.value, idx);
+    if (rel && rel !== sSel.value) { sSel.value = rel; _fire(sSel); }
+    setTonic(value);
+  }
+
   function setScale(value) {
     var sel = _topScale();
     if (!sel) return;
@@ -151,16 +192,18 @@ var HeroControls = (function () {
       nb.innerHTML = chip.innerHTML;
       var val = _toValue(chip.textContent);
       var isTonic = chip.classList.contains('note-chip--tonic');
-      nb.title = isTonic ? 'Tônica atual' : 'Tornar ' + chip.textContent + ' a tônica';
+      var curType = _topScale() ? _topScale().value : '';
+      var rel = isTonic ? null : relativeType(curType, c);
+      nb.title = isTonic ? 'Tônica atual' : (rel ? chip.textContent + ' ' + _typeLabel(rel) + ' (mesmas notas)' : 'Tornar ' + chip.textContent + ' a tônica');
       nb.setAttribute('aria-label', nb.title);
-      if (!isTonic) nb.addEventListener('click', (function (v) { return function () { setTonic(v); }; })(val));
+      if (!isTonic) nb.addEventListener('click', (function (v, i) { return function () { setTonicRelative(v, i); }; })(val, c));
       chip.parentNode.replaceChild(nb, chip);
     }
     var notes = hero.querySelector('.scale-hero__notes');
     if (notes && !hero.querySelector('.scale-hero__notes-hint')) {
       var h = document.createElement('p');
       h.className = 'scale-hero__notes-hint';
-      h.textContent = 'Clique numa nota para torná-la a tônica.';
+      h.textContent = 'Clique numa nota: ela vira a tônica mantendo as mesmas notas (muda o modo). Para transpor, use o topo.';
       notes.parentNode.insertBefore(h, notes.nextSibling);
     }
   }
@@ -179,7 +222,7 @@ var HeroControls = (function () {
     else init();
   }
 
-  return { decorate: decorate, setTonic: setTonic, setScale: setScale };
+  return { decorate: decorate, setTonic: setTonic, setScale: setScale, setTonicRelative: setTonicRelative, relativeType: relativeType };
 }());
 
 if (typeof module !== 'undefined' && module.exports) {
